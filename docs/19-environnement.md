@@ -159,7 +159,7 @@ les commits. Dates ISO 8601. Erreurs API au format `{ "error": { code, message, 
 
 Le dépôt local est initialisé sur `main`. Le dépôt distant privé est
 `https://github.com/nickynicky22/mediassist` et `main` y est poussé. `gh` 2.106.0 est authentifié
-sur le compte `nickynicky22` (scopes `repo`, `read:org`, `gist`).
+sur le compte `nickynicky22` (scopes `repo`, `read:org`, `gist`, `workflow`).
 
 ## 10. Intégration continue
 

@@ -17,7 +17,7 @@
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
-installées, lint/types/tests verts, dépôt Git initialisé. La publication GitHub reste à faire.
+installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub.
 
 ---
 
@@ -136,7 +136,5 @@ MediAssist/
 ## Ce qui n'est pas encore fait
 
 - Les 10 décisions de `docs/00-decisions.md` ne sont pas tranchées (fournisseur IA en premier).
-- Le DDL n'a pas encore été exécuté sur MySQL : le moteur Docker n'était pas démarré.
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
-- Le dépôt distant GitHub n'est pas créé : aucun compte n'est authentifié sur la machine.
 - Les fonctionnalités M1 (auth, middlewares, chat simulé) restent à développer.

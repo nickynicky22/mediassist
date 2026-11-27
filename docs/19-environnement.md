@@ -67,11 +67,12 @@ docker compose up -d mysql
 docker compose logs -f mysql
 ```
 
-MySQL 8.4 démarre sur `127.0.0.1:3306`, avec la base `mediassist` et le schéma appliqué au premier
+MySQL 8.4 démarre sur `127.0.0.1:13306`, avec la base `mediassist` et le schéma appliqué au premier
 démarrage. Identifiants de développement : `mediassist` / `mediassist`.
 
-> Si le port 3306 est déjà pris, changer `"3306:3306"` en `"3307:3306"` et adapter
-> `DATABASE_URL`.
+> Sur cette machine, `3306` est occupé par WAMP et `3307` par un autre service. Le compose publie
+> donc MySQL sur `13306` ; `DATABASE_URL` doit utiliser le même port. Sans conflit, `3306` peut
+> être utilisé en changeant `docker-compose.yml` et `DATABASE_URL`.
 
 ### 4.4 Variables d'environnement
 
@@ -156,16 +157,9 @@ les commits. Dates ISO 8601. Erreurs API au format `{ "error": { code, message, 
 
 ## 9. Git et dépôt
 
-Le dépôt local est initialisé sur la branche `main`. Aucun dépôt distant n'est encore configuré :
-Git n'a aucun compte GitHub authentifié sur cette machine et `gh` n'est pas installé.
-
-Créer le dépôt distant :
-
-- **GitHub Desktop** : File → Add Local Repository → `MediAssist` → Publish repository (privé).
-- **Interface web** : créer un dépôt vide `mediassist`, puis
-  `git remote add origin https://github.com/<compte>/mediassist.git` et `git push -u origin main`.
-- **Avec `gh`** (à installer) : `gh auth login`, puis
-  `gh repo create mediassist --private --source=. --push`.
+Le dépôt local est initialisé sur `main`. Le dépôt distant privé est
+`https://github.com/nickynicky22/mediassist` et `main` y est poussé. `gh` 2.106.0 est authentifié
+sur le compte `nickynicky22` (scopes `repo`, `read:org`, `gist`).
 
 ## 10. Intégration continue
 
@@ -181,8 +175,8 @@ La CI ne démarre ni MySQL ni le fournisseur IA : elle teste le socle sans dépe
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | `Configuration invalide` au démarrage | `.env` absent ou secret trop court | Copier `.env.example`, générer les secrets |
-| `ECONNREFUSED 127.0.0.1:3306` | MySQL non démarré | `npm run db:up`, attendre le healthcheck |
-| Port 3306 occupé | MySQL local déjà installé | Changer le port dans `docker-compose.yml` |
+| `ECONNREFUSED 127.0.0.1:13306` | MySQL non démarré | `npm run db:up`, attendre le healthcheck |
+| Port 3306 occupé | MySQL local ou WAMP déjà installé | Le compose publie `13306` ; adapter `DATABASE_URL` |
 | `npm install` très lent | Réseau / registre | Relancer, ne pas lancer deux installations en parallèle |
 | `python` introuvable | Alias Windows | Utiliser `py` |
 | Expo ne démarre pas | Dépendances mobiles non installées (M2) | `cd apps/mobile && npm install` |
@@ -193,11 +187,11 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 
 | Étape | État | Preuve |
 |---|---|---|
-| 3.1.1 Installer les outils | Fait | Node 24.18.0, npm 11.16.0, Python 3.11.9, Git 2.56, Docker Compose 5.7.0. `gh` absent ; GitHub Desktop installé. |
-| 3.1.2 Configurer l'environnement | Fait | `.env` locaux générés avec des secrets aléatoires, validation Zod, `docker compose config` valide. |
+| 3.1.1 Installer les outils | Fait | Node 24.18.0, npm 11.16.0, Python 3.11.9, Git 2.56, Docker Compose 5.7.0, `gh` 2.106.0 authentifié (`nickynicky22`). |
+| 3.1.2 Configurer l'environnement | Fait | `.env` locaux avec secrets aléatoires, validation Zod, MySQL 8.4.13 sur `127.0.0.1:13306`, `docker compose config` valide. |
 | 3.1.3 Initialiser le projet | Fait | `apps/api` (Express/TypeScript) et `services/ai` (FastAPI) installés ; mobile prévu au jalon M2. |
-| 3.1.4 Configurer Git | Fait | `.gitignore`, `.gitattributes`, dépôt initialisé sur `main`, commit initial. |
-| 3.1.5 Créer le dépôt | **Partiel** | Dépôt local prêt ; aucun compte GitHub authentifié, création distante manuelle. |
+| 3.1.4 Configurer Git | Fait | `.gitignore`, `.gitattributes`, dépôt initialisé sur `main`, commits initiaux. |
+| 3.1.5 Créer le dépôt | Fait | Dépôt privé `https://github.com/nickynicky22/mediassist`, `main` poussé. |
 | 3.1.6 Règles de code | Fait | ESLint, Prettier, TypeScript strict et Ruff sans erreur. |
 | 3.1.7 Environnements | Fait | Modèles local / test / staging, Jest isolé, CI GitHub Actions. Staging non déployé. |
 
@@ -214,7 +208,9 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 | `ruff format --check .` | 10 fichiers déjà formatés |
 | `pytest` | 1 / 1 test (1 avertissement de dépréciation Starlette/httpx) |
 | `docker compose config --quiet` | configuration valide |
-| API + service IA | `GET /api/v1/health` → 200, `database: not_configured`, `ai_service: ok` |
+| `docker compose up -d mysql` | MySQL 8.4.13 healthy sur `127.0.0.1:13306` |
+| `information_schema` | 14 tables, 16 clés étrangères, `utf8mb4_0900_ai_ci` |
+| API + service IA + MySQL | `GET /api/v1/health` → 200, `status: ok`, `database: ok`, `ai_service: ok` |
 
-Limite : le moteur Docker n'était pas démarré, donc MySQL n'a pas été lancé et le DDL n'a pas été
-vérifié. Cette vérification reste à faire avec `npm run db:up`.
+MySQL 8.4.13 reste démarré sur `127.0.0.1:13306` ; les données sont conservées dans le volume
+Docker `mediassist_mysql_data`.

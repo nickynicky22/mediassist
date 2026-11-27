@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediAssist — Maquettes</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <p class="kicker">MediAssist · Phase 2</p>
+    <h1>Maquettes — écrans P0</h1>
+    <p class="lead">
+      Version haute fidélité avec les tokens du design system : vert médical, surfaces claires,
+      typographie lisible, avertissement médical visible. Les contenus médicaux sont des
+      placeholders de démonstration, pas des réponses validées.
+    </p>
+    <div class="legend">
+      <span><i class="dot"></i> Action principale</span>
+      <span><i class="dot red"></i> Urgence</span>
+      <span>Contraste vérifié AA</span>
+    </div>
+  </header>
+
+  <section class="grid" aria-label="Maquettes des écrans">
+
+    <!-- 1. Onboarding -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> MediAssist</div><div class="action">⋯</div></div>
+          <div class="content center">
+            <h2>Bienvenue</h2>
+            <p class="muted">Un assistant pour comprendre votre santé, pas pour la diagnostiquer.</p>
+
+            <div class="hint" style="margin-top:8px">
+              <strong>⚠ Information médicale</strong>
+              MediAssist ne remplace pas un professionnel de santé. Il ne pose pas de diagnostic
+              et ne prescrit pas de médicament.
+            </div>
+
+            <div class="small muted" style="margin-top:6px">
+              En continuant, vous acceptez la politique de confidentialité et les conditions
+              d'utilisation.
+            </div>
+
+            <div class="field" style="flex-direction:row; align-items:center; gap:8px; margin-top:10px">
+              <span style="width:18px;height:18px;border:1.5px solid var(--primary);border-radius:5px;display:inline-block"></span>
+              <span class="small">J'ai lu et j'accepte</span>
+            </div>
+
+            <button class="btn" style="margin-top:8px">J'accepte et je continue</button>
+            <p class="link">Politique de confidentialité</p>
+          </div>
+        </div>
+      </div>
+      <figcaption>1 · Onboarding<small>Consentement bloquant</small></figcaption>
+    </figure>
+
+    <!-- 2. Connexion -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> MediAssist</div><div class="action">⋯</div></div>
+          <div class="content">
+            <h2>Connexion</h2>
+            <p class="muted small">Accédez à vos conversations.</p>
+
+            <div class="field" style="margin-top:10px">
+              <label>Email</label>
+              <div class="input">vous@exemple.com</div>
+            </div>
+            <div class="field">
+              <label>Mot de passe</label>
+              <div class="input">••••••••••••</div>
+            </div>
+
+            <p class="link" style="text-align:right">Mot de passe oublié ?</p>
+
+            <button class="btn" style="margin-top:10px">Se connecter</button>
+
+            <p class="small muted" style="text-align:center; margin-top:12px">
+              Pas encore de compte ?
+            </p>
+            <button class="btn secondary">J'ai une invitation</button>
+          </div>
+        </div>
+      </div>
+      <figcaption>2 · Connexion<small>Erreurs génériques, anti-force brute</small></figcaption>
+    </figure>
+
+    <!-- 3. Chat -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> MediAssist</div><div class="action">＋</div></div>
+          <div class="content">
+            <div class="bubble ai">
+              <div class="author">MediAssist</div>
+              Bonjour. Posez votre question sur un symptôme, une maladie ou la prévention.
+              Je vous dirai quand consulter.
+            </div>
+
+            <div class="chips">
+              <span class="chip">Qu'est-ce que le paludisme ?</span>
+              <span class="chip">Symptômes du diabète</span>
+              <span class="chip">Prévenir l'hypertension</span>
+            </div>
+
+            <div class="bubble user">Quels sont les symptômes du paludisme ?</div>
+
+            <div class="bubble ai">
+              <div class="author">MediAssist</div>
+              <p>Le paludisme est une maladie infectieuse transmise par des moustiques. Les symptômes
+              varient ; seule une analyse peut confirmer.</p>
+              <div class="section"><b>Quand consulter</b>Une fièvre en zone d'endémie justifie un avis rapide.</div>
+            </div>
+
+            <div class="small muted" style="margin-top:auto">Il y a 2 min · 1 source</div>
+          </div>
+          <div class="inputbar">
+            <div class="disclaimer">MediAssist informe et oriente. Il ne remplace pas un professionnel de santé.</div>
+            <div class="inputrow">
+              <div class="input">Posez votre question…</div>
+              <div class="send">➤</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>3 · Chat<small>Accueil, suggestions, saisie</small></figcaption>
+    </figure>
+
+    <!-- 4. Réponse -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="action">←</div><div class="brand">Paludisme</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="bubble ai" style="max-width:100%">
+              <div class="author">MediAssist</div>
+              <div class="section"><b>Explication</b>Maladie infectieuse transmise par des moustiques infectés.</div>
+              <div class="section"><b>Symptômes possibles</b>Fièvre, frissons, maux de tête, fatigue. Ces signes ne sont pas spécifiques.</div>
+              <div class="section"><b>Quand consulter</b>Toute fièvre en zone d'endémie nécessite un avis médical rapide.</div>
+            </div>
+
+            <div class="sources">
+              <b>Sources</b><br>
+              [S1] OMS — Paludisme · fiche d'information<br>
+              [S2] CDC — Malaria · symptômes
+            </div>
+
+            <div class="small muted" style="text-align:center">
+              Réponse informative, pas un diagnostic.
+            </div>
+
+            <div class="chips" style="justify-content:center; margin-top:4px">
+              <span class="chip">Utile ? Oui</span>
+              <span class="chip">Non</span>
+            </div>
+          </div>
+          <div class="inputbar">
+            <div class="disclaimer">Cette réponse ne remplace pas une consultation.</div>
+            <div class="inputrow">
+              <div class="input">Poser une question complémentaire…</div>
+              <div class="send">➤</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption>4 · Réponse détaillée<small>Sections, sources, feedback</small></figcaption>
+    </figure>
+
+    <!-- 5. Urgence -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Alerte</div><div class="action">×</div></div>
+          <div class="content center">
+            <div style="width:64px;height:64px;border-radius:50%;background:#fdeceb;color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin:0 auto 6px">!</div>
+            <h2 style="text-align:center">Signes potentiellement urgents</h2>
+            <p class="small" style="text-align:center">
+              Certains symptômes décrits peuvent nécessiter une prise en charge immédiate.
+            </p>
+
+            <div class="alert" style="margin-top:10px">
+              <b>N'attendez pas la réponse de l'assistant.</b>
+              Contactez les secours ou rendez-vous dans un service d'urgence.
+            </div>
+
+            <button class="btn danger" style="margin-top:12px">Appeler les secours</button>
+            <button class="btn secondary" style="margin-top:8px">Revenir au chat</button>
+
+            <p class="small muted" style="text-align:center; margin-top:12px">
+              L'assistant ne peut pas déterminer avec certitude la gravité d'une situation.
+            </p>
+          </div>
+        </div>
+      </div>
+      <figcaption>5 · Urgence<small>Écran plein, aucune réponse IA</small></figcaption>
+    </figure>
+
+    <!-- 6. Historique -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Mes conversations</div><div class="action">⌕</div></div>
+          <div class="content">
+            <div class="list">
+              <div class="listitem">
+                <div class="title">Paludisme</div>
+                <div class="excerpt">Quels sont les symptômes du paludisme ?</div>
+                <div class="date">21 novembre · 6 messages</div>
+              </div>
+              <div class="listitem">
+                <div class="title">Hypertension</div>
+                <div class="excerpt">Qu'est-ce que l'hypertension ?</div>
+                <div class="date">20 novembre · 4 messages</div>
+              </div>
+              <div class="listitem">
+                <div class="title">Prévention</div>
+                <div class="excerpt">Comment prévenir certaines infections ?</div>
+                <div class="date">19 novembre · 8 messages</div>
+              </div>
+              <div class="listitem">
+                <div class="title">Diabète</div>
+                <div class="excerpt">Symptômes du diabète chez l'adulte</div>
+                <div class="date">18 novembre · 3 messages</div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div><span class="ico">◉</span>Chat</div>
+            <div class="active"><span class="ico">▤</span>Historique</div>
+            <div><span class="ico">☺</span>Profil</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>6 · Historique<small>Tri par date, suppression</small></figcaption>
+    </figure>
+
+    <!-- 7. Profil -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Mon profil</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="listitem">
+              <div class="title">Awa</div>
+              <div class="excerpt">patient@exemple.com</div>
+              <div class="date">Compte actif · 2 conversations</div>
+            </div>
+
+            <div class="list" style="margin-top:8px">
+              <div class="listitem"><div class="title">Modifier le mot de passe</div></div>
+              <div class="listitem"><div class="title">Confidentialité</div></div>
+              <div class="listitem"><div class="title">Exporter mes données</div></div>
+              <div class="listitem" style="border-color:#f2c3bf">
+                <div class="title" style="color:var(--danger)">Supprimer mon compte</div>
+              </div>
+            </div>
+
+            <button class="btn secondary" style="margin-top:auto">Se déconnecter</button>
+          </div>
+          <div class="tabbar">
+            <div><span class="ico">◉</span>Chat</div>
+            <div><span class="ico">▤</span>Historique</div>
+            <div class="active"><span class="ico">☺</span>Profil</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>7 · Profil<small>Données, suppression, déconnexion</small></figcaption>
+    </figure>
+
+  </section>
+
+  <p class="footnote">
+    <strong>À vérifier avant validation :</strong> contrastes des textes secondaires, affichage à
+    200 % de taille, zones tactiles 44 × 44, libellés des boutons icônes. Les numéros d'urgence
+    ne sont pas affichés en dur : ils proviennent de la configuration (<code>emergency_numbers</code>).
+  </p>
+</main>
+</body>
+</html>

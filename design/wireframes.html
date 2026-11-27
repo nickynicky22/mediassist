@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediAssist — Wireframes</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="wire">
+<main class="page">
+  <header class="page-header">
+    <p class="kicker">MediAssist · Phase 2</p>
+    <h1>Wireframes — structure des écrans</h1>
+    <p class="lead">
+      Basse fidélité, sans couleur ni style final. Objectif : valider la hiérarchie, les zones
+      tactiles et le parcours avant de produire les maquettes.
+    </p>
+    <div class="legend">
+      <span><i class="dot grey"></i> Bloc de contenu</span>
+      <span><i class="dot grey"></i> Zone à préciser</span>
+      <span>7 écrans P0</span>
+    </div>
+  </header>
+
+  <section class="grid" aria-label="Wireframes des écrans">
+
+    <!-- 1. Onboarding -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> Logo</div><div class="action">⋯</div></div>
+          <div class="content center">
+            <div class="wf-tag">Titre</div>
+            <h2>Bienvenue</h2>
+            <div class="wf-line medium"></div>
+            <div class="wf-line short"></div>
+
+            <div class="wf-box" style="min-height:86px">Encart avertissement médical<br>(3 lignes)</div>
+
+            <div class="wf-tag" style="margin-top:8px">Liste de 3 points</div>
+            <div class="wf-line"></div>
+            <div class="wf-line"></div>
+            <div class="wf-line medium"></div>
+
+            <div class="wf-box" style="min-height:40px">Case à cocher + politique</div>
+            <div class="wf-box" style="min-height:46px">Bouton principal</div>
+            <div class="wf-line short" style="margin:6px auto 0"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>1 · Onboarding et consentement<small>Bloquant avant le chat</small></figcaption>
+    </figure>
+
+    <!-- 2. Connexion -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> Logo</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="wf-tag">Titre</div>
+            <h2>Connexion</h2>
+            <div class="wf-line medium"></div>
+
+            <div class="wf-tag" style="margin-top:10px">Champ email</div>
+            <div class="wf-box" style="min-height:42px">Email</div>
+            <div class="wf-tag">Champ mot de passe</div>
+            <div class="wf-box" style="min-height:42px">Mot de passe · afficher</div>
+            <div class="wf-line short" style="margin:8px 0 0 auto"></div>
+
+            <div class="wf-box" style="min-height:46px; margin-top:12px">Bouton se connecter</div>
+
+            <div class="wf-tag" style="margin-top:16px">Séparateur</div>
+            <div class="wf-line"></div>
+            <div class="wf-box" style="min-height:44px">Lien inscription par invitation</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>2 · Connexion<small>Email, mot de passe, erreurs</small></figcaption>
+    </figure>
+
+    <!-- 3. Chat -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand"><span class="logo">M</span> Nom</div><div class="action">+</div></div>
+          <div class="content">
+            <div class="wf-tag">En-tête de conversation</div>
+            <div class="bubble ai">
+              <div class="wf-tag">Message assistant</div>
+              <div class="wf-line"></div>
+              <div class="wf-line medium"></div>
+            </div>
+            <div class="wf-tag">Suggestions</div>
+            <div class="chips">
+              <span class="chip">Question 1</span>
+              <span class="chip">Question 2</span>
+              <span class="chip">Question 3</span>
+            </div>
+            <div class="bubble user">
+              <div class="wf-tag" style="color:#8a97a3">Message utilisateur</div>
+              <div class="wf-line medium" style="background:#cfd6dd"></div>
+            </div>
+            <div class="bubble ai">
+              <div class="wf-tag">Réponse structurée</div>
+              <div class="wf-line"></div>
+              <div class="wf-line"></div>
+              <div class="wf-line short"></div>
+            </div>
+            <div class="wf-box" style="min-height:34px; margin-top:auto">Zone de saisie</div>
+          </div>
+          <div class="tabbar">
+            <div class="active"><span class="ico">◉</span>Chat</div>
+            <div><span class="ico">▤</span>Historique</div>
+            <div><span class="ico">☺</span>Profil</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>3 · Chat<small>Messages, suggestions, saisie</small></figcaption>
+    </figure>
+
+    <!-- 4. Réponse -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="action">←</div><div class="brand">Conversation</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="bubble ai">
+              <div class="wf-tag">Résumé</div>
+              <div class="wf-line medium"></div>
+              <div class="wf-tag" style="margin-top:8px">Section 1</div>
+              <h3>Titre de section</h3>
+              <div class="wf-line"></div>
+              <div class="wf-line"></div>
+              <div class="wf-tag" style="margin-top:8px">Section 2</div>
+              <h3>Titre de section</h3>
+              <div class="wf-line"></div>
+              <div class="wf-line short"></div>
+            </div>
+            <div class="wf-box" style="min-height:56px">Bloc sources · 2 lignes</div>
+            <div class="wf-line medium" style="margin:0 auto"></div>
+            <div class="wf-box" style="min-height:38px">Feedback · 2 boutons</div>
+            <div class="wf-box" style="min-height:34px; margin-top:auto">Zone de saisie</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>4 · Réponse détaillée<small>Sections, sources, avertissement</small></figcaption>
+    </figure>
+
+    <!-- 5. Urgence -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Alerte</div><div class="action">×</div></div>
+          <div class="content center">
+            <div class="wf-box" style="min-height:70px; width:70px; border-radius:50%">!</div>
+            <h2>Signes potentiellement urgents</h2>
+            <div class="wf-line"></div>
+            <div class="wf-line"></div>
+            <div class="wf-line medium"></div>
+
+            <div class="wf-box" style="min-height:72px">Bloc numéros d'urgence</div>
+            <div class="wf-box" style="min-height:46px">Bouton appeler</div>
+            <div class="wf-box" style="min-height:42px">Retour au chat</div>
+            <div class="wf-line short" style="margin:8px auto 0"></div>
+            <div class="wf-line short" style="margin:0 auto"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>5 · Alerte d'urgence<small>Écran plein, modèle non appelé</small></figcaption>
+    </figure>
+
+    <!-- 6. Historique -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Mes conversations</div><div class="action">⌕</div></div>
+          <div class="content">
+            <div class="list">
+              <div class="listitem">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+                <div class="wf-tag" style="margin-top:6px">Date</div>
+              </div>
+              <div class="listitem">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+                <div class="wf-tag" style="margin-top:6px">Date</div>
+              </div>
+              <div class="listitem">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+                <div class="wf-tag" style="margin-top:6px">Date</div>
+              </div>
+              <div class="listitem">
+                <div class="wf-line medium"></div>
+                <div class="wf-line short"></div>
+                <div class="wf-tag" style="margin-top:6px">Date</div>
+              </div>
+            </div>
+            <div class="wf-box" style="min-height:44px; margin-top:auto">Confirmation de suppression</div>
+          </div>
+          <div class="tabbar">
+            <div><span class="ico">◉</span>Chat</div>
+            <div class="active"><span class="ico">▤</span>Historique</div>
+            <div><span class="ico">☺</span>Profil</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>6 · Historique<small>Liste, ouverture, suppression</small></figcaption>
+    </figure>
+
+    <!-- 7. Profil -->
+    <figure>
+      <div class="phone">
+        <div class="viewport">
+          <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+          <div class="topbar"><div class="brand">Mon profil</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="wf-box" style="min-height:64px">Identité · pseudo, email</div>
+            <div class="wf-box" style="min-height:44px">Modifier le mot de passe</div>
+            <div class="wf-box" style="min-height:44px">Confidentialité</div>
+            <div class="wf-box" style="min-height:44px">Exporter mes données</div>
+            <div class="wf-box" style="min-height:44px">Supprimer mon compte</div>
+            <div class="wf-box" style="min-height:44px; margin-top:auto">Déconnexion</div>
+            <div class="wf-line short" style="margin:6px auto 0"></div>
+          </div>
+          <div class="tabbar">
+            <div><span class="ico">◉</span>Chat</div>
+            <div><span class="ico">▤</span>Historique</div>
+            <div class="active"><span class="ico">☺</span>Profil</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>7 · Profil<small>Compte, données, déconnexion</small></figcaption>
+    </figure>
+
+  </section>
+
+  <p class="footnote">
+    <strong>Annotations.</strong> Les blocs pointillés marquent les zones encore à spécifier
+    (contenu exact des textes, états d'erreur, comportement hors-ligne). Les traits gris
+    représentent des lignes de texte. Aucune couleur n'est définitive à ce stade : voir
+    <code>design/maquettes.html</code> pour la version haute fidélité.
+  </p>
+</main>
+</body>
+</html>

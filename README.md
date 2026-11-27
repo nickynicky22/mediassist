@@ -1,0 +1,142 @@
+# MediAssist — dossier de conception
+
+**Chatbot d'information et d'orientation en santé** — version pilote, 3 utilisateurs.
+
+> MediAssist informe et oriente. Il ne pose pas de diagnostic, ne prescrit pas de médicament
+> et ne remplace pas une consultation.
+
+---
+
+## État du projet
+
+| Phase                        | État                                              | Où                         |
+| ---------------------------- | ------------------------------------------------- | -------------------------- |
+| Phase 1 — Idée et validation | Validée, corrections appliquées                   | `docs/01-cadrage.md`       |
+| Phase 2 — Conception         | **En cours de clôture** — 10 décisions à trancher | `docs/00-decisions.md`     |
+| Phase 3 — Développement      | **3.1 terminée** — socle installé et vérifié      | `docs/19-environnement.md` |
+
+La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
+sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
+installées, lint/types/tests verts, dépôt Git initialisé. La publication GitHub reste à faire.
+
+---
+
+## Par où commencer
+
+| Si tu veux…                                         | Lis                                                                        |
+| --------------------------------------------------- | -------------------------------------------------------------------------- |
+| Savoir ce qui est décidé et ce qui reste à trancher | `docs/00-decisions.md`                                                     |
+| Comprendre le produit et son périmètre médical      | `docs/01-cadrage.md`                                                       |
+| Savoir ce que fait l'application, écran par écran   | `docs/02-cahier-des-charges.md`                                            |
+| Comprendre comment les composants communiquent      | `docs/03-architecture.md`                                                  |
+| Voir les tables et les règles de données            | `docs/04-modele-donnees.md`                                                |
+| Créer la base                                       | `db/schema.sql`                                                            |
+| Appeler l'API                                       | `docs/05-api.md` et `api/openapi.yaml`                                     |
+| Comprendre les garde-fous médicaux                  | `docs/06-ia-securite.md`                                                   |
+| Voir le prompt exact envoyé au modèle               | `ai/prompt-systeme.md`                                                     |
+| Tester le comportement du chatbot                   | `docs/07-tests.md` et `ai/jeu-or.md`                                       |
+| Construire les écrans                               | `docs/08-design-system.md`                                                 |
+| Planifier le développement                          | `docs/09-roadmap.md`                                                       |
+| Voir la liste officielle des 23 livrables           | `LIVRABLES.md`                                                             |
+| Lire l'étude de marché                              | `docs/11-etude-marche.md`                                                  |
+| Estimer le budget et les délais                     | `docs/15-couts-delais.md`                                                  |
+| Voir les écrans                                     | `design/wireframes.html`, `design/maquettes.html`, `design/prototype.html` |
+
+---
+
+## Carte du dépôt
+
+```
+MediAssist/
+├── README.md                      ce fichier : orientation et règles
+├── LIVRABLES.md                   les 23 livrables attendus, leur état et leur fichier
+├── docs/
+│   ├── 00-decisions.md            les 10 décisions du projet (ADR)
+│   ├── 01-cadrage.md              phase 1 : problème, cible, périmètre, KPI, risques
+│   ├── 02-cahier-des-charges.md   MVP, user stories, rôles, parcours, écrans
+│   ├── 03-architecture.md         composants, flux, contrat interne, latence
+│   ├── 04-modele-donnees.md       14 tables, relations, contraintes, conservation
+│   ├── 05-api.md                  conventions et routes détaillées
+│   ├── 06-ia-securite.md          urgence, RAG, contrôle de sortie, secret
+│   ├── 07-tests.md                stratégie, outils, seuils, pilote
+│   ├── 08-design-system.md        couleurs mesurées, tokens, écrans, accessibilité
+│   ├── 09-roadmap.md              clôture phase 2, jalons phase 3, Definition of Done
+│   ├── 10-presentation-idee.md    pitch du projet en 2 pages
+│   ├── 11-etude-marche.md         marché ivoirien, concurrence, cadre légal, sources
+│   ├── 12-analyse-utilisateurs.md personas, besoins, freins, protocole d'entretien
+│   ├── 13-proposition-valeur.md   canevas, positionnement, preuves, limites
+│   ├── 14-faisabilite.md          technique, données, juridique, économique, go/no-go
+│   ├── 15-couts-delais.md         trois scénarios budgétaires et planning 8 semaines
+│   ├── 16-regles-metier.md        59 règles testables (BR-01 à BR-59)
+│   ├── 17-securite.md             menaces, mesures, incident, checklist pilote
+│   └── 18-wireframes-maquettes.md spécification écran par écran
+├── db/
+│   └── schema.sql                 DDL MySQL 8 complet (14 tables)
+├── api/
+│   └── openapi.yaml               spécification OpenAPI 3.1
+├── design/
+│   ├── styles.css                 styles partagés
+│   ├── wireframes.html            7 écrans basse fidélité
+│   ├── maquettes.html             7 écrans haute fidélité
+│   └── prototype.html             démo interactif (navigation, chat, urgence)
+├── ai/
+│   ├── prompt-systeme.md          prompt versionné v1.0
+│   └── jeu-or.md                  50 questions de référence et comportement attendu
+├── apps/api/                      API Express + TypeScript (socle M1)
+├── services/ai/                   service FastAPI (socle M3)
+├── docs/19-environnement.md       installation, variables, environnements
+└── .github/workflows/ci.yml       lint, types et tests à chaque push
+```
+
+---
+
+## Stack
+
+| Composant      | Technologie         | Rôle                                                             |
+| -------------- | ------------------- | ---------------------------------------------------------------- |
+| Mobile         | React Native        | Interface, navigation, chat                                      |
+| Backend        | Node.js / Express   | Point d'entrée unique : auth, permissions, quotas, conversations |
+| Base           | MySQL 8             | Comptes, conversations, messages, sources, quotas                |
+| Service IA     | Python (FastAPI)    | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
+| Fournisseur IA | **à trancher** (D1) | Génération du texte                                              |
+| Hébergement    | à trancher          | API + MySQL + service Python sur réseau privé                    |
+
+---
+
+## Les 7 règles qui ne se négocient pas
+
+1. **Le nom est MediAssist.** Jamais « MediAssist IA », jamais « MediAssistAI ».
+2. **Le mobile ne parle qu'au backend.** Aucune clé, aucun accès direct à MySQL ou au fournisseur IA.
+3. **L'urgence n'est jamais décidée par le modèle.** Elle est calculée par des règles ; si le
+   niveau est `urgent` ou `emergency`, le modèle n'est pas appelé.
+4. **Aucune source inventée.** Le modèle cite `[S1]`, `[S2]` ; le serveur assemble les sources
+   depuis la table `sources`. Toute URL produite par le modèle est supprimée.
+5. **Aucun diagnostic, aucune posologie, aucun traitement modifié.** Ces règles sont dans le
+   prompt _et_ dans le contrôle de sortie.
+6. **Aucune donnée identifiante dans le prompt.** Pas d'email, pas de nom, pas d'identifiant réel.
+7. **Trois comptes, pas quatre.** La limite est garantie par la base (`users.slot`), pas seulement
+   par le code.
+
+---
+
+## Conventions de travail
+
+- **Langue.** Documentation et messages utilisateur en français. Code, noms de variables et
+  commits en anglais.
+- **Dates.** ISO 8601 (`2026-11-21T14:30:00Z`) en base et dans l'API ; format lisible à l'écran.
+- **Identifiants.** `BIGINT UNSIGNED` en base, sérialisés en chaîne dans l'API.
+- **Erreurs API.** Toujours `{ "error": { "code", "message", "request_id" } }`.
+- **Migrations.** Fichiers numérotés (`001_init.sql`, `002_...`), jamais de modification à la main
+  d'une base existante.
+- **Secrets.** `.env` local, jamais commité. `.env.example` documente les clés attendues.
+- **Git.** `main` protégée, branches `feat/...` et `fix/...`, commits au format Conventional Commits.
+
+---
+
+## Ce qui n'est pas encore fait
+
+- Les 10 décisions de `docs/00-decisions.md` ne sont pas tranchées (fournisseur IA en premier).
+- Le DDL n'a pas encore été exécuté sur MySQL : le moteur Docker n'était pas démarré.
+- Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
+- Le dépôt distant GitHub n'est pas créé : aucun compte n'est authentifié sur la machine.
+- Les fonctionnalités M1 (auth, middlewares, chat simulé) restent à développer.

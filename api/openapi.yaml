@@ -1,0 +1,630 @@
+openapi: 3.1.0
+info:
+  title: MediAssist API
+  version: 1.0.0
+  description: |
+    API du chatbot d'information et d'orientation en santé MediAssist.
+    Le backend Express est le point d'entrée unique : le mobile n'appelle
+    jamais directement le service Python ni le fournisseur IA.
+  contact:
+    name: MediAssist
+  license:
+    name: Usage interne — tous droits réservés
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Développement local
+  - url: https://api.mediassist.example/api/v1
+    description: Production (à remplacer)
+
+tags:
+  - name: Santé
+    description: Disponibilité du service et de ses dépendances
+  - name: Authentification
+    description: Comptes, sessions et jetons
+  - name: Consentements
+    description: Acceptation versionnée de l'avertissement médical et de la politique de confidentialité
+  - name: Chat
+    description: Conversations, messages, sources et feedback
+  - name: Profil
+    description: Données personnelles, export et suppression du compte
+  - name: Administration
+    description: Gestion des comptes, quotas et configuration (hors MVP)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [Santé]
+      summary: État du service
+      security: []
+      responses:
+        "200":
+          description: Service disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok, degraded] }
+                  version: { type: string }
+                  dependencies:
+                    type: object
+                    additionalProperties: { type: string }
+
+  /auth/register:
+    post:
+      tags: [Authentification]
+      summary: Créer un compte avec un code d'invitation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invitation_code, username, email, password]
+              properties:
+                invitation_code: { type: string, minLength: 8, maxLength: 64 }
+                username: { type: string, minLength: 2, maxLength: 60 }
+                email: { type: string, format: email, maxLength: 190 }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        "201":
+          description: Compte créé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "409":
+          description: Limite de 3 comptes atteinte ou invitation invalide
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /auth/login:
+    post:
+      tags: [Authentification]
+      summary: Se connecter
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200":
+          description: Session ouverte
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "401":
+          description: Identifiants invalides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /auth/refresh:
+    post:
+      tags: [Authentification]
+      summary: Renouveler la session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "200":
+          description: Nouveaux jetons
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "401":
+          description: Jeton expiré ou révoqué
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Se déconnecter et révoquer le refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        "204":
+          description: Session fermée
+
+  /auth/forgot-password:
+    post:
+      tags: [Authentification]
+      summary: Demander une réinitialisation
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "202":
+          description: Demande acceptée (réponse identique si l'email est inconnu)
+
+  /auth/reset-password:
+    post:
+      tags: [Authentification]
+      summary: Réinitialiser le mot de passe
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, new_password]
+              properties:
+                token: { type: string }
+                new_password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        "204":
+          description: Mot de passe modifié
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /auth/me:
+    get:
+      tags: [Authentification]
+      summary: Profil du compte connecté
+      responses:
+        "200":
+          description: Utilisateur courant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /consents:
+    get:
+      tags: [Consentements]
+      summary: Documents en vigueur et versions acceptées
+      responses:
+        "200":
+          description: Liste des documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Consent" }
+    post:
+      tags: [Consentements]
+      summary: Accepter un document
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [document_type, document_version]
+              properties:
+                document_type:
+                  type: string
+                  enum: [medical_disclaimer, privacy_policy, terms]
+                document_version: { type: string, maxLength: 20 }
+      responses:
+        "201":
+          description: Acceptation enregistrée
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /chat:
+    post:
+      tags: [Chat]
+      summary: Envoyer une question
+      description: |
+        Crée la conversation si `conversation_id` est absent.
+        `client_message_id` garantit l'idempotence : un réessai ne crée pas de doublon.
+        En cas d'urgence détectée, le fournisseur IA n'est pas appelé et
+        `ai_called` vaut false.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChatRequest" }
+      responses:
+        "200":
+          description: Réponse de l'assistant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChatResponse" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Conversation inexistante ou non possédée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Fournisseur IA indisponible
+          headers:
+            Retry-After:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /chat/history:
+    get:
+      tags: [Chat]
+      summary: Lister ses conversations
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Page de conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Conversation" }
+                  next_cursor:
+                    type: [string, "null"]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /chat/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ConversationId"
+    get:
+      tags: [Chat]
+      summary: Lire une conversation
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: before
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Conversation et messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  messages:
+                    type: array
+                    items: { $ref: "#/components/schemas/Message" }
+        "404":
+          description: Inexistante ou non possédée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+    delete:
+      tags: [Chat]
+      summary: Supprimer une conversation
+      responses:
+        "204":
+          description: Supprimée en cascade
+        "404":
+          description: Inexistante ou non possédée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /chat/{id}/feedback:
+    parameters:
+      - $ref: "#/components/parameters/ConversationId"
+    post:
+      tags: [Chat]
+      summary: Noter une réponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message_id, rating]
+              properties:
+                message_id: { type: string }
+                rating: { type: string, enum: [helpful, not_helpful] }
+                comment: { type: string, maxLength: 1000 }
+      responses:
+        "200":
+          description: Avis enregistré (remplace l'avis précédent)
+        "404":
+          description: Message inexistant dans cette conversation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /profile:
+    get:
+      tags: [Profil]
+      summary: Consulter son profil
+      responses:
+        "200":
+          description: Utilisateur courant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+    put:
+      tags: [Profil]
+      summary: Modifier son profil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string, minLength: 2, maxLength: 60 }
+                current_password: { type: string }
+                new_password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        "200":
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    delete:
+      tags: [Profil]
+      summary: Supprimer son compte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, confirmation]
+              properties:
+                password: { type: string }
+                confirmation: { type: string, enum: [SUPPRIMER] }
+      responses:
+        "202":
+          description: Suppression programmée
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /profile/export:
+    get:
+      tags: [Profil]
+      summary: Exporter ses données
+      responses:
+        "200":
+          description: Export JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /admin/users:
+    get:
+      tags: [Administration]
+      summary: Lister les comptes (hors MVP)
+      responses:
+        "200":
+          description: Comptes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/User" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "501":
+          description: Interface d'administration non livrée en V1
+
+  /admin/ai-config:
+    put:
+      tags: [Administration]
+      summary: Modifier la configuration IA (hors MVP)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ai_enabled: { type: boolean }
+                ai_model: { type: [string, "null"] }
+                ai_temperature: { type: number, minimum: 0, maximum: 1 }
+                daily_question_quota: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        "200":
+          description: Configuration mise à jour
+        "501":
+          description: Interface d'administration non livrée en V1
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ConversationId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Unauthorized:
+      description: Authentification requise
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationError:
+      description: Données invalides
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Quota ou débit dépassé
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        username: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [patient, admin] }
+        status: { type: string, enum: [active, suspended] }
+        created_at: { type: string, format: date-time }
+
+    AuthSession:
+      type: object
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        expires_in: { type: integer, example: 900 }
+        user: { $ref: "#/components/schemas/User" }
+
+    Consent:
+      type: object
+      properties:
+        document_type:
+          type: string
+          enum: [medical_disclaimer, privacy_policy, terms]
+        current_version: { type: string }
+        accepted_version: { type: [string, "null"] }
+        accepted_at: { type: [string, "null"], format: date-time }
+
+    ChatRequest:
+      type: object
+      required: [client_message_id, message]
+      properties:
+        conversation_id: { type: [string, "null"] }
+        client_message_id: { type: string, maxLength: 64 }
+        message: { type: string, minLength: 2, maxLength: 2000 }
+
+    Section:
+      type: object
+      properties:
+        title: { type: string }
+        content: { type: string }
+
+    Message:
+      type: object
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [user, assistant, system] }
+        content: { type: string }
+        summary: { type: [string, "null"] }
+        sections:
+          type: array
+          items: { $ref: "#/components/schemas/Section" }
+        urgency:
+          type: string
+          enum: [none, information, consultation, urgent, emergency]
+        created_at: { type: string, format: date-time }
+
+    SourceRef:
+      type: object
+      properties:
+        label: { type: string, example: S1 }
+        title: { type: string }
+        publisher: { type: string }
+        url: { type: string, format: uri }
+
+    Disclaimer:
+      type: object
+      properties:
+        version: { type: string }
+        text: { type: string }
+
+    ChatResponse:
+      type: object
+      properties:
+        conversation_id: { type: string }
+        user_message: { $ref: "#/components/schemas/Message" }
+        assistant_message: { $ref: "#/components/schemas/Message" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/SourceRef" }
+        urgency:
+          type: string
+          enum: [none, information, consultation, urgent, emergency]
+        medical_disclaimer: { $ref: "#/components/schemas/Disclaimer" }
+        emergency_numbers:
+          type: array
+          items: { type: string }
+        ai_called: { type: boolean }
+        usage:
+          type: object
+          properties:
+            questions_remaining_today: { type: integer }
+
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        updated_at: { type: string, format: date-time }
+        message_count: { type: integer }

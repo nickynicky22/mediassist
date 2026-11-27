@@ -1,0 +1,28 @@
+{
+  "name": "mediassist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MediAssist — chatbot d'information et d'orientation en santé",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @mediassist/api",
+    "build": "npm run build -w @mediassist/api",
+    "lint": "npm run lint -w @mediassist/api",
+    "typecheck": "npm run typecheck -w @mediassist/api",
+    "test": "npm run test -w @mediassist/api",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f mysql"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0"
+  }
+}

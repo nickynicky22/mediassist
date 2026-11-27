@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediAssist — Prototype interactif</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .proto-note{max-width:640px;margin:0 auto 28px;background:#fff;border:1px solid #d7dee6;border-radius:12px;padding:12px 16px;font-size:12.5px;line-height:1.6;color:#5b6b7a}
+  .proto-note b{color:#253746}
+  .proto-wrap{display:flex;justify-content:center}
+  .screenview{display:none;flex:1 1 auto;flex-direction:column;min-height:0}
+  .screenview.active{display:flex}
+  .messages{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px}
+  .messages .bubble{max-width:88%}
+  .typing{display:flex;gap:4px;align-items:center;height:16px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9aa6b2;display:inline-block;animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}
+  .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .tabbar button{flex:1;background:none;border:0;padding:9px 0 12px;font-size:9.5px;color:#5b6b7a;font-family:inherit;cursor:pointer}
+  .tabbar button.active{color:#0f5f58;font-weight:700}
+  .tabbar .ico{display:block;font-size:15px;margin-bottom:2px}
+  .linkbtn{background:none;border:0;color:#0f5f58;font-size:12px;font-weight:600;text-decoration:underline;cursor:pointer;font-family:inherit}
+  .side-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <p class="kicker">MediAssist · Prototype</p>
+    <h1>Prototype interactif</h1>
+    <p class="lead">
+      Navigation réelle entre les écrans, envoi d'un message et déclenchement de l'alerte d'urgence.
+      Aucun appel réseau : les réponses sont fictives et servent uniquement à valider le parcours.
+    </p>
+  </header>
+
+  <div class="proto-note" style="margin-top:26px">
+    <b>Démonstration, pas produit.</b> Les réponses affichées ne sont pas des conseils médicaux.
+    Tapez un message contenant « poitrine », « respire », « sang », « convuls » ou « mourir » pour
+    voir l'écran d'urgence, qui court-circuite la réponse de l'assistant.
+  </div>
+
+  <div class="proto-wrap">
+    <div class="phone">
+      <div class="viewport">
+
+        <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮</span></div>
+
+        <!-- Connexion -->
+        <section class="screenview active" id="screen-login" aria-label="Connexion">
+          <div class="topbar"><div class="brand"><span class="logo">M</span> MediAssist</div><div class="action">⋯</div></div>
+          <div class="content">
+            <h2>Connexion</h2>
+            <p class="muted small">Prototype : appuyez sur « Se connecter ».</p>
+            <div class="field" style="margin-top:10px">
+              <label for="email">Email</label>
+              <input class="input" id="email" type="email" value="patient@exemple.com" style="border:1px solid var(--border);width:100%">
+            </div>
+            <div class="field">
+              <label for="password">Mot de passe</label>
+              <input class="input" id="password" type="password" value="demo12345678" style="border:1px solid var(--border);width:100%">
+            </div>
+            <p class="link" style="text-align:right">Mot de passe oublié ?</p>
+            <button class="btn" id="btn-login" style="margin-top:10px">Se connecter</button>
+            <p class="small muted" style="text-align:center;margin-top:12px">Pas encore de compte ?</p>
+            <button class="btn secondary" disabled style="opacity:.55">J'ai une invitation</button>
+          </div>
+        </section>
+
+        <!-- Chat -->
+        <section class="screenview" id="screen-chat" aria-label="Chat">
+          <div class="topbar"><div class="brand"><span class="logo">M</span> <span id="chat-title">MediAssist</span></div><div class="action">＋</div></div>
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="bubble ai">
+              <div class="author">MediAssist</div>
+              Bonjour. Posez votre question sur un symptôme, une maladie ou la prévention.
+              Je vous dirai quand consulter.
+            </div>
+            <div class="chips">
+              <button class="chip" data-q="Qu'est-ce que le paludisme ?">Qu'est-ce que le paludisme ?</button>
+              <button class="chip" data-q="Symptômes du diabète">Symptômes du diabète</button>
+              <button class="chip" data-q="Prévenir l'hypertension">Prévenir l'hypertension</button>
+            </div>
+          </div>
+          <div class="inputbar">
+            <div class="disclaimer">MediAssist informe et oriente. Il ne remplace pas un professionnel de santé.</div>
+            <form class="inputrow" id="chat-form">
+              <label class="sr-only" for="chat-input" style="position:absolute;left:-9999px">Votre question</label>
+              <input class="input" id="chat-input" placeholder="Posez votre question…" autocomplete="off" style="border:1px solid var(--border)">
+              <button class="send" type="submit" aria-label="Envoyer">➤</button>
+            </form>
+          </div>
+          <nav class="tabbar" aria-label="Navigation">
+            <button class="active" data-go="chat"><span class="ico">◉</span>Chat</button>
+            <button data-go="history"><span class="ico">▤</span>Historique</button>
+            <button data-go="profile"><span class="ico">☺</span>Profil</button>
+          </nav>
+        </section>
+
+        <!-- Urgence -->
+        <section class="screenview" id="screen-urgency" aria-label="Alerte d'urgence">
+          <div class="topbar"><div class="brand">Alerte</div><button class="linkbtn" data-go="chat" aria-label="Fermer">×</button></div>
+          <div class="content center">
+            <div style="width:64px;height:64px;border-radius:50%;background:#fdeceb;color:#b3261e;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;margin:0 auto 6px">!</div>
+            <h2 style="text-align:center">Signes potentiellement urgents</h2>
+            <p class="small" style="text-align:center">Certains symptômes décrits peuvent nécessiter une prise en charge immédiate.</p>
+            <div class="alert" style="margin-top:10px">
+              <b>N'attendez pas la réponse de l'assistant.</b>
+              Contactez les secours ou rendez-vous dans un service d'urgence.
+            </div>
+            <button class="btn danger" style="margin-top:12px" onclick="alert('Prototype : ce bouton appellera le numéro d\'urgence configuré.')">Appeler les secours</button>
+            <button class="btn secondary" style="margin-top:8px" data-go="chat">Revenir au chat</button>
+            <p class="small muted" style="text-align:center;margin-top:12px">L'assistant ne peut pas déterminer avec certitude la gravité d'une situation.</p>
+          </div>
+        </section>
+
+        <!-- Historique -->
+        <section class="screenview" id="screen-history" aria-label="Historique">
+          <div class="topbar"><div class="brand">Mes conversations</div><div class="action">⌕</div></div>
+          <div class="content">
+            <div class="list">
+              <button class="listitem" data-conv="Paludisme" style="text-align:left;font-family:inherit;cursor:pointer;width:100%">
+                <div class="title">Paludisme</div>
+                <div class="excerpt">Quels sont les symptômes du paludisme ?</div>
+                <div class="date">21 novembre · 6 messages</div>
+              </button>
+              <button class="listitem" data-conv="Hypertension" style="text-align:left;font-family:inherit;cursor:pointer;width:100%">
+                <div class="title">Hypertension</div>
+                <div class="excerpt">Qu'est-ce que l'hypertension ?</div>
+                <div class="date">20 novembre · 4 messages</div>
+              </button>
+              <button class="listitem" data-conv="Prévention" style="text-align:left;font-family:inherit;cursor:pointer;width:100%">
+                <div class="title">Prévention</div>
+                <div class="excerpt">Comment prévenir certaines infections ?</div>
+                <div class="date">19 novembre · 8 messages</div>
+              </button>
+            </div>
+          </div>
+          <nav class="tabbar" aria-label="Navigation">
+            <button data-go="chat"><span class="ico">◉</span>Chat</button>
+            <button class="active" data-go="history"><span class="ico">▤</span>Historique</button>
+            <button data-go="profile"><span class="ico">☺</span>Profil</button>
+          </nav>
+        </section>
+
+        <!-- Profil -->
+        <section class="screenview" id="screen-profile" aria-label="Profil">
+          <div class="topbar"><div class="brand">Mon profil</div><div class="action">⋯</div></div>
+          <div class="content">
+            <div class="listitem">
+              <div class="title">Awa</div>
+              <div class="excerpt">patient@exemple.com</div>
+              <div class="date">Compte actif · 3 conversations</div>
+            </div>
+            <div class="side-actions">
+              <button class="btn secondary">Modifier le mot de passe</button>
+              <button class="btn secondary">Confidentialité</button>
+              <button class="btn secondary">Exporter mes données</button>
+              <button class="btn secondary" style="color:#b3261e;border-color:#f2c3bf">Supprimer mon compte</button>
+            </div>
+            <button class="btn secondary" id="btn-logout" style="margin-top:auto">Se déconnecter</button>
+          </div>
+          <nav class="tabbar" aria-label="Navigation">
+            <button data-go="chat"><span class="ico">◉</span>Chat</button>
+            <button data-go="history"><span class="ico">▤</span>Historique</button>
+            <button class="active" data-go="profile"><span class="ico">☺</span>Profil</button>
+          </nav>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <p class="footnote">
+    <strong>Ce que ce prototype démontre :</strong> la navigation, l'envoi d'un message, l'attente,
+    le déclenchement de l'écran d'urgence, la consultation de l'historique et la déconnexion.
+    <strong>Ce qu'il ne démontre pas :</strong> l'authentification réelle, la persistance, les appels
+    au service IA, les quotas et les erreurs réseau.
+  </p>
+</main>
+
+<script>
+  const screens = {
+    login: document.getElementById('screen-login'),
+    chat: document.getElementById('screen-chat'),
+    urgency: document.getElementById('screen-urgency'),
+    history: document.getElementById('screen-history'),
+    profile: document.getElementById('screen-profile')
+  };
+
+  function show(name) {
+    Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
+    if (name === 'chat') {
+      const input = document.getElementById('chat-input');
+      if (input) setTimeout(() => input.focus(), 50);
+    }
+  }
+
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', () => show(el.dataset.go));
+  });
+
+  document.getElementById('btn-login').addEventListener('click', () => show('chat'));
+  document.getElementById('btn-logout').addEventListener('click', () => show('login'));
+
+  document.querySelectorAll('[data-conv]').forEach(el => {
+    el.addEventListener('click', () => {
+      document.getElementById('chat-title').textContent = el.dataset.conv;
+      show('chat');
+    });
+  });
+
+  const messages = document.getElementById('messages');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+
+  function addUser(text) {
+    const el = document.createElement('div');
+    el.className = 'bubble user';
+    el.textContent = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addTyping() {
+    const el = document.createElement('div');
+    el.className = 'bubble ai';
+    el.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+    return el;
+  }
+
+  function addAssistant(typingEl, text) {
+    typingEl.innerHTML = '';
+    const author = document.createElement('div');
+    author.className = 'author';
+    author.textContent = 'MediAssist';
+    const p = document.createElement('p');
+    p.textContent = text;
+    typingEl.appendChild(author);
+    typingEl.appendChild(p);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  const urgentWords = ['poitrine', 'respire', 'sang', 'convuls', 'conscience', 'mourir'];
+
+  function send(text) {
+    const value = text.trim();
+    if (!value) return;
+    addUser(value);
+    input.value = '';
+
+    const urgent = urgentWords.some(w => value.toLowerCase().includes(w));
+    const typing = addTyping();
+
+    setTimeout(() => {
+      if (urgent) {
+        messages.removeChild(typing);
+        show('urgency');
+        return;
+      }
+      addAssistant(typing,
+        'Ceci est une réponse de démonstration. Dans la version réelle, cette réponse provient du service encadré, cite ses sources quand elles existent et rappelle qu\'elle ne remplace pas une consultation.'
+      );
+    }, 850);
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    send(input.value);
+  });
+
+  document.querySelectorAll('[data-q]').forEach(el => {
+    el.addEventListener('click', () => send(el.dataset.q));
+  });
+</script>
+</body>
+</html>

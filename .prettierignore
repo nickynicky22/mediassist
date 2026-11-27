@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.venv
+package-lock.json
+docs
+design
+db
+api
+ai
+stitch_design_d_interface_web_zen
+LICENSE

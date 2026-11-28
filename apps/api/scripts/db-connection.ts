@@ -1,4 +1,20 @@
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import mysql, { type Connection } from "mysql2/promise";
+
+/** Racine du dépôt, quel que soit le répertoire de lancement (racine ou workspace). */
+export function repositoryRoot(start = process.cwd()): string {
+  let current = resolve(start);
+
+  for (;;) {
+    if (existsSync(resolve(current, "db/schema.sql"))) return current;
+    const parent = dirname(current);
+    if (parent === current) {
+      throw new Error("Racine du dépôt introuvable : db/schema.sql est absent.");
+    }
+    current = parent;
+  }
+}
 
 export interface DatabaseConfig {
   host: string;

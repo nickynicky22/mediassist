@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { RowDataPacket } from "mysql2/promise";
 import "dotenv/config";
-import { connect } from "./db-connection";
+import { connect, repositoryRoot } from "./db-connection";
 
 const DEFAULT_TEST_DATABASE_URL =
   "mysql://mediassist:mediassist@127.0.0.1:13306/mediassist_test";
 
-const schemaPath = resolve(__dirname, "../../db/schema.sql");
+const schemaPath = resolve(repositoryRoot(), "db/schema.sql");
 
 async function main(): Promise<void> {
   const url = process.env.TEST_DATABASE_URL ?? DEFAULT_TEST_DATABASE_URL;

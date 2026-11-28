@@ -2,12 +2,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { RowDataPacket } from "mysql2/promise";
 import "dotenv/config";
-import { connect, requireDatabaseUrl } from "./db-connection";
+import { connect, repositoryRoot, requireDatabaseUrl } from "./db-connection";
 
 const BASELINE = "001_init";
 const MIGRATIONS_KEY = "schema_migrations";
-const schemaPath = resolve(__dirname, "../../db/schema.sql");
-const migrationsPath = resolve(__dirname, "../../db/migrations");
+const root = repositoryRoot();
+const schemaPath = resolve(root, "db/schema.sql");
+const migrationsPath = resolve(root, "db/migrations");
 
 function stripDatabaseStatements(sql: string): string {
   return sql

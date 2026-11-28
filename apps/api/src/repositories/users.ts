@@ -1,0 +1,263 @@
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { execute, query } from "../lib/db";
+import type { UserRole, UserStatus } from "../types";
+
+export interface UserRow extends RowDataPacket {
+  id: string;
+  slot: number | null;
+  username: string;
+  email: string;
+  password_hash: string;
+  role: UserRole;
+  status: UserStatus;
+  failed_attempts: number;
+  locked_until: Date | null;
+  last_login_at: Date | null;
+  created_at: Date;
+  updated_at: Date;
+}
+
+export interface InvitationRow extends RowDataPacket {
+  id: string;
+  email: string | null;
+  code_hash: string;
+  created_by: string | null;
+  expires_at: Date;
+  used_at: Date | null;
+  created_at: Date;
+}
+
+export interface RefreshTokenRow extends RowDataPacket {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  user_agent: string | null;
+  ip_hash: string | null;
+  expires_at: Date;
+  revoked_at: Date | null;
+  created_at: Date;
+}
+
+export interface PasswordResetRow extends RowDataPacket {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  expires_at: Date;
+  used_at: Date | null;
+  created_at: Date;
+}
+
+export interface SlotRow extends RowDataPacket {
+  slot: number;
+}
+
+async function selectOne(
+  sql: string,
+  params: unknown[],
+  connection?: PoolConnection,
+): Promise<UserRow | null> {
+  if (connection) {
+    const [rows] = await connection.query<UserRow[]>(sql, params);
+    return rows[0] ?? null;
+  }
+  const rows = await query<UserRow[]>(sql, params);
+  return rows[0] ?? null;
+}
+
+export async function findUserByEmail(email: string, connection?: PoolConnection): Promise<UserRow | null> {
+  return selectOne("SELECT * FROM users WHERE email = ? LIMIT 1", [email], connection);
+}
+
+export async function findUserById(id: string, connection?: PoolConnection): Promise<UserRow | null> {
+  return selectOne("SELECT * FROM users WHERE id = ? LIMIT 1", [id], connection);
+}
+
+export async function findUserByIdForUpdate(
+  connection: PoolConnection,
+  id: string,
+): Promise<UserRow | null> {
+  return selectOne("SELECT * FROM users WHERE id = ? LIMIT 1 FOR UPDATE", [id], connection);
+}
+
+export async function insertUser(
+  connection: PoolConnection,
+  input: { slot: number; username: string; email: string; passwordHash: string; role?: UserRole },
+): Promise<string> {
+  const [result] = await connection.execute<ResultSetHeader>(
+    `INSERT INTO users (slot, username, email, password_hash, role)
+     VALUES (?, ?, ?, ?, ?)`,
+    [input.slot, input.username, input.email, input.passwordHash, input.role ?? "patient"],
+  );
+  return String(result.insertId);
+}
+
+export async function markLoginSuccess(userId: string): Promise<void> {
+  await execute(
+    `UPDATE users
+     SET failed_attempts = 0, locked_until = NULL, last_login_at = UTC_TIMESTAMP()
+     WHERE id = ?`,
+    [userId],
+  );
+}
+
+export async function markLoginFailure(userId: string): Promise<UserRow | null> {
+  await execute(
+    `UPDATE users
+     SET failed_attempts = failed_attempts + 1,
+         locked_until = CASE
+           WHEN failed_attempts + 1 >= 5 THEN DATE_ADD(UTC_TIMESTAMP(), INTERVAL 15 MINUTE)
+           ELSE locked_until
+         END
+     WHERE id = ?`,
+    [userId],
+  );
+  return findUserById(userId);
+}
+
+export async function updateUserProfile(
+  userId: string,
+  fields: { username?: string; passwordHash?: string },
+): Promise<void> {
+  const assignments: string[] = [];
+  const params: unknown[] = [];
+
+  if (fields.username !== undefined) {
+    assignments.push("username = ?");
+    params.push(fields.username);
+  }
+  if (fields.passwordHash !== undefined) {
+    assignments.push("password_hash = ?");
+    params.push(fields.passwordHash);
+  }
+  if (assignments.length === 0) return;
+
+  await execute(`UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, [...params, userId]);
+}
+
+export async function deleteUser(userId: string): Promise<boolean> {
+  const result = await execute("DELETE FROM users WHERE id = ?", [userId]);
+  return result.affectedRows > 0;
+}
+
+export async function selectUsedSlotsForUpdate(connection: PoolConnection): Promise<number[]> {
+  const [rows] = await connection.query<SlotRow[]>(
+    "SELECT slot FROM users WHERE slot IS NOT NULL ORDER BY slot FOR UPDATE",
+  );
+  return rows.map((row) => Number(row.slot));
+}
+
+export async function findInvitationForUpdate(
+  connection: PoolConnection,
+  codeHash: string,
+): Promise<InvitationRow | null> {
+  const [rows] = await connection.query<InvitationRow[]>(
+    `SELECT * FROM invitations
+     WHERE code_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()
+     LIMIT 1 FOR UPDATE`,
+    [codeHash],
+  );
+  return rows[0] ?? null;
+}
+
+export async function markInvitationUsed(connection: PoolConnection, invitationId: string): Promise<boolean> {
+  const [result] = await connection.execute<ResultSetHeader>(
+    "UPDATE invitations SET used_at = UTC_TIMESTAMP() WHERE id = ? AND used_at IS NULL",
+    [invitationId],
+  );
+  return result.affectedRows > 0;
+}
+
+export async function createRefreshToken(
+  connection: PoolConnection,
+  input: {
+    userId: string;
+    tokenHash: string;
+    userAgent: string | null;
+    ipHash: string | null;
+    expiresAt: Date;
+  },
+): Promise<void> {
+  await connection.execute(
+    `INSERT INTO refresh_tokens (user_id, token_hash, user_agent, ip_hash, expires_at)
+     VALUES (?, ?, ?, ?, ?)`,
+    [input.userId, input.tokenHash, input.userAgent, input.ipHash, input.expiresAt],
+  );
+}
+
+export async function findRefreshTokenForUpdate(
+  connection: PoolConnection,
+  tokenHash: string,
+): Promise<RefreshTokenRow | null> {
+  const [rows] = await connection.query<RefreshTokenRow[]>(
+    "SELECT * FROM refresh_tokens WHERE token_hash = ? LIMIT 1 FOR UPDATE",
+    [tokenHash],
+  );
+  return rows[0] ?? null;
+}
+
+export async function findRefreshTokenByHash(tokenHash: string): Promise<RefreshTokenRow | null> {
+  const rows = await query<RefreshTokenRow[]>(
+    "SELECT * FROM refresh_tokens WHERE token_hash = ? LIMIT 1",
+    [tokenHash],
+  );
+  return rows[0] ?? null;
+}
+
+export async function revokeRefreshToken(
+  connection: PoolConnection,
+  tokenId: string,
+): Promise<void> {
+  await connection.execute(
+    "UPDATE refresh_tokens SET revoked_at = UTC_TIMESTAMP() WHERE id = ? AND revoked_at IS NULL",
+    [tokenId],
+  );
+}
+
+export async function revokeAllRefreshTokens(
+  userId: string,
+  connection?: PoolConnection,
+): Promise<void> {
+  const sql = "UPDATE refresh_tokens SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL";
+  if (connection) {
+    await connection.execute(sql, [userId]);
+    return;
+  }
+  await execute(sql, [userId]);
+}
+
+export async function createPasswordResetToken(
+  connection: PoolConnection,
+  input: { userId: string; tokenHash: string; expiresAt: Date },
+): Promise<void> {
+  await connection.execute(
+    "UPDATE password_reset_tokens SET used_at = UTC_TIMESTAMP() WHERE user_id = ? AND used_at IS NULL",
+    [input.userId],
+  );
+  await connection.execute(
+    "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
+    [input.userId, input.tokenHash, input.expiresAt],
+  );
+}
+
+export async function findPasswordResetForUpdate(
+  connection: PoolConnection,
+  tokenHash: string,
+): Promise<PasswordResetRow | null> {
+  const [rows] = await connection.query<PasswordResetRow[]>(
+    `SELECT * FROM password_reset_tokens
+     WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()
+     LIMIT 1 FOR UPDATE`,
+    [tokenHash],
+  );
+  return rows[0] ?? null;
+}
+
+export async function markPasswordResetUsed(
+  connection: PoolConnection,
+  tokenId: string,
+): Promise<void> {
+  await connection.execute(
+    "UPDATE password_reset_tokens SET used_at = UTC_TIMESTAMP() WHERE id = ?",
+    [tokenId],
+  );
+}

@@ -460,6 +460,56 @@ paths:
         "501":
           description: Interface d'administration non livrée en V1
 
+  /admin/invitations:
+    post:
+      tags: [Administration]
+      summary: Créer une invitation (hors MVP)
+      responses:
+        "501":
+          description: Interface d'administration non livrée en V1
+
+  /admin/users/{id}/status:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [Administration]
+      summary: Suspendre ou réactiver un compte (hors MVP)
+      responses:
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "501":
+          description: Interface d'administration non livrée en V1
+
+  /admin/metrics:
+    get:
+      tags: [Administration]
+      summary: Métriques agrégées (hors MVP)
+      responses:
+        "501":
+          description: Interface d'administration non livrée en V1
+
+  /admin/usage:
+    get:
+      tags: [Administration]
+      summary: Quotas et consommation (hors MVP)
+      responses:
+        "501":
+          description: Interface d'administration non livrée en V1
+
+  /admin/logs:
+    get:
+      tags: [Administration]
+      summary: Journaux techniques (hors MVP)
+      responses:
+        "501":
+          description: Interface d'administration non livrée en V1
+
   /admin/ai-config:
     put:
       tags: [Administration]
@@ -580,6 +630,9 @@ components:
         sections:
           type: array
           items: { $ref: "#/components/schemas/Section" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/SourceRef" }
         urgency:
           type: string
           enum: [none, information, consultation, urgent, emergency]

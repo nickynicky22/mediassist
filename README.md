@@ -9,15 +9,17 @@
 
 ## État du projet
 
-| Phase                        | État                                              | Où                         |
-| ---------------------------- | ------------------------------------------------- | -------------------------- |
-| Phase 1 — Idée et validation | Validée, corrections appliquées                   | `docs/01-cadrage.md`       |
-| Phase 2 — Conception         | **En cours de clôture** — 10 décisions à trancher | `docs/00-decisions.md`     |
-| Phase 3 — Développement      | **3.1 terminée** — socle installé et vérifié      | `docs/19-environnement.md` |
+| Phase                        | État                                              | Où                     |
+| ---------------------------- | ------------------------------------------------- | ---------------------- |
+| Phase 1 — Idée et validation | Validée, corrections appliquées                   | `docs/01-cadrage.md`   |
+| Phase 2 — Conception         | **En cours de clôture** — 10 décisions à trancher | `docs/00-decisions.md` |
+| Phase 3 — Développement      | **3.1 et backend M1 terminés**                    | `docs/20-backend.md`   |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
-installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub.
+installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
+backend du jalon M1 est livré : authentification, consentements, chat simulé, urgence, quotas,
+historique, profil et export, avec 44 tests d'intégration sur MySQL.
 
 ---
 
@@ -41,6 +43,7 @@ installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt 
 | Lire l'étude de marché                              | `docs/11-etude-marche.md`                                                  |
 | Estimer le budget et les délais                     | `docs/15-couts-delais.md`                                                  |
 | Voir les écrans                                     | `design/wireframes.html`, `design/maquettes.html`, `design/prototype.html` |
+| Comprendre le backend livré                         | `docs/20-backend.md`                                                       |
 
 ---
 
@@ -82,9 +85,14 @@ MediAssist/
 ├── ai/
 │   ├── prompt-systeme.md          prompt versionné v1.0
 │   └── jeu-or.md                  50 questions de référence et comportement attendu
-├── apps/api/                      API Express + TypeScript (socle M1)
+├── apps/api/                      API Express + TypeScript (M1 livré)
+│   ├── src/                       config, lib, middleware, repositories, services, routes
+│   ├── scripts/                   migrations, seed, base de test
+│   └── tests/                     44 tests Jest + Supertest
+├── db/migrations/                 migrations incrémentales
 ├── services/ai/                   service FastAPI (socle M3)
 ├── docs/19-environnement.md       installation, variables, environnements
+├── docs/20-backend.md             architecture et limites du backend livré
 └── .github/workflows/ci.yml       lint, types et tests à chaque push
 ```
 
@@ -133,8 +141,22 @@ MediAssist/
 
 ---
 
+## Démarrage du backend
+
+```bash
+npm run db:migrate    # schéma initial + migrations
+npm run db:seed       # trois comptes de démonstration, invitation et conversation
+npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
+npm test              # 44 tests sur la base mediassist_test
+```
+
+Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
+initialise la base de test sans toucher aux données de développement.
+
 ## Ce qui n'est pas encore fait
 
 - Les 10 décisions de `docs/00-decisions.md` ne sont pas tranchées (fournisseur IA en premier).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
-- Les fonctionnalités M1 (auth, middlewares, chat simulé) restent à développer.
+- Le frontend (phase 3.2) reste à développer.
+- Les réponses du chat sont simulées : le RAG et le fournisseur IA arrivent avec M3–M4.
+- Les emails transactionnels (D5) et l'interface d'administration (D3) sont hors MVP.

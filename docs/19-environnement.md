@@ -17,8 +17,8 @@ API qui répond — sans deviner de variables ni de commandes.
 | Android Studio / Expo Go | — | — | Mobile (jalon M2) |
 | GitHub Desktop ou `gh` | — | `gh --version` | Dépôt distant |
 
-`gh` n'est pas installé sur la machine de développement : le dépôt distant se crée via GitHub
-Desktop ou l'interface web (voir § 9).
+`gh` 2.106.0 est installé sur la machine de développement et authentifié sur le compte
+`nickynicky22` (voir § 9).
 
 ## 3. Arborescence du code
 
@@ -115,7 +115,7 @@ Les fichiers `.env` réels sont ignorés par Git ; seuls les `*.example` sont ve
 |---|---|---|
 | API | `npm run dev` | `http://127.0.0.1:3000/api/v1/health` |
 | Service IA | `cd services/ai && uvicorn app.main:app --reload --port 8000` | `http://127.0.0.1:8000/health` |
-| MySQL | `npm run db:up` | `127.0.0.1:3306` |
+| MySQL | `npm run db:up` | `127.0.0.1:13306` |
 | Mobile | `cd apps/mobile && npm start` (M2) | Expo Go |
 
 ## 6. Scripts racine
@@ -129,13 +129,17 @@ Les fichiers `.env` réels sont ignorés par Git ; seuls les `*.example` sont ve
 | `npm test` | Jest + Supertest |
 | `npm run format` | Prettier |
 | `npm run db:up` / `db:down` | MySQL local |
+| `npm run db:migrate` | Schéma initial + migrations |
+| `npm run db:seed` | Comptes et données de démonstration |
+| `npm run db:test:setup` | Base `mediassist_test` pour Jest |
+| `npm run db:purge` | Purge des jetons et logs expirés |
 
 ## 7. Environnements
 
 | Environnement | Usage | Base | IA | Secrets |
 |---|---|---|---|---|
 | `local` | Développement | MySQL Docker | Service mocké ou local | `.env` |
-| `test` | CI et tests | Aucune (tests unitaires) | Aucune | Variables de test |
+| `test` | CI et tests | MySQL `mediassist_test` | Service simulé, aucun appel externe | Variables de test |
 | `staging` | Recette et jeu d'or | MySQL dédié | Fournisseur réel, quota bas | Secrets dédiés |
 | `production` | Pilote | MySQL dédié | Fournisseur réel | Secrets dédiés |
 
@@ -165,10 +169,11 @@ sur le compte `nickynicky22` (scopes `repo`, `read:org`, `gist`, `workflow`).
 
 `.github/workflows/ci.yml` exécute à chaque push et pull request :
 
-1. API : `npm ci`, lint, typecheck, tests.
+1. API : `npm ci`, initialisation de `mediassist_test`, lint, typecheck, tests.
 2. Service IA : installation, `ruff check`, `pytest`.
 
-La CI ne démarre ni MySQL ni le fournisseur IA : elle teste le socle sans dépendance externe.
+La CI démarre un service MySQL 8.4 et applique le schéma sur la base de test. Elle ne démarre pas
+le fournisseur IA : le chat est simulé en M1.
 
 ## 11. Dépannage
 
@@ -202,7 +207,7 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 | `npm run lint` | 0 erreur |
 | `npm run typecheck` | 0 erreur |
 | `npm run build` | compilation OK |
-| `npm test` | 3 / 3 tests |
+| `npm test` | 44 / 44 tests (MySQL `mediassist_test`) |
 | `npm run format:check` | tous les fichiers conformes |
 | `ruff check .` | toutes les vérifications passent |
 | `ruff format --check .` | 10 fichiers déjà formatés |
@@ -214,3 +219,22 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 
 MySQL 8.4.13 reste démarré sur `127.0.0.1:13306` ; les données sont conservées dans le volume
 Docker `mediassist_mysql_data`.
+
+## 13. Backend M1 (phase 3.3)
+
+Le backend Express est livré et documenté dans `docs/20-backend.md`.
+
+| Élément | État |
+|---|---|
+| Authentification (inscription par invitation, login, refresh, logout, reset) | Livrée, 11 tests |
+| Consentements versionnés | Livrés |
+| Chat simulé, urgence et quotas | Livrés, 8 tests |
+| Historique, suppression, feedback | Livrés |
+| Profil, export, suppression de compte | Livrés, 4 tests |
+| Règles d'urgence déterministes | Livrées, 17 tests |
+| Administration | Protégée, `501` (D3) |
+| Migrations et seed | `npm run db:migrate`, `npm run db:seed` |
+| Base de test | `mediassist_test`, `npm run db:test:setup` |
+
+Vérifié le 28 novembre 2026 : lint, typecheck, build et 44 tests verts ; parcours réel login →
+consentement → chat → historique → feedback → export → urgence → admin validé sur l'API locale.

@@ -1,5 +1,10 @@
 import request from "supertest";
 import { createApp } from "../src/app";
+import { closeDatabase } from "../src/lib/db";
+
+afterAll(async () => {
+  await closeDatabase();
+});
 
 describe("GET /api/v1/health", () => {
   it("répond 200 avec un statut et l'état des dépendances", async () => {

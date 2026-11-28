@@ -41,5 +41,11 @@ export default tseslint.config(
       "no-console": ["warn", { allow: ["error"] }],
     },
   },
+  {
+    files: ["scripts/**/*.ts"],
+    rules: {
+      "no-console": "off",
+    },
+  },
   prettier,
 );

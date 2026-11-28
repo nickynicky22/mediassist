@@ -83,3 +83,35 @@ export const deleteAccountSchema = z.object({
   password: z.string().min(1).max(128),
   confirmation: z.literal("SUPPRIMER"),
 });
+
+export const adminListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export const adminUsageQuerySchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date attendue au format YYYY-MM-DD.")
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
+});
+
+export const adminInvitationSchema = z.object({
+  email: emailSchema.optional(),
+  expires_in_days: z.coerce.number().int().min(1).max(30).default(7),
+});
+
+export const adminUserStatusSchema = z.object({
+  status: z.enum(["active", "suspended"]),
+});
+
+export const adminAiConfigSchema = z
+  .object({
+    ai_enabled: z.boolean().optional(),
+    ai_model: z.string().trim().max(64).nullable().optional(),
+    ai_temperature: z.number().min(0).max(1).optional(),
+    daily_question_quota: z.coerce.number().int().min(1).max(200).optional(),
+  })
+  .refine((value) => Object.values(value).some((item) => item !== undefined), {
+    message: "Aucune configuration fournie.",
+  });

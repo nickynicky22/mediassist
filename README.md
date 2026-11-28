@@ -9,17 +9,17 @@
 
 ## État du projet
 
-| Phase                        | État                                              | Où                     |
-| ---------------------------- | ------------------------------------------------- | ---------------------- |
-| Phase 1 — Idée et validation | Validée, corrections appliquées                   | `docs/01-cadrage.md`   |
-| Phase 2 — Conception         | **En cours de clôture** — 10 décisions à trancher | `docs/00-decisions.md` |
-| Phase 3 — Développement      | **3.1 et backend M1 terminés**                    | `docs/20-backend.md`   |
+| Phase                        | État                                             | Où                     |
+| ---------------------------- | ------------------------------------------------ | ---------------------- |
+| Phase 1 — Idée et validation | Validée, corrections appliquées                  | `docs/01-cadrage.md`   |
+| Phase 2 — Conception         | **En cours de clôture** — 9 décisions à trancher | `docs/00-decisions.md` |
+| Phase 3 — Développement      | **3.1 et backend M1 terminés**                   | `docs/20-backend.md`   |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
 installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
-backend du jalon M1 est livré : authentification, consentements, chat simulé, urgence, quotas,
-historique, profil et export, avec 44 tests d'intégration sur MySQL.
+backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
+profil, export, administration API et emails SMTP, avec 48 tests d'intégration sur MySQL.
 
 ---
 
@@ -54,7 +54,7 @@ MediAssist/
 ├── README.md                      ce fichier : orientation et règles
 ├── LIVRABLES.md                   les 23 livrables attendus, leur état et leur fichier
 ├── docs/
-│   ├── 00-decisions.md            les 10 décisions du projet (ADR)
+│   ├── 00-decisions.md            les 10 décisions du projet (ADR, D3 tranchée)
 │   ├── 01-cadrage.md              phase 1 : problème, cible, périmètre, KPI, risques
 │   ├── 02-cahier-des-charges.md   MVP, user stories, rôles, parcours, écrans
 │   ├── 03-architecture.md         composants, flux, contrat interne, latence
@@ -88,7 +88,7 @@ MediAssist/
 ├── apps/api/                      API Express + TypeScript (M1 livré)
 │   ├── src/                       config, lib, middleware, repositories, services, routes
 │   ├── scripts/                   migrations, seed, base de test
-│   └── tests/                     44 tests Jest + Supertest
+│   └── tests/                     48 tests Jest + Supertest
 ├── db/migrations/                 migrations incrémentales
 ├── services/ai/                   service FastAPI (socle M3)
 ├── docs/19-environnement.md       installation, variables, environnements
@@ -147,7 +147,7 @@ MediAssist/
 npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
-npm test              # 44 tests sur la base mediassist_test
+npm test              # 48 tests sur la base mediassist_test
 ```
 
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
@@ -155,8 +155,9 @@ initialise la base de test sans toucher aux données de développement.
 
 ## Ce qui n'est pas encore fait
 
-- Les 10 décisions de `docs/00-decisions.md` ne sont pas tranchées (fournisseur IA en premier).
+- Neuf décisions de `docs/00-decisions.md` restent à trancher (fournisseur IA en premier).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
 - Le frontend (phase 3.2) reste à développer.
 - Les réponses du chat sont simulées : le RAG et le fournisseur IA arrivent avec M3–M4.
-- Les emails transactionnels (D5) et l'interface d'administration (D3) sont hors MVP.
+- L'interface graphique d'administration (D3) reste à faire ; l'API admin est livrée.
+- Les emails ne partent que si `SMTP_HOST` est configuré.

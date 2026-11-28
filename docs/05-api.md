@@ -45,7 +45,7 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 | `RATE_LIMITED` | 429 | Trop de tentatives (`Retry-After`) |
 | `AI_UNAVAILABLE` | 503 | Fournisseur indisponible ou disjoncteur ouvert |
 | `INTERNAL_ERROR` | 500 | Erreur serveur, `request_id` à communiquer |
-| `NOT_IMPLEMENTED` | 501 | Route admin hors MVP (D3) |
+
 
 ### En-têtes utiles
 
@@ -229,20 +229,22 @@ Un seul avis par utilisateur et par message : un second envoi remplace le préc�
 La suppression de compte révoque tous les jetons, supprime les conversations en cascade et programme
 la purge des sauvegardes sous 30 jours.
 
-## 6. Administration (hors MVP — D3)
+## 6. Administration
 
-| Méthode | Route | Réponse en V1 |
-|---|---|---|
-| GET | `/admin/users` | `501` |
-| POST | `/admin/invitations` | `501` |
-| PUT | `/admin/users/{id}/status` | `501` |
-| GET | `/admin/metrics` | `501` |
-| GET | `/admin/usage` | `501` |
-| GET | `/admin/logs` | `501` |
-| PUT | `/admin/ai-config` | `501` |
+| Méthode | Route | Corps / query | Réponse |
+|---|---|---|---|
+| GET | `/admin/users` | `limit` (1–100) | `200`, comptes sans contenu médical |
+| POST | `/admin/invitations` | `email?`, `expires_in_days` (1–30) | `201`, code affiché une fois |
+| PUT | `/admin/users/{id}/status` | `status: active\|suspended` | `200`, compte mis à jour |
+| GET | `/admin/metrics` | — | `200`, compteurs agrégés |
+| GET | `/admin/usage` | `date?`, `limit` | `200`, consommation par compte |
+| GET | `/admin/logs` | `limit` | `200`, audit sans contenu médical |
+| GET | `/admin/ai-config` | — | `200`, configuration IA courante |
+| PUT | `/admin/ai-config` | champs partiels | `200`, configuration mise à jour |
 
-Ces routes sont spécifiées mais ne doivent pas être livrées tant que l'interface d'administration
-n'existe pas. Elles restent protégées par le rôle `admin` dès leur activation.
+Toutes ces routes sont protégées par le rôle `admin`. Un administrateur ne peut pas suspendre son
+propre compte. La suspension révoque immédiatement toutes les sessions du compte visé. Les journaux
+ne contiennent ni message, ni email, ni jeton, ni donnée de santé.
 
 ## 7. Limites de débit
 

@@ -196,7 +196,7 @@ describe("feedback", () => {
 });
 
 describe("administration", () => {
-  it("refuse un patient puis renvoie 501 pour un administrateur (D3)", async () => {
+  it("refuse un patient puis autorise un administrateur", async () => {
     const session = await registerWithConsent(app);
 
     const forbidden = await request(app)
@@ -207,10 +207,11 @@ describe("administration", () => {
 
     await execute("UPDATE users SET role = 'admin' WHERE id = ?", [session.user.id]);
 
-    const notImplemented = await request(app)
+    const allowed = await request(app)
       .get("/api/v1/admin/users")
       .set("Authorization", bearer(session.access_token));
-    expect(notImplemented.status).toBe(501);
-    expect(notImplemented.body.error.code).toBe("NOT_IMPLEMENTED");
+    expect(allowed.status).toBe(200);
+    expect(allowed.body).toHaveLength(1);
+    expect(allowed.body[0].email).toBe(session.email);
   });
 });

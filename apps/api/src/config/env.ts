@@ -16,6 +16,24 @@ const envSchema = z.object({
   AI_SERVICE_URL: z.string().refine(isUrl, "AI_SERVICE_URL doit être une URL valide"),
   CORS_ORIGIN: z.string().default("*"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  APP_PUBLIC_URL: z.string().refine(isUrl, "APP_PUBLIC_URL doit être une URL valide").default("http://localhost:8081"),
+  MAIL_FROM: z.string().default("MediAssist <no-reply@mediassist.local>"),
+  SMTP_HOST: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  SMTP_PORT: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.coerce.number().int().min(1).max(65535).optional(),
+  ),
+  SMTP_SECURE: z
+    .preprocess(
+      (value) => (value === "" ? undefined : value),
+      z.enum(["true", "false"]).default("false"),
+    )
+    .transform((value) => value === "true"),
+  SMTP_USER: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
+  SMTP_PASSWORD: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
 });
 
 const parsed = envSchema.safeParse(process.env);

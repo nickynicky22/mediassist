@@ -2,9 +2,10 @@
 
 ## 1. Périmètre
 
-Le backend Express est fonctionnel de bout en bout, sans fournisseur IA. Il couvre le jalon M1 du
-`docs/09-roadmap.md` : comptes, sessions, consentements, chat simulé, historique, profil et
-administration protégée.
+Le backend Express est fonctionnel de bout en bout. Il couvre le jalon M1 du `docs/09-roadmap.md` :
+comptes, sessions, consentements, chat, historique, profil, administration et emails
+transactionnels. Le fournisseur IA et le corpus médical restent les seuls éléments externes à
+brancher (D1).
 
 | Domaine | Routes | État |
 |---|---|---|
@@ -13,7 +14,8 @@ administration protégée.
 | Consentements | `GET /consents`, `POST /consents` | Livré |
 | Chat | `POST /chat`, `GET /chat/history`, `GET /chat/{id}`, `DELETE /chat/{id}`, `POST /chat/{id}/feedback` | Livré, réponses simulées |
 | Profil | `GET /profile`, `PUT /profile`, `GET /profile/export`, `DELETE /profile` | Livré |
-| Administration | 7 routes | Protégées par le rôle `admin`, réponse `501` (D3) |
+| Administration | 8 routes | Livrées et protégées par le rôle `admin` |
+| Emails | Réinitialisation et invitation | SMTP configurable, repli sans envoi |
 
 ## 2. Organisation
 
@@ -28,7 +30,7 @@ apps/api/
 │   ├── routes/          routes HTTP et validation Zod
 │   └── app.ts           assemblage Express
 ├── scripts/             migrations, seed, base de test
-└── tests/               44 tests Jest + Supertest
+└── tests/               48 tests Jest + Supertest
 ```
 
 La règle de dépendance est simple : une route valide et appelle un service ; un service applique
@@ -50,8 +52,10 @@ les règles et passe par un repository ; seul un repository connaît le SQL.
   avec `Retry-After`. Un rate limit par IP et par compte s'ajoute en amont.
 - **Compte suspendu** : connexion refusée (`403`) et jetons existants refusés dès la requête
   suivante, car le statut est relu en base à chaque appel authentifié.
-- **Réinitialisation** : jeton à usage unique, 30 minutes. D5 n'étant pas tranchée, aucun email
-  n'est envoyé ; le jeton est créé en base pour une remise manuelle pendant le pilote.
+- **Réinitialisation** : jeton à usage unique, 30 minutes, envoyé par email si `SMTP_HOST` est
+  configuré. Le lien utilise `APP_PUBLIC_URL`. Sans SMTP, la réponse reste `202` pour ne pas révéler
+  l'existence du compte ; `email_sent` vaut `false` côté administration et aucun jeton n'est renvoyé
+  par l'API.
 
 ## 4. Consentements
 
@@ -132,6 +136,27 @@ passe est généré et affiché une fois, ou fourni via `SEED_PASSWORD`.
 développement. `npm run db:purge` applique la rétention : jetons expirés, invitations anciennes,
 `audit_logs` et `emergency_events` de plus de 90 jours.
 
+## 7.1 Administration et emails
+
+Les huit routes `/admin/*` sont protégées par le rôle `admin` :
+
+- `GET /admin/users` liste les comptes (maximum 100), sans contenu médical ;
+- `POST /admin/invitations` crée un code à usage unique, éventuellement lié à un email ; le code
+  n'est affiché qu'une fois et peut être envoyé par SMTP ;
+- `PUT /admin/users/{id}/status` suspend ou réactive un compte ; la suspension révoque toutes ses
+  sessions et un administrateur ne peut pas se suspendre lui-même ;
+- `GET /admin/metrics` agrège comptes, conversations, messages, questions du jour, urgences sur
+  7 jours, messages bloqués et sources approuvées ;
+- `GET /admin/usage` donne la consommation quotidienne par compte ;
+- `GET /admin/logs` expose l'audit technique, sans message, email ni jeton ;
+- `GET` et `PUT /admin/ai-config` lisent et modifient `ai_enabled`, `ai_model`, `ai_temperature` et
+  `daily_question_quota`.
+
+Les emails utilisent `nodemailer` et les variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
+`SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` et `APP_PUBLIC_URL`. Sans `SMTP_HOST`, aucun email n'est
+envoyé : le service journalise `mail_not_configured` sans adresse ni jeton. Les échecs SMTP sont
+journalisés sans contenu sensible et ne bloquent pas la réponse HTTP.
+
 ## 8. Validation, erreurs et limites de débit
 
 Toutes les entrées passent par Zod : corps, paramètres et query. Les erreurs suivent l'enveloppe
@@ -156,17 +181,19 @@ multi-instances.
 - Logs structurés : méthode, chemin, statut, durée, `request_id`, `user_id`. Jamais de corps, de
   message, d'email, de mot de passe ni de jeton.
 - `audit_logs` : inscription, connexion, déconnexion, consentement, suppression de conversation,
-  modification et suppression de compte. Aucun contenu médical.
+  modification et suppression de compte, invitations, changements de statut et configuration IA.
+  Aucun contenu médical.
 - Les messages d'erreur Zod ne réverbèrent pas les valeurs invalides.
 
 ## 10. Tests et CI
 
-`npm test` exécute 44 tests sur une base MySQL dédiée :
+`npm test` exécute 48 tests sur une base MySQL dédiée :
 
 - 18 tests de règles d'urgence (10 urgences du jeu d'or + 5 négations + 1 non-régression + 2 niveaux) ;
 - 11 tests d'authentification (invitation, 4ᵉ compte, verrouillage, rotation, révocation, reset) ;
 - 8 tests de chat (consentement, idempotence, historique, 404 croisée, urgence, quota, 503, admin) ;
 - 4 tests de profil (mise à jour, révocation, export, suppression) ;
+- 4 tests d'administration (invitation, suspension, métriques/usage/audit, configuration IA) ;
 - 3 tests de santé et d'enveloppe d'erreur.
 
 La CI GitHub Actions démarre MySQL 8.4, initialise `mediassist_test`, puis exécute lint, typecheck et
@@ -178,8 +205,8 @@ tests. Le service IA garde sa propre suite Ruff/pytest.
 |---|---|---|
 | Réponses simulées | D1 non tranchée | Brancher le service Python et le fournisseur (M3–M4) |
 | Aucune source citée | Corpus non encore peuplé | 20 documents `approved`, retrieval, `message_sources` |
-| Emails non envoyés | D5 non tranchée | Service transactionnel + jeton de reset |
-| Admin en `501` | D3 : hors MVP | Interface et routes en phase 4 |
+| Emails sans SMTP | Aucun fournisseur configuré | Renseigner `SMTP_HOST` et les identifiants |
+| Interface admin | API livrée, écran en phase 4 | Écran d'administration |
 | Rate limit en mémoire | Pilote mono-instance | Redis ou table dédiée si multi-instances |
 | Pas de streaming | D6 | Phase 4 |
 
@@ -190,6 +217,6 @@ npm run db:migrate       # schéma + migrations
 npm run db:seed          # comptes et données de démonstration
 npm run db:test:setup    # base mediassist_test
 npm run db:purge         # purge de rétention
-npm test                 # 44 tests
+npm test                 # 48 tests
 npm run dev              # API sur 127.0.0.1:3000
 ```

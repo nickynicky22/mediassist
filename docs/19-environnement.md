@@ -207,7 +207,7 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 | `npm run lint` | 0 erreur |
 | `npm run typecheck` | 0 erreur |
 | `npm run build` | compilation OK |
-| `npm test` | 44 / 44 tests (MySQL `mediassist_test`) |
+| `npm test` | 48 / 48 tests (MySQL `mediassist_test`) |
 | `npm run format:check` | tous les fichiers conformes |
 | `ruff check .` | toutes les vérifications passent |
 | `ruff format --check .` | 10 fichiers déjà formatés |
@@ -232,9 +232,11 @@ Le backend Express est livré et documenté dans `docs/20-backend.md`.
 | Historique, suppression, feedback | Livrés |
 | Profil, export, suppression de compte | Livrés, 4 tests |
 | Règles d'urgence déterministes | Livrées, 17 tests |
-| Administration | Protégée, `501` (D3) |
+| Administration | Livrée (comptes, invitations, statuts, métriques, usage, audit, config IA) |
+| Emails | SMTP configurable (`SMTP_HOST`) ; sans configuration, `email_sent: false` |
 | Migrations et seed | `npm run db:migrate`, `npm run db:seed` |
 | Base de test | `mediassist_test`, `npm run db:test:setup` |
 
-Vérifié le 28 novembre 2026 : lint, typecheck, build et 44 tests verts ; parcours réel login →
-consentement → chat → historique → feedback → export → urgence → admin validé sur l'API locale.
+Vérifié le 28 novembre 2026 : lint, typecheck, build, OpenAPI et 48 tests verts ; parcours réel
+login → consentement → chat → historique → feedback → export → urgence → admin validé sur l'API
+locale.

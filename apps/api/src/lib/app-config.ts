@@ -15,11 +15,15 @@ export async function getConfig<T>(key: string, fallback: T): Promise<T> {
   const row = rows[0];
   if (!row) return fallback;
 
+  if (typeof row.config_value !== "string") {
+    return row.config_value as T;
+  }
+
+  // mysql2 décode déjà les colonnes JSON : une chaîne peut donc être la valeur
+  // elle-même, et non du JSON brut. On ne re-parse que si c'est du JSON valide.
   try {
-    const value =
-      typeof row.config_value === "string" ? (JSON.parse(row.config_value) as unknown) : row.config_value;
-    return value as T;
+    return JSON.parse(row.config_value) as T;
   } catch {
-    return fallback;
+    return row.config_value as T;
   }
 }

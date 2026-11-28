@@ -51,6 +51,18 @@ export interface SlotRow extends RowDataPacket {
   slot: number;
 }
 
+export interface AdminUserRow extends RowDataPacket {
+  id: string;
+  slot: number | null;
+  username: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  created_at: Date;
+  last_login_at: Date | null;
+  locked_until: Date | null;
+}
+
 async function selectOne(
   sql: string,
   params: unknown[],
@@ -132,6 +144,39 @@ export async function updateUserProfile(
   if (assignments.length === 0) return;
 
   await execute(`UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, [...params, userId]);
+}
+
+export async function listUsers(limit: number): Promise<AdminUserRow[]> {
+  return query<AdminUserRow[]>(
+    `SELECT id, slot, username, email, role, status, created_at, last_login_at, locked_until
+     FROM users
+     WHERE status <> 'deleted'
+     ORDER BY slot IS NULL, slot ASC, id ASC
+     LIMIT ?`,
+    [limit],
+  );
+}
+
+export async function updateUserStatus(
+  userId: string,
+  status: "active" | "suspended",
+): Promise<boolean> {
+  await execute("UPDATE users SET status = ? WHERE id = ? AND status <> 'deleted'", [status, userId]);
+  return true;
+}
+
+export async function insertInvitation(input: {
+  email: string | null;
+  codeHash: string;
+  createdBy: string | null;
+  expiresAt: Date;
+}): Promise<string> {
+  const result = await execute(
+    `INSERT INTO invitations (email, code_hash, created_by, expires_at)
+     VALUES (?, ?, ?, ?)`,
+    [input.email, input.codeHash, input.createdBy, input.expiresAt],
+  );
+  return String(result.insertId);
 }
 
 export async function deleteUser(userId: string): Promise<boolean> {

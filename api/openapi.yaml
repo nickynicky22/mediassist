@@ -443,7 +443,11 @@ paths:
   /admin/users:
     get:
       tags: [Administration]
-      summary: Lister les comptes (hors MVP)
+      summary: Lister les comptes
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
         "200":
           description: Comptes
@@ -451,22 +455,40 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/User" }
+                items: { $ref: "#/components/schemas/AdminUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: Rôle insuffisant
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "501":
-          description: Interface d'administration non livrée en V1
 
   /admin/invitations:
     post:
       tags: [Administration]
-      summary: Créer une invitation (hors MVP)
+      summary: Créer une invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                expires_in_days: { type: integer, minimum: 1, maximum: 30, default: 7 }
       responses:
-        "501":
-          description: Interface d'administration non livrée en V1
+        "201":
+          description: Invitation créée ; le code n'est affiché qu'une fois
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invitation" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   /admin/users/{id}/status:
     parameters:
@@ -476,44 +498,145 @@ paths:
         schema: { type: string }
     put:
       tags: [Administration]
-      summary: Suspendre ou réactiver un compte (hors MVP)
+      summary: Suspendre ou réactiver un compte
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, suspended] }
       responses:
+        "200":
+          description: Compte mis à jour
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: Rôle insuffisant
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "501":
-          description: Interface d'administration non livrée en V1
+        "404":
+          description: Compte introuvable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   /admin/metrics:
     get:
       tags: [Administration]
-      summary: Métriques agrégées (hors MVP)
+      summary: Métriques agrégées
       responses:
-        "501":
-          description: Interface d'administration non livrée en V1
+        "200":
+          description: Métriques
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminMetrics" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /admin/usage:
     get:
       tags: [Administration]
-      summary: Quotas et consommation (hors MVP)
+      summary: Quotas et consommation
+      parameters:
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
       responses:
-        "501":
-          description: Interface d'administration non livrée en V1
+        "200":
+          description: Consommation par compte
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string, format: date }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        user_id: { type: string }
+                        slot: { type: [integer, "null"] }
+                        username: { type: string }
+                        email: { type: string, format: email }
+                        request_count: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
   /admin/logs:
     get:
       tags: [Administration]
-      summary: Journaux techniques (hors MVP)
+      summary: Journaux techniques
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
-        "501":
-          description: Interface d'administration non livrée en V1
+        "200":
+          description: Journaux d'audit, sans contenu médical
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        actor_id: { type: [string, "null"] }
+                        actor_username: { type: [string, "null"] }
+                        action: { type: string }
+                        resource_type: { type: [string, "null"] }
+                        resource_id: { type: [string, "null"] }
+                        metadata: { type: [object, "null"], additionalProperties: true }
+                        created_at: { type: [string, "null"], format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /admin/ai-config:
+    get:
+      tags: [Administration]
+      summary: Lire la configuration IA
+      responses:
+        "200":
+          description: Configuration courante
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiConfig" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     put:
       tags: [Administration]
-      summary: Modifier la configuration IA (hors MVP)
+      summary: Modifier la configuration IA
       requestBody:
         required: true
         content:
@@ -528,8 +651,16 @@ paths:
       responses:
         "200":
           description: Configuration mise à jour
-        "501":
-          description: Interface d'administration non livrée en V1
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AiConfig" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: Rôle insuffisant
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
 
 components:
   securitySchemes:
@@ -587,6 +718,45 @@ components:
         role: { type: string, enum: [patient, admin] }
         status: { type: string, enum: [active, suspended] }
         created_at: { type: string, format: date-time }
+
+    AdminUser:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          properties:
+            slot: { type: [integer, "null"] }
+            last_login_at: { type: [string, "null"], format: date-time }
+            locked_until: { type: [string, "null"], format: date-time }
+
+    Invitation:
+      type: object
+      properties:
+        code: { type: string, example: inv_xxx }
+        email: { type: [string, "null"], format: email }
+        expires_at: { type: string, format: date-time }
+        email_sent: { type: boolean }
+
+    AdminMetrics:
+      type: object
+      properties:
+        users_total: { type: integer }
+        users_active: { type: integer }
+        users_suspended: { type: integer }
+        conversations_total: { type: integer }
+        messages_total: { type: integer }
+        questions_today: { type: integer }
+        emergencies_7d: { type: integer }
+        messages_blocked: { type: integer }
+        sources_approved: { type: integer }
+
+    AiConfig:
+      type: object
+      properties:
+        ai_enabled: { type: boolean }
+        ai_model: { type: [string, "null"] }
+        ai_temperature: { type: number }
+        daily_question_quota: { type: integer }
+        prompt_version: { type: string }
 
     AuthSession:
       type: object

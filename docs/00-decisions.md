@@ -49,17 +49,18 @@ Les embeddings sont reportés à la phase 3b, seulement si la qualité est insuf
 
 ## D3 — Interface d'administration
 
-**Statut :** proposé — hors MVP
+**Statut :** accepté — API livrée, interface graphique en phase 4
 
-**Contexte.** Six user stories et six routes admin existent, mais la stack ne contient que React
-Native, et le MVP ne liste aucune fonctionnalité d'administration.
+**Contexte.** Les routes admin existent et sont utiles au pilote pour créer les invitations,
+suspendre un compte et suivre l'usage, même sans interface dédiée.
 
-**Recommandation.** Pas d'interface admin en V1. Les 3 comptes sont créés par script SQL avec
-invitation ; les quotas et les logs sont consultés en base. Les routes admin sont spécifiées dans
-`docs/05-api.md` mais renvoient `501` tant que l'interface n'existe pas.
+**Décision.** Les routes `/admin/*` sont livrées et protégées par le rôle `admin`. Elles ne
+exposent aucun contenu médical : comptes, invitations, statuts, métriques, consommation, audit et
+configuration IA uniquement. L'interface graphique reste en phase 4 ; l'API peut être utilisée avec
+un client HTTP ou `curl`.
 
-**Conséquence.** US-24 à US-29 passent en phase 4. L'administration ne doit jamais donner accès au
-contenu médical des utilisateurs par défaut.
+**Conséquence.** US-24 à US-29 côté API sont couvertes ; l'écran d'administration reste à faire.
+L'administration ne doit jamais donner accès au contenu médical des utilisateurs.
 
 ---
 

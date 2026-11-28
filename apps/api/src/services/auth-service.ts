@@ -11,6 +11,7 @@ import {
 import { audit } from "../lib/audit";
 import { isDuplicateKey, withTransaction } from "../lib/db";
 import { logger } from "../lib/logger";
+import { sendPasswordResetEmail } from "../lib/mailer";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { serializeUser } from "../lib/serializers";
 import type { PublicUser } from "../types";
@@ -307,9 +308,8 @@ export async function forgotPassword(email: string): Promise<void> {
     });
   });
 
-  // D5 n'est pas tranchée : aucun email n'est envoyé. Le jeton reste en base
-  // pour une remise manuelle par l'administrateur pendant le pilote.
-  logger.info({ userId: String(user.id) }, "password_reset_requested");
+  const emailSent = await sendPasswordResetEmail(user.email, user.username, token);
+  logger.info({ userId: String(user.id), emailSent }, "password_reset_requested");
 }
 
 export async function resetPassword(token: string, newPassword: string): Promise<void> {

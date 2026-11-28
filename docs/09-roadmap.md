@@ -79,7 +79,7 @@ les incidents sont documentés.
 
 ## 3. Phase 4 — Après le pilote
 
-- Interface d'administration (D3) : comptes, quotas, logs, configuration.
+- Écran d'administration (D3) : l'API comptes, quotas, logs et configuration est livrée.
 - Streaming des réponses (D6), si l'expérience le justifie.
 - Embeddings (D2), si la qualité du retrieval est insuffisante.
 - Multicompte au-delà de 3, avec un nouveau modèle de quota.
@@ -106,7 +106,7 @@ Une fonctionnalité est terminée quand :
 | Relecture médicale tardive | Bloque M5 | Solliciter le relecteur dès la phase 2 |
 | Corpus insuffisant | Réponses de repli fréquentes | Viser 30 documents plutôt que 20 |
 | Quota gratuit trop bas | Service interrompu | 20 questions/jour + alerte à 80 % |
-| Périmètre admin ajouté trop tôt | Retard | Admin en phase 4 (D3) |
+| Périmètre admin ajouté trop tôt | Retard | Écran admin en phase 4 (D3) |
 
 ## 6. Première semaine, concrètement
 

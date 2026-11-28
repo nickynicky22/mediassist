@@ -160,3 +160,26 @@ relecteur. Un document `draft` ou `retired` n'est jamais utilisé.
 | Coût / tokens | Surveiller le quota gratuit |
 
 Les métriques sont agrégées. Aucun tableau de bord ne doit afficher le contenu des conversations.
+
+## 10. État d'implémentation (2026-11-28)
+
+| Brique | État |
+|---|---|
+| `POST /internal/v1/answer` avec `X-Internal-Token` | Livré, comparaison en temps constant |
+| Retrieval sur corpus local | Livré ; seuls les documents `approved` en français sont chargés |
+| Prompt versionné `1.0.0` | Livré, question délimitée, sources `[S1]`…`[S5]` |
+| Fournisseur configurable | Adaptateur `openai_compatible`, timeout et un réessai sur 429/5xx |
+| Contrôle de sortie | JSON strict, longueur, URL, posologie, diagnostic, promesse, fuite de prompt, langue, citations |
+| Repli | `insufficient_sources`, `blocked`, `provider_unavailable`, `internal_error` ; jamais de texte brut |
+| Express | `ai_mode = simulated` par défaut, `real` branche le service ; source vérifiée en base |
+| Tests | 29 tests pytest (service) et 4 tests Jest du mode réel |
+
+**Ce qui reste à fournir, et qui n'est pas du code :**
+
+1. la clé, l'URL de base et le modèle du fournisseur retenu (D1) ;
+2. le corpus de 20 à 40 documents `approved`, avec des `source_id` alignés sur `sources.id`, relu
+   par un professionnel de santé ;
+3. la revue du jeu d'or et la validation des numéros d'urgence (D7).
+
+Sans ces éléments, `AI_PROVIDER=disabled` et `ai_mode=simulated` : aucune question n'est envoyée à un
+fournisseur, aucune source n'est inventée.

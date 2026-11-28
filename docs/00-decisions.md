@@ -27,8 +27,13 @@ données de santé : le critère prix ne peut pas passer avant le critère donn�
 données envoyées, et documenter ce point dans la politique de confidentialité. Si aucun fournisseur
 gratuit ne l'offre, réduire le périmètre (pas de pilote réel) ou passer sur un palier payant minimal.
 
-**Conséquence si non tranchée.** Le service Python ne peut être ni codé ni évalué ; la faisabilité
-reste conditionnelle.
+**Conséquence si non tranchée.** Le service Python peut être codé et testé, mais pas activé sur des
+questions réelles : sans clé ni corpus approuvé, `AI_PROVIDER=disabled` et le chat reste en mode
+`simulated` avec un repli prudent. La faisabilité médicale reste conditionnelle.
+
+**État du code (2026-11-28).** Le service FastAPI est livré : endpoint interne authentifié,
+retrieval, prompt versionné, adaptateur `openai_compatible`, contrôle de sortie et repli sûr. Il ne
+manque que la clé, le modèle et le corpus relu.
 
 ---
 

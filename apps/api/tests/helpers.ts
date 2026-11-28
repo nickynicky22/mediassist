@@ -66,6 +66,7 @@ export async function resetDatabase(): Promise<void> {
 
   const defaults: Array<[string, string, string]> = [
     ["ai_enabled", "true", "Interrupteur général du chatbot"],
+    ["ai_mode", '"simulated"', "Mode du chat : simulated ou real"],
     ["ai_model", "null", "Modèle retenu"],
     ["ai_temperature", "0.2", "Température de génération"],
     ["daily_question_quota", "20", "Questions par utilisateur et par jour"],

@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent
 
 
 class Settings(BaseSettings):
@@ -16,10 +20,28 @@ class Settings(BaseSettings):
     # Jeton partagé avec Express. Le service n'est jamais exposé publiquement.
     internal_service_token: str = "change-me-internal-token"
 
-    # Fournisseur IA (à trancher : décision D1)
+    # Fournisseur IA (D1). "disabled" tant qu'aucun fournisseur n'est retenu.
+    ai_provider: str = "disabled"
     ai_provider_api_key: str | None = None
+    ai_provider_base_url: str = "https://api.openai.com/v1"
     ai_model: str | None = None
     ai_timeout_seconds: float = 15.0
+    ai_max_retries: int = 1
+    ai_retry_backoff_seconds: float = 2.0
+    ai_temperature: float = 0.2
+
+    # Retrieval documentaire.
+    ai_top_k: int = 5
+    ai_min_score: float = 0.3
+    corpus_dir: Path = BASE_DIR / "knowledge" / "corpus"
+
+    # Garde-fous de sortie.
+    ai_max_output_chars: int = 2500
+    prompt_version: str = "1.0.0"
+
+    @property
+    def provider_configured(self) -> bool:
+        return bool(self.ai_provider != "disabled" and self.ai_provider_api_key and self.ai_model)
 
 
 settings = Settings()

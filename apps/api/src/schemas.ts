@@ -108,6 +108,7 @@ export const adminUserStatusSchema = z.object({
 export const adminAiConfigSchema = z
   .object({
     ai_enabled: z.boolean().optional(),
+    ai_mode: z.enum(["simulated", "real"]).optional(),
     ai_model: z.string().trim().max(64).nullable().optional(),
     ai_temperature: z.number().min(0).max(1).optional(),
     daily_question_quota: z.coerce.number().int().min(1).max(200).optional(),

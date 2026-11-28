@@ -288,6 +288,7 @@ CREATE TABLE app_config (
 -- -----------------------------------------------------------------------------
 INSERT INTO app_config (config_key, config_value, description) VALUES
   ('ai_enabled',            'true',  'Interrupteur général du chatbot'),
+  ('ai_mode',               '"simulated"', 'Mode du chat : simulated ou real'),
   ('ai_model',              'null',  'Modèle retenu (D1) — null tant que non tranché'),
   ('ai_temperature',        '0.2',   'Température de génération'),
   ('daily_question_quota',  '20',    'Questions par utilisateur et par jour'),

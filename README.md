@@ -19,7 +19,9 @@ La checklist de conception est à **4 / 19** critères complets. Les 7 étapes p
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
 installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
 backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
-profil, export, administration API et emails SMTP, avec 48 tests d'intégration sur MySQL.
+profil, export, administration API et emails SMTP, avec 52 tests d'intégration sur MySQL. Le service
+IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr) mais reste en mode
+`simulated` par défaut, sans clé ni corpus fournis.
 
 ---
 
@@ -147,7 +149,7 @@ MediAssist/
 npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
-npm test              # 48 tests sur la base mediassist_test
+npm test              # 52 tests sur la base mediassist_test
 ```
 
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
@@ -158,6 +160,7 @@ initialise la base de test sans toucher aux données de développement.
 - Neuf décisions de `docs/00-decisions.md` restent à trancher (fournisseur IA en premier).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
 - Le frontend (phase 3.2) reste à développer.
-- Les réponses du chat sont simulées : le RAG et le fournisseur IA arrivent avec M3–M4.
+- Le chat est simulé par défaut : passer `ai_mode` à `real` exige la clé du fournisseur (D1) et un
+  corpus médical `approved` relu par un professionnel de santé. Le code du service IA est livré.
 - L'interface graphique d'administration (D3) reste à faire ; l'API admin est livrée.
 - Les emails ne partent que si `SMTP_HOST` est configuré.

@@ -5,6 +5,7 @@ import {
 import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
+import type { AiRequestMessage } from "../lib/ai-client";
 import { renderAnswer, simulatedAnswer, urgentAnswer } from "../lib/chat-simulator";
 import { decodeCursor, encodeCursor } from "../lib/pagination";
 import {
@@ -27,6 +28,7 @@ import {
   incrementUsage,
   insertEmergencyEvent,
   insertMessage,
+  insertMessageSources,
   listConversations,
   listMessages,
   listSourcesForMessageIds,
@@ -34,6 +36,7 @@ import {
   upsertFeedback,
   type MessageRow,
 } from "../repositories/chat";
+import { buildAiPlan } from "./ai-answer";
 import { hasCurrentConsent } from "./consent-service";
 
 const activeChats = new Set<string>();
@@ -70,6 +73,32 @@ export interface HistoryView {
 function conversationTitle(message: string): string {
   const compact = message.replace(/\s+/g, " ").trim();
   return truncate(compact, 60) || "Nouvelle conversation";
+}
+
+function wasAiCalled(raw: unknown): boolean {
+  if (!raw) return false;
+  try {
+    const value = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
+    return (
+      typeof value === "object" &&
+      value !== null &&
+      (value as { ai_called?: unknown }).ai_called === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function recentHistory(conversationId: string | null): Promise<AiRequestMessage[]> {
+  if (!conversationId) return [];
+
+  const rows = (await listMessages(conversationId, 10, null)).reverse();
+  return rows
+    .filter((row) => row.role !== "system" && row.content.trim().length > 0)
+    .map((row) => ({
+      role: row.role === "assistant" ? "assistant" : "user",
+      content: truncate(row.content, 1500),
+    }));
 }
 
 function flattenNumbers(value: unknown): string[] {
@@ -130,7 +159,7 @@ async function buildResultFromRows(
       text: MEDICAL_DISCLAIMER_TEXT,
     },
     emergency_numbers: urgent ? await emergencyNumbers() : [],
-    ai_called: false,
+    ai_called: wasAiCalled(assistantMessage.metadata),
     usage: { questions_remaining_today: Math.max(0, quota - used) },
   };
 }
@@ -224,11 +253,29 @@ export async function sendMessage(
       }
     }
 
-    const answer = isUrgent
-      ? urgentAnswer(detection.urgency as "urgent" | "emergency")
-      : simulatedAnswer();
     const startedAt = Date.now();
     const messageRequestId = existingUserMessage?.request_id ?? requestId;
+    const aiRequested = !isUrgent && (await getConfig<string>("ai_mode", "simulated")) === "real";
+    const plan = aiRequested
+      ? await buildAiPlan({
+          userId,
+          requestId: messageRequestId,
+          message: input.message,
+          history: await recentHistory(conversationId),
+          urgency: detection.urgency,
+          flags: detection.flags,
+        })
+      : null;
+    const answer = isUrgent
+      ? urgentAnswer(detection.urgency as "urgent" | "emergency")
+      : (plan?.answer ?? simulatedAnswer());
+    const model = plan?.model ?? (aiRequested ? "fallback" : "simulated");
+    const promptVersion =
+      plan?.promptVersion ?? (aiRequested ? "fallback-0.0.0" : "simulated-0.1.0");
+    const assistantStatus = plan?.status === "blocked" ? "blocked" : "ok";
+    const assistantMetadata = plan
+      ? { ...plan.answer, ai_status: plan.aiStatus, ai_called: plan.aiCalled }
+      : answer;
 
     const outcome = await withTransaction(async (connection) => {
       const targetConversationId =
@@ -251,14 +298,20 @@ export async function sendMessage(
         clientMessageId: null,
         role: "assistant",
         content: renderAnswer(answer),
-        status: "ok",
+        status: assistantStatus,
         urgency: detection.urgency,
-        model: "simulated",
-        promptVersion: "simulated-0.1.0",
-        latencyMs: Date.now() - startedAt,
-        safetyFlags: detection.flags,
-        metadata: answer,
+        model,
+        promptVersion,
+        tokensIn: plan?.tokensIn ?? null,
+        tokensOut: plan?.tokensOut ?? null,
+        latencyMs: plan?.latencyMs ?? Date.now() - startedAt,
+        safetyFlags: [...new Set([...detection.flags, ...(plan?.flags ?? [])])],
+        metadata: assistantMetadata,
       });
+
+      if (plan && plan.citations.length > 0) {
+        await insertMessageSources(connection, assistantMessageId, plan.citations);
+      }
 
       if (detection.urgency === "urgent" || detection.urgency === "emergency") {
         await insertEmergencyEvent(connection, {

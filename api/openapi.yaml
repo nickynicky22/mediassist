@@ -645,6 +645,7 @@ paths:
               type: object
               properties:
                 ai_enabled: { type: boolean }
+                ai_mode: { type: string, enum: [simulated, real] }
                 ai_model: { type: [string, "null"] }
                 ai_temperature: { type: number, minimum: 0, maximum: 1 }
                 daily_question_quota: { type: integer, minimum: 1, maximum: 200 }
@@ -753,6 +754,7 @@ components:
       type: object
       properties:
         ai_enabled: { type: boolean }
+        ai_mode: { type: string, enum: [simulated, real] }
         ai_model: { type: [string, "null"] }
         ai_temperature: { type: number }
         daily_question_quota: { type: integer }

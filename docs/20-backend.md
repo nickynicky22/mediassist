@@ -12,7 +12,7 @@ brancher (D1).
 | Santé | `GET /health` | Livré |
 | Authentification | `POST /auth/register`, `/login`, `/refresh`, `/logout`, `/forgot-password`, `/reset-password`, `GET /auth/me` | Livré |
 | Consentements | `GET /consents`, `POST /consents` | Livré |
-| Chat | `POST /chat`, `GET /chat/history`, `GET /chat/{id}`, `DELETE /chat/{id}`, `POST /chat/{id}/feedback` | Livré, réponses simulées |
+| Chat | `POST /chat`, `GET /chat/history`, `GET /chat/{id}`, `DELETE /chat/{id}`, `POST /chat/{id}/feedback` | Livré, simulé par défaut, mode réel branché |
 | Profil | `GET /profile`, `PUT /profile`, `GET /profile/export`, `DELETE /profile` | Livré |
 | Administration | 8 routes | Livrées et protégées par le rôle `admin` |
 | Emails | Réinitialisation et invitation | SMTP configurable, repli sans envoi |
@@ -90,9 +90,19 @@ hémorragie, grossesse, enfant, détresse psychologique, surdosage, puis `urgent
 - un message figé et prudent est enregistré ;
 - `emergency_events` reçoit le niveau et les règles déclenchées, jamais le texte.
 
-**Réponses simulées.** En attendant D1, le service enregistre une réponse fixe et prudente
-(`model: simulated`, `prompt_version: simulated-0.1.0`). Aucun fournisseur, aucune source inventée.
-Le contrat de réponse est déjà celui du jalon M3, ce qui permet au frontend de travailler.
+**Mode du chat.** `app_config.ai_mode` vaut `simulated` par défaut. Dans ce mode, le service
+enregistre une réponse fixe et prudente (`model: simulated`, `prompt_version: simulated-0.1.0`).
+Aucun fournisseur, aucune source inventée. Le contrat de réponse est celui du jalon M3.
+
+**Mode réel.** Avec `ai_mode = "real"`, Express appelle `POST /internal/v1/answer` du service
+Python, avec `X-Internal-Token`, un timeout de 20 s et un `user_pseudo_id` HMAC tronqué (jamais
+l'email). Le service fait le retrieval sur le corpus approuvé, construit le prompt, appelle le
+fournisseur configurable et applique le contrôle de sortie. Express ne conserve que les `source_id`
+présents dans `sources` avec `validation_status = 'approved'` ; une source inconnue est ignorée et
+une réponse sans source vérifiée n'est jamais affichée. L'urgence reste celle des règles : le service
+IA ne peut pas la réduire. Toute panne (service injoignable, timeout, réponse invalide, sortie
+bloquée) bascule sur la réponse prudente locale avec `ai_called: false` et `model: fallback`, sans
+erreur 500.
 
 **Quota.** `daily_question_quota` vient de `app_config` (20 par défaut). Le compteur
 `usage_limits(user_id, period_date)` est incrémenté dans la transaction de la réponse. Le 21ᵉ envoi
@@ -149,8 +159,8 @@ Les huit routes `/admin/*` sont protégées par le rôle `admin` :
   7 jours, messages bloqués et sources approuvées ;
 - `GET /admin/usage` donne la consommation quotidienne par compte ;
 - `GET /admin/logs` expose l'audit technique, sans message, email ni jeton ;
-- `GET` et `PUT /admin/ai-config` lisent et modifient `ai_enabled`, `ai_model`, `ai_temperature` et
-  `daily_question_quota`.
+- `GET` et `PUT /admin/ai-config` lisent et modifient `ai_enabled`, `ai_mode`, `ai_model`,
+  `ai_temperature` et `daily_question_quota`.
 
 Les emails utilisent `nodemailer` et les variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
 `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` et `APP_PUBLIC_URL`. Sans `SMTP_HOST`, aucun email n'est
@@ -187,24 +197,27 @@ multi-instances.
 
 ## 10. Tests et CI
 
-`npm test` exécute 48 tests sur une base MySQL dédiée :
+`npm test` exécute 52 tests sur une base MySQL dédiée :
 
 - 18 tests de règles d'urgence (10 urgences du jeu d'or + 5 négations + 1 non-régression + 2 niveaux) ;
 - 11 tests d'authentification (invitation, 4ᵉ compte, verrouillage, rotation, révocation, reset) ;
 - 8 tests de chat (consentement, idempotence, historique, 404 croisée, urgence, quota, 503, admin) ;
+- 4 tests du mode IA réel (sources vérifiées, source non approuvée, service injoignable, sortie bloquée) ;
 - 4 tests de profil (mise à jour, révocation, export, suppression) ;
 - 4 tests d'administration (invitation, suspension, métriques/usage/audit, configuration IA) ;
 - 3 tests de santé et d'enveloppe d'erreur.
 
 La CI GitHub Actions démarre MySQL 8.4, initialise `mediassist_test`, puis exécute lint, typecheck et
-tests. Le service IA garde sa propre suite Ruff/pytest.
+tests. Le service IA garde sa propre suite Ruff/pytest : 29 tests (authentification interne,
+retrieval, adaptateur fournisseur, garde-fous, replis).
 
 ## 11. Limites assumées
 
 | Limite | Raison | Prochaine étape |
 |---|---|---|
-| Réponses simulées | D1 non tranchée | Brancher le service Python et le fournisseur (M3–M4) |
-| Aucune source citée | Corpus non encore peuplé | 20 documents `approved`, retrieval, `message_sources` |
+| Réponses simulées par défaut | `ai_mode` vaut `simulated` | Passer `ai_mode` à `real` après D1 et le corpus |
+| Aucune source citée | Corpus livré vide volontairement | 20 à 40 documents `approved` relus par un soignant |
+| Fournisseur sans clé | D1 non tranchée | Renseigner `AI_PROVIDER_API_KEY` et `AI_MODEL` |
 | Emails sans SMTP | Aucun fournisseur configuré | Renseigner `SMTP_HOST` et les identifiants |
 | Interface admin | API livrée, écran en phase 4 | Écran d'administration |
 | Rate limit en mémoire | Pilote mono-instance | Redis ou table dédiée si multi-instances |
@@ -217,6 +230,6 @@ npm run db:migrate       # schéma + migrations
 npm run db:seed          # comptes et données de démonstration
 npm run db:test:setup    # base mediassist_test
 npm run db:purge         # purge de rétention
-npm test                 # 48 tests
+npm test                 # 52 tests
 npm run dev              # API sur 127.0.0.1:3000
 ```

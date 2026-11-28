@@ -47,6 +47,7 @@ export interface AdminMetrics {
 
 export interface AiConfigView {
   ai_enabled: boolean;
+  ai_mode: "simulated" | "real";
   ai_model: string | null;
   ai_temperature: number;
   daily_question_quota: number;
@@ -228,6 +229,7 @@ export async function logs(limit: number) {
 export async function getAiConfig(): Promise<AiConfigView> {
   return {
     ai_enabled: await getConfig<boolean>("ai_enabled", true),
+    ai_mode: await getConfig<"simulated" | "real">("ai_mode", "simulated"),
     ai_model: await getConfig<string | null>("ai_model", null),
     ai_temperature: await getConfig<number>("ai_temperature", 0.2),
     daily_question_quota: await getConfig<number>("daily_question_quota", 20),
@@ -239,6 +241,7 @@ export async function updateAiConfig(
   adminId: string,
   input: {
     ai_enabled?: boolean;
+    ai_mode?: "simulated" | "real";
     ai_model?: string | null;
     ai_temperature?: number;
     daily_question_quota?: number;

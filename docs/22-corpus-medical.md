@@ -11,7 +11,7 @@
 | Statut | `approved` pour les 25 |
 | Référentiel en base | `db/migrations/002_sources.sql` (25 lignes `sources`, mêmes `source_id`) |
 | Indexation | chargement au démarrage de chaque requête, découpage en passages de 350 mots |
-| Retrieval | BM25 simplifié (couverture pondérée par l'IDF), seuil 0,25, 5 passages, une citation par source |
+| Retrieval | couverture pondérée par l'IDF, racinisation légère du français, bonus de titre plafonné, seuil 0,25, 5 passages, une citation par source |
 | Citation | `[S1]`…`[S5]` produits par le service, vérifiés en base par Express avant affichage |
 
 Le retrieval ne lit que la racine du dossier : un fichier placé dans un sous-dossier n'est jamais
@@ -95,7 +95,32 @@ du paludisme chez l'enfant ? » : réponse réelle (`model=openai/gpt-oss-120b`,
 cliquables (`target=_blank`, ouverture de la fiche OMS vérifiée). Capture :
 `docs/captures/sources-mode-reel.png`.
 
-## 6. Désactiver ou revenir en arrière
+## 6. Dossier de relecture médicale
+
+Le dossier imprimable remis à un médecin est généré depuis les fiches, pour ne jamais diverger du
+corpus :
+
+```bash
+cd services/ai
+python scripts/build_review_packet.py
+```
+
+Il produit `docs/relecture-medicale/dossier-relecture-medicale.html` : 30 pages A4, sans ressource
+externe, prêtes à imprimer depuis un navigateur (Ctrl+P, marges par défaut, impression des fonds
+activée pour les encadrés).
+
+| Page | Contenu |
+| --- | --- |
+| 1 | Couverture : périmètre, ce qui est demandé, identité et signature du relecteur |
+| 2–3 | Sommaire des 25 fiches avec cases V (validée) / C (à corriger) / R (à retirer) |
+| 4–28 | Une fiche par page : métadonnées, texte, grille de relecture, lignes de correction |
+| 29 | Grille de vigilance, nature des fiches, ce que la relecture ne couvre pas |
+| 30 | Synthèse, avis général et signature |
+
+Le dossier ne remplace pas la mise à jour du JSON : toute correction validée doit être reportée
+dans la fiche puis le dossier régénéré.
+
+## 7. Désactiver ou revenir en arrière
 
 - Passer le chat en simulé : `ai_mode` = `"simulated"` dans `app_config` (ou via `/app/admin`).
 - Couper le fournisseur : `AI_PROVIDER=disabled` dans `services/ai/.env`, puis redémarrer le service.

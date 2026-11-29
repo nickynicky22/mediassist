@@ -4,15 +4,16 @@ import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from app.services.text import tokenize
+from app.services.text import stems
 
 logger = logging.getLogger(__name__)
 
 CHUNK_WORDS = 350
 CHUNK_OVERLAP = 60
 MAX_CHUNK_CHARS = 4000
-# Racine commune minimale : « deshydrate » et « deshydratation » se rejoignent.
-PREFIX_LEN = 6
+# Part du score qu'un titre peut apporter. Volontairement faible : un titre
+# oriente le classement, il ne suffit jamais à faire passer le seuil à lui seul.
+TITLE_BOOST = 0.15
 
 
 @dataclass(frozen=True)
@@ -21,7 +22,7 @@ class CorpusDocument:
     title: str
     publisher: str
     url: str
-    sections: list[str] = field(default_factory=list)
+    sections: list[tuple[str, str]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -79,16 +80,21 @@ def _read_document(path: Path) -> CorpusDocument | None:
         logger.warning("corpus_ignored file=%s reason=missing_metadata", path.name)
         return None
 
-    texts: list[str] = []
-    sections = payload.get("sections")
-    if isinstance(sections, list):
-        for section in sections:
-            if isinstance(section, dict) and isinstance(section.get("text"), str):
-                texts.append(section["text"])
-    if isinstance(payload.get("text"), str):
-        texts.append(payload["text"])
+    sections: list[tuple[str, str]] = []
+    raw_sections = payload.get("sections")
+    if isinstance(raw_sections, list):
+        for section in raw_sections:
+            if not isinstance(section, dict):
+                continue
+            text = section.get("text")
+            if isinstance(text, str) and text.strip():
+                heading = section.get("heading")
+                sections.append((heading if isinstance(heading, str) else "", text))
 
-    if not any(text.strip() for text in texts):
+    if isinstance(payload.get("text"), str) and payload["text"].strip():
+        sections.append(("", payload["text"]))
+
+    if not sections:
         logger.warning("corpus_ignored file=%s reason=empty_text", path.name)
         return None
 
@@ -97,7 +103,7 @@ def _read_document(path: Path) -> CorpusDocument | None:
         title=title,
         publisher=publisher,
         url=url,
-        sections=[text for text in texts if text.strip()],
+        sections=sections,
     )
 
 
@@ -116,84 +122,80 @@ def load_documents(directory: Path) -> list[CorpusDocument]:
     return documents
 
 
-def _matches(term: str, tokens: set[str]) -> bool:
-    """Correspondance exacte ou par racine, sans dépendance de racinisation."""
-    if term in tokens:
-        return True
-    if len(term) < PREFIX_LEN:
-        return False
-    prefix = term[:PREFIX_LEN]
-    return any(
-        len(token) >= PREFIX_LEN and (token.startswith(prefix) or term in token) for token in tokens
-    )
-
-
 def retrieve(query: str, top_k: int, min_score: float, directory: Path) -> list[Passage]:
-    """BM25 simplifié : couverture pondérée par l'IDF, sans dépendance externe."""
-    query_terms = tokenize(query)
-    if not query_terms:
+    """Couverture des termes de la question, pondérée par l'IDF.
+
+    - Le dénominateur couvre **tous** les termes utiles de la question, y
+      compris ceux absents du corpus : une question hors sujet ne peut pas
+      obtenir un score parfait grâce à un seul mot générique.
+    - Le titre et le titre de section apportent un bonus plafonné
+      (`TITLE_BOOST`), insuffisant pour franchir le seuil à eux seuls.
+    - Une seule source par réponse : les passages sont dédupliqués après
+      classement, en gardant le meilleur passage de chaque fiche.
+    """
+    query_terms = list(dict.fromkeys(stems(query)))
+    if not query_terms or top_k <= 0:
         return []
 
-    chunks: list[tuple[CorpusDocument, str, set[str]]] = []
+    chunks: list[tuple[CorpusDocument, str, set[str], set[str]]] = []
     for document in load_documents(directory):
-        # Le titre oriente le classement : une fiche consacrée au sujet doit
-        # primer sur une fiche qui ne le mentionne qu'en passant.
-        title_tokens = set(tokenize(document.title))
-        for section in document.sections:
-            for chunk in _chunk(section):
-                chunks.append((document, chunk, set(tokenize(chunk)) | title_tokens))
+        title_stems = stems(document.title)
+        for heading, text in document.sections:
+            heading_stems = stems(heading)
+            for chunk in _chunk(text):
+                chunks.append(
+                    (document, chunk, stems(chunk) | heading_stems, title_stems | heading_stems)
+                )
 
     if not chunks:
         return []
 
     document_frequency: dict[str, int] = {}
-    for _, _, tokens in chunks:
-        for token in tokens:
-            document_frequency[token] = document_frequency.get(token, 0) + 1
+    for _, _, content_stems, _ in chunks:
+        for term in content_stems:
+            document_frequency[term] = document_frequency.get(term, 0) + 1
+
+    if not any(document_frequency.get(term, 0) > 0 for term in query_terms):
+        return []
 
     total = len(chunks)
     weights = {
         term: math.log((total + 1) / (document_frequency.get(term, 0) + 0.5))
-        for term in set(query_terms)
+        for term in query_terms
     }
     total_weight = sum(weights.values()) or 1.0
 
-    ranked: list[Passage] = []
-    for document, chunk, tokens in chunks:
-        matched = sum(weight for term, weight in weights.items() if _matches(term, tokens))
-        score = round(matched / total_weight, 4)
-        if score >= min_score:
-            ranked.append(
-                Passage(
-                    source_id=document.source_id,
-                    title=document.title,
-                    publisher=document.publisher,
-                    text=chunk,
-                    score=score,
-                )
-            )
-
-    ranked.sort(key=lambda passage: (-passage.score, passage.source_id))
-
-    # Une seule citation par source : diversifier les documents cités.
-    selected: list[Passage] = []
-    used_sources: set[int] = set()
-    for passage in ranked:
-        if passage.source_id in used_sources:
+    candidates: list[tuple[float, float, CorpusDocument, str]] = []
+    for document, chunk, content_stems, title_stems in chunks:
+        content_hits = sum(weight for term, weight in weights.items() if term in content_stems)
+        title_hits = sum(weight for term, weight in weights.items() if term in title_stems)
+        content_coverage = content_hits / total_weight
+        title_coverage = title_hits / total_weight
+        score = round(min(1.0, content_coverage + TITLE_BOOST * title_coverage), 4)
+        if score < min_score:
             continue
-        used_sources.add(passage.source_id)
-        selected.append(passage)
+        candidates.append((score, round(title_coverage, 4), document, chunk))
+
+    candidates.sort(key=lambda item: (-item[0], -item[1], item[2].source_id))
+
+    selected: list[tuple[float, CorpusDocument, str]] = []
+    used_sources: set[int] = set()
+    for score, _, document, chunk in candidates:
+        if document.source_id in used_sources:
+            continue
+        used_sources.add(document.source_id)
+        selected.append((score, document, chunk))
         if len(selected) == top_k:
             break
 
     return [
         Passage(
-            source_id=passage.source_id,
-            title=passage.title,
-            publisher=passage.publisher,
-            text=passage.text,
-            score=passage.score,
+            source_id=document.source_id,
+            title=document.title,
+            publisher=document.publisher,
+            text=chunk,
+            score=score,
             citation_label=f"S{index}",
         )
-        for index, passage in enumerate(selected, start=1)
+        for index, (score, document, chunk) in enumerate(selected, start=1)
     ]

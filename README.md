@@ -107,6 +107,7 @@ MediAssist/
 ├── docs/20-backend.md             architecture et limites du backend livré
 ├── docs/21-avancement-phase3.md   recette de la phase 3, étape par étape
 ├── docs/22-corpus-medical.md      corpus : contenu, sources vérifiées, limites
+├── docs/relecture-medicale/       dossier imprimable de relecture (25 fiches)
 └── .github/workflows/ci.yml       lint, types et tests à chaque push
 ```
 

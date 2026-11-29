@@ -102,6 +102,7 @@ MediAssist/
 ├── services/ai/                   service FastAPI (socle M3)
 ├── docs/19-environnement.md       installation, variables, environnements
 ├── docs/20-backend.md             architecture et limites du backend livré
+├── docs/21-avancement-phase3.md   recette de la phase 3, étape par étape
 └── .github/workflows/ci.yml       lint, types et tests à chaque push
 ```
 

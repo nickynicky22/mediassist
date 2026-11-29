@@ -89,6 +89,12 @@ Test de bout en bout (API → service IA → fournisseur → MySQL) sur la quest
 « Mon enfant a de la fièvre et des frissons depuis deux jours, que faire ? » :
 `ai_called=true`, deux sources OMS citées (`S1`, `S5`), citations vérifiées en base.
 
+Recette dans le navigateur, compte `patient1@mediassist.local`, question « Quels sont les symptômes
+du paludisme chez l'enfant ? » : réponse réelle (`model=openai/gpt-oss-120b`, `ai_called=true`,
+1 144 jetons d'entrée, 533 de sortie), citations `[S2]` et `[S5]` affichées avec deux sources OMS
+cliquables (`target=_blank`, ouverture de la fiche OMS vérifiée). Capture :
+`docs/captures/sources-mode-reel.png`.
+
 ## 6. Désactiver ou revenir en arrière
 
 - Passer le chat en simulé : `ai_mode` = `"simulated"` dans `app_config` (ou via `/app/admin`).

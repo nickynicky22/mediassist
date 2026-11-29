@@ -22,6 +22,7 @@ import { api } from "../lib/api";
 import { cn } from "../lib/cn";
 import { errorMessage } from "../lib/errors";
 import { formatDate } from "../lib/format";
+import { emailError, focusFirstInvalid, hasErrors, type FieldErrors } from "../lib/validation";
 import type { AdminAiConfig, AdminLog, AdminMetrics, AdminUsage, AdminUser } from "../lib/types";
 
 type Tab = "overview" | "users" | "ai" | "logs";
@@ -77,14 +78,30 @@ function InvitationsPanel() {
   const [email, setEmail] = useState("");
   const [days, setDays] = useState("7");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [result, setResult] = useState<{
     code: string;
     email: string | null;
     email_sent: boolean;
   } | null>(null);
 
-  async function submit(event: FormEvent) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const daysValue = Number(days);
+    const nextErrors: FieldErrors = {
+      invitation_email: email.trim() ? emailError(email) : null,
+      invitation_days:
+        Number.isInteger(daysValue) && daysValue >= 1 && daysValue <= 30
+          ? null
+          : "Entre 1 et 30 jours.",
+    };
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
+      return;
+    }
+
     setLoading(true);
     try {
       const invitation = await api.admin.createInvitation({
@@ -121,19 +138,29 @@ function InvitationsPanel() {
         <TextField
           label="Email du futur compte (optionnel)"
           type="email"
+          name="invitation_email"
           autoComplete="off"
           placeholder="personne@exemple.com"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setErrors((current) => ({ ...current, invitation_email: null }));
+          }}
           hint="Sans email, l'invitation n'est pas envoyée : transmettez le code vous-même."
+          error={errors.invitation_email}
         />
         <TextField
           label="Validité (jours)"
           type="number"
+          name="invitation_days"
           min={1}
           max={30}
           value={days}
-          onChange={(event) => setDays(event.target.value)}
+          onChange={(event) => {
+            setDays(event.target.value);
+            setErrors((current) => ({ ...current, invitation_days: null }));
+          }}
+          error={errors.invitation_days}
         />
       </div>
 

@@ -98,9 +98,9 @@ MediAssist/
 ├── apps/api/                      API Express + TypeScript (M1 livré)
 │   ├── src/                       config, lib, middleware, repositories, services, routes
 │   ├── scripts/                   migrations, seed, base de test
-│   └── tests/                     52 tests Jest + Supertest
+│   └── tests/                     53 tests Jest + Supertest
 ├── apps/web/                      frontend web responsive (React + Vite)
-│   └── src/                       pages, composants, contexte, client API
+│   └── src/                       pages, composants, contexte, client API, validation
 ├── db/migrations/                 migrations incrémentales
 ├── services/ai/                   service FastAPI (socle M3)
 ├── docs/19-environnement.md       installation, variables, environnements
@@ -163,7 +163,7 @@ npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
 npm run dev:web       # frontend sur http://127.0.0.1:5173 (proxy /api vers l'API)
-npm test              # 52 tests sur la base mediassist_test
+npm test              # 53 tests sur la base mediassist_test
 ```
 
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
@@ -184,12 +184,14 @@ frontend et servir l'API sur le même site que le web (sous-domaines acceptés).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
 - L'application mobile native React Native n'est pas développée : le frontend livré est une
   interface web responsive, utilisable sur mobile, tablette et desktop.
-- Le chat est simulé par défaut : passer `ai_mode` à `real` exige la clé Groq (D1) et un corpus
-  médical `approved` relu par un professionnel de santé. Trois brouillons existent, aucun n'est
-  approuvé : `python scripts/validate_corpus.py` les contrôle sans les valider.
+- Le chat est simulé par défaut sur une installation neuve : passer `ai_mode` à `real` exige la
+  clé Groq (D1) et un corpus `approved`. Les 25 fiches actuelles sont approuvées après contrôle
+  éditorial des sources, mais n'ont pas encore été relues par un médecin ; le dossier imprimable
+  est dans `docs/relecture-medicale/`.
 - Les emails ne partent que si `SMTP_HOST` est configuré (`APP_PUBLIC_URL` doit alors pointer vers
-  l'URL réelle du frontend).
-- L'application mobile native React Native n'est pas développée ; le web est responsive et
-  installable sur mobile, mais ce n'est pas une application native.
+  l'URL réelle du frontend). Sans SMTP, l'administration affiche le code d'invitation à transmettre
+  elle-même, et l'écran de réinitialisation indique que l'envoi dépend de la configuration.
+- L'application mobile native React Native n'est pas développée : le web est responsive et
+  utilisable sur mobile, tablette et ordinateur, mais ce n'est pas une application native.
 - Les numéros d'urgence ivoiriens (185, 180, 110, 170) sont configurés dans `app_config` et doivent
   être revérifiés avant toute mise en production.

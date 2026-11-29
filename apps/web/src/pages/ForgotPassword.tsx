@@ -6,16 +6,26 @@ import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
+import { emailError, focusFirstInvalid, hasErrors, type FieldErrors } from "../lib/validation";
 
 export function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    const nextErrors: FieldErrors = { email: emailError(email) };
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
+      return;
+    }
+
     setLoading(true);
     try {
       await api.forgotPassword(email.trim());
@@ -62,8 +72,12 @@ export function ForgotPassword() {
             autoComplete="email"
             placeholder="vous@exemple.com"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (errors.email) setErrors({});
+            }}
             icon={<AtSign aria-hidden="true" className="size-4" />}
+            error={errors.email}
             required
           />
 

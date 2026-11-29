@@ -20,6 +20,15 @@ import { useConversations } from "../context/ConversationsContext";
 import { api, clearSession } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { downloadBlob, formatDate, initials } from "../lib/format";
+import {
+  confirmationError,
+  focusFirstInvalid,
+  hasErrors,
+  newPasswordError,
+  requiredError,
+  usernameError,
+  type FieldErrors,
+} from "../lib/validation";
 
 export function Profile() {
   const { user, setUser, refreshUser, logout } = useAuth();
@@ -36,6 +45,7 @@ export function Profile() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordErrors, setPasswordErrors] = useState<FieldErrors>({});
   const [passwordLoading, setPasswordLoading] = useState(false);
 
   const [exporting, setExporting] = useState(false);
@@ -43,6 +53,7 @@ export function Profile() {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteErrors, setDeleteErrors] = useState<FieldErrors>({});
   const [deleting, setDeleting] = useState(false);
 
   const stats = useMemo(() => {
@@ -54,6 +65,11 @@ export function Profile() {
     event.preventDefault();
     setNameError(null);
     const trimmed = username.trim();
+    const invalid = usernameError(trimmed);
+    if (invalid) {
+      setNameError(invalid);
+      return;
+    }
     if (trimmed === user?.username) {
       setEditingName(false);
       return;
@@ -71,16 +87,18 @@ export function Profile() {
     }
   }
 
-  async function changePassword(event: FormEvent) {
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPasswordError(null);
 
-    if (newPassword.length < 12) {
-      setPasswordError("Le nouveau mot de passe doit contenir au moins 12 caractères.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Les deux mots de passe ne correspondent pas.");
+    const nextErrors: FieldErrors = {
+      current_password: requiredError(currentPassword, "Saisissez votre mot de passe actuel."),
+      new_password: newPasswordError(newPassword),
+      confirm_password: confirmationError(newPassword, confirmPassword),
+    };
+    setPasswordErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
       return;
     }
 
@@ -114,8 +132,14 @@ export function Profile() {
   }
 
   async function deleteAccount() {
-    if (deleteConfirmation !== "SUPPRIMER" || deletePassword.length === 0) {
-      setDeleteError("Saisissez votre mot de passe et le mot SUPPRIMER.");
+    const nextErrors: FieldErrors = {
+      delete_password: requiredError(deletePassword, "Saisissez votre mot de passe."),
+      delete_confirmation:
+        deleteConfirmation === "SUPPRIMER" ? null : "Tapez SUPPRIMER, en majuscules.",
+    };
+    setDeleteErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      setDeleteError("Corrigez les champs signalés.");
       return;
     }
     setDeleting(true);
@@ -232,28 +256,47 @@ export function Profile() {
                 <TextField
                   label="Mot de passe actuel"
                   type="password"
+                  name="current_password"
                   autoComplete="current-password"
                   value={currentPassword}
-                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  onChange={(event) => {
+                    setCurrentPassword(event.target.value);
+                    setPasswordErrors((current) => ({ ...current, current_password: null }));
+                  }}
+                  error={passwordErrors.current_password}
                   required
                 />
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <TextField
                     label="Nouveau mot de passe"
                     type="password"
+                    name="new_password"
                     autoComplete="new-password"
                     value={newPassword}
-                    onChange={(event) => setNewPassword(event.target.value)}
+                    onChange={(event) => {
+                      setNewPassword(event.target.value);
+                      setPasswordErrors((current) => ({
+                        ...current,
+                        new_password: null,
+                        confirm_password: null,
+                      }));
+                    }}
                     hint="12 caractères minimum."
                     minLength={12}
+                    error={passwordErrors.new_password}
                     required
                   />
                   <TextField
                     label="Confirmer"
                     type="password"
+                    name="confirm_password"
                     autoComplete="new-password"
                     value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                      setPasswordErrors((current) => ({ ...current, confirm_password: null }));
+                    }}
+                    error={passwordErrors.confirm_password}
                     required
                   />
                 </div>
@@ -369,15 +412,25 @@ export function Profile() {
           <TextField
             label="Mot de passe"
             type="password"
+            name="delete_password"
             autoComplete="current-password"
             value={deletePassword}
-            onChange={(event) => setDeletePassword(event.target.value)}
+            onChange={(event) => {
+              setDeletePassword(event.target.value);
+              setDeleteErrors((current) => ({ ...current, delete_password: null }));
+            }}
+            error={deleteErrors.delete_password}
           />
           <TextField
             label="Tapez SUPPRIMER"
+            name="delete_confirmation"
             value={deleteConfirmation}
-            onChange={(event) => setDeleteConfirmation(event.target.value)}
+            onChange={(event) => {
+              setDeleteConfirmation(event.target.value);
+              setDeleteErrors((current) => ({ ...current, delete_confirmation: null }));
+            }}
             placeholder="SUPPRIMER"
+            error={deleteErrors.delete_confirmation}
           />
           {deleteError && (
             <p role="alert" className="text-[12.5px] font-medium text-danger">

@@ -6,6 +6,13 @@ import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
 import { api } from "../lib/api";
 import { errorMessage } from "../lib/errors";
+import {
+  confirmationError,
+  focusFirstInvalid,
+  hasErrors,
+  newPasswordError,
+  type FieldErrors,
+} from "../lib/validation";
 
 export function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -15,18 +22,20 @@ export function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (password.length < 12) {
-      setError("Le nouveau mot de passe doit contenir au moins 12 caractères.");
-      return;
-    }
-    if (password !== confirmation) {
-      setError("Les deux mots de passe ne correspondent pas.");
+    const nextErrors: FieldErrors = {
+      password: newPasswordError(password),
+      confirmation: confirmationError(password, confirmation),
+    };
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
       return;
     }
 
@@ -69,9 +78,13 @@ export function ResetPassword() {
             autoComplete="new-password"
             placeholder="12 caractères minimum"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setErrors((current) => ({ ...current, password: null, confirmation: null }));
+            }}
             icon={<LockKeyhole aria-hidden="true" className="size-4" />}
             minLength={12}
+            error={errors.password}
             required
           />
           <TextField
@@ -81,8 +94,12 @@ export function ResetPassword() {
             autoComplete="new-password"
             placeholder="Répétez le mot de passe"
             value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
+            onChange={(event) => {
+              setConfirmation(event.target.value);
+              setErrors((current) => ({ ...current, confirmation: null }));
+            }}
             icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+            error={errors.confirmation}
             required
           />
 

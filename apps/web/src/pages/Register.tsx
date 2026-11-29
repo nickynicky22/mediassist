@@ -6,6 +6,16 @@ import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
 import { useAuth } from "../context/AuthContext";
 import { errorMessage } from "../lib/errors";
+import {
+  confirmationError,
+  emailError,
+  focusFirstInvalid,
+  hasErrors,
+  invitationError,
+  newPasswordError,
+  usernameError,
+  type FieldErrors,
+} from "../lib/validation";
 
 export function Register() {
   const { register } = useAuth();
@@ -18,18 +28,27 @@ export function Register() {
   const [confirmation, setConfirmation] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
+  function clearError(field: string) {
+    setErrors((current) => (current[field] ? { ...current, [field]: null } : current));
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (password.length < 12) {
-      setError("Le mot de passe doit contenir au moins 12 caractères.");
-      return;
-    }
-    if (password !== confirmation) {
-      setError("Les deux mots de passe ne correspondent pas.");
+    const nextErrors: FieldErrors = {
+      invitation: invitationError(invitation),
+      username: usernameError(username),
+      email: emailError(email),
+      password: newPasswordError(password),
+      confirmation: confirmationError(password, confirmation),
+    };
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
       return;
     }
 
@@ -69,9 +88,13 @@ export function Register() {
           autoComplete="off"
           placeholder="MEDIASSIST-…"
           value={invitation}
-          onChange={(event) => setInvitation(event.target.value)}
+          onChange={(event) => {
+            setInvitation(event.target.value);
+            clearError("invitation");
+          }}
           icon={<KeyRound aria-hidden="true" className="size-4" />}
           hint="Fourni par l'administrateur du pilote. Usage unique, valable 7 jours."
+          error={errors.invitation}
           required
         />
 
@@ -81,10 +104,14 @@ export function Register() {
           autoComplete="nickname"
           placeholder="Comment souhaitez-vous être appelé ?"
           value={username}
-          onChange={(event) => setUsername(event.target.value)}
+          onChange={(event) => {
+            setUsername(event.target.value);
+            clearError("username");
+          }}
           icon={<UserRound aria-hidden="true" className="size-4" />}
           minLength={2}
           maxLength={60}
+          error={errors.username}
           required
         />
 
@@ -95,8 +122,12 @@ export function Register() {
           autoComplete="email"
           placeholder="vous@exemple.com"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            clearError("email");
+          }}
           icon={<AtSign aria-hidden="true" className="size-4" />}
+          error={errors.email}
           required
         />
 
@@ -108,9 +139,14 @@ export function Register() {
             autoComplete="new-password"
             placeholder="12 caractères minimum"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              clearError("password");
+              clearError("confirmation");
+            }}
             icon={<LockKeyhole aria-hidden="true" className="size-4" />}
             minLength={12}
+            error={errors.password}
             required
           />
           <button
@@ -134,8 +170,12 @@ export function Register() {
           autoComplete="new-password"
           placeholder="Répétez le mot de passe"
           value={confirmation}
-          onChange={(event) => setConfirmation(event.target.value)}
+          onChange={(event) => {
+            setConfirmation(event.target.value);
+            clearError("confirmation");
+          }}
           icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+          error={errors.confirmation}
           required
         />
 

@@ -6,6 +6,13 @@ import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
 import { useAuth } from "../context/AuthContext";
 import { errorMessage } from "../lib/errors";
+import {
+  emailError,
+  focusFirstInvalid,
+  hasErrors,
+  requiredError,
+  type FieldErrors,
+} from "../lib/validation";
 
 export function Login() {
   const { login } = useAuth();
@@ -18,13 +25,26 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
 
-  async function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    const nextErrors: FieldErrors = {
+      email: emailError(email),
+      password: requiredError(password, "Saisissez votre mot de passe."),
+    };
+    setErrors(nextErrors);
+    if (hasErrors(nextErrors)) {
+      focusFirstInvalid(event.currentTarget, nextErrors);
+      setError("Corrigez les champs signalés.");
+      return;
+    }
+
     setLoading(true);
     try {
       await login(email.trim(), password);
@@ -67,8 +87,13 @@ export function Login() {
           autoComplete="email"
           placeholder="vous@exemple.com"
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setError(null);
+            if (errors.email) setErrors((current) => ({ ...current, email: null }));
+          }}
           icon={<AtSign aria-hidden="true" className="size-4" />}
+          error={errors.email}
           required
         />
 
@@ -80,8 +105,13 @@ export function Login() {
             autoComplete="current-password"
             placeholder="Votre mot de passe"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setError(null);
+              if (errors.password) setErrors((current) => ({ ...current, password: null }));
+            }}
             icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+            error={errors.password}
             required
           />
           <div className="mt-1.5 flex items-center justify-between">

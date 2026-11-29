@@ -60,19 +60,26 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 
 | Méthode | Route | Corps | Réponse |
 |---|---|---|---|
-| POST | `/auth/register` | `invitation_code`, `username`, `email`, `password` | `201` + jetons + utilisateur |
-| POST | `/auth/login` | `email`, `password` | `200` + jetons + utilisateur |
-| POST | `/auth/refresh` | `refresh_token` | `200` + nouveaux jetons |
-| POST | `/auth/logout` | `refresh_token` | `204` |
+| GET | `/auth/csrf` | — | `200` + jeton CSRF (cookie `mediassist_csrf`) |
+| POST | `/auth/register` | `invitation_code`, `username`, `email`, `password` | `201` + jeton d'accès + cookie de session |
+| POST | `/auth/login` | `email`, `password` | `200` + jeton d'accès + cookie de session |
+| POST | `/auth/refresh` | cookie `mediassist_refresh` + `X-CSRF-Token` | `200` + nouveau jeton d'accès |
+| POST | `/auth/logout` | cookie de session + `X-CSRF-Token` | `204` |
 | POST | `/auth/forgot-password` | `email` | `202` (toujours la même réponse) |
 | POST | `/auth/reset-password` | `token`, `new_password` | `204` |
 | GET | `/auth/me` | — | `200` + utilisateur |
 
 **Règles.**
 
-- Access token : 15 minutes. Refresh token : 30 jours, rotation à chaque usage, hash en base.
+- Access token : 15 minutes, renvoyé dans le corps et conservé en mémoire par le frontend.
+- Refresh token : 30 jours, rotation à chaque usage, hash en base, **jamais dans le corps** : il vit
+  dans le cookie `mediassist_refresh` (`HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Secure` en
+  production).
+- Protection CSRF par double envoi : le cookie lisible `mediassist_csrf` doit correspondre à
+  l'en-tête `X-CSRF-Token` sur `/auth/refresh` et `/auth/logout`. Une origine étrangère est refusée
+  quand l'en-tête `Origin` est présent.
 - Un refresh token réutilisé après rotation révoque toute la famille de jetons (détection de vol).
-- `POST /auth/logout` révoque le refresh token ; l'access token expire seul.
+- `POST /auth/logout` révoque le refresh token et efface le cookie ; l'access token expire seul.
 - `POST /auth/forgot-password` répond `202` même si l'email est inconnu.
 - 5 échecs de connexion → verrouillage 15 minutes (`users.locked_until`).
 
@@ -85,10 +92,14 @@ Content-Type: application/json
 { "email": "patient@example.com", "password": "••••••••••••" }
 ```
 
+```http
+Set-Cookie: mediassist_refresh=...; HttpOnly; SameSite=Lax; Path=/api/v1/auth
+Set-Cookie: mediassist_csrf=...; SameSite=Lax; Path=/
+```
+
 ```json
 {
   "access_token": "eyJhbGciOi...",
-  "refresh_token": "rt_9f3c...",
   "expires_in": 900,
   "user": {
     "id": "1",

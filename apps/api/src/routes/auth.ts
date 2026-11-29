@@ -1,10 +1,18 @@
-import { Router } from "express";
-import { rateLimit } from "../middleware/rate-limit";
+import { Router, type Response } from "express";
+import { AppError } from "../errors";
+import {
+  clearRefreshCookie,
+  parseCookies,
+  REFRESH_COOKIE,
+  setCsrfCookie,
+  setRefreshCookie,
+} from "../lib/cookies";
 import { getAuth, requireAuth } from "../middleware/auth";
+import { ensureCsrfToken, issueCsrfToken, requireCsrf } from "../middleware/csrf";
+import { rateLimit } from "../middleware/rate-limit";
 import {
   forgotPasswordSchema,
   loginSchema,
-  refreshSchema,
   registerSchema,
   resetPasswordSchema,
 } from "../schemas";
@@ -16,6 +24,7 @@ import {
   refreshSession,
   register,
   resetPassword,
+  type AuthSession,
 } from "../services/auth-service";
 
 export const authRouter = Router();
@@ -24,6 +33,21 @@ function bodyEmail(body: unknown): string {
   if (typeof body !== "object" || body === null) return "";
   const email = (body as { email?: unknown }).email;
   return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+/**
+ * Le refresh token ne quitte jamais le cookie HttpOnly : le corps de la réponse
+ * ne contient que le jeton d'accès, conservé en mémoire par le frontend.
+ */
+function sendSession(res: Response, session: AuthSession, status = 200): void {
+  setRefreshCookie(res, session.refresh_token);
+  setCsrfCookie(res, issueCsrfToken());
+
+  res.status(status).json({
+    access_token: session.access_token,
+    expires_in: session.expires_in,
+    user: session.user,
+  });
 }
 
 const loginIpLimit = rateLimit({
@@ -47,13 +71,17 @@ const forgotLimit = rateLimit({
   message: "Trop de demandes. Réessayez plus tard.",
 });
 
+authRouter.get("/csrf", (req, res) => {
+  res.status(200).json({ csrf_token: ensureCsrfToken(req, res) });
+});
+
 authRouter.post("/register", async (req, res) => {
   const body = registerSchema.parse(req.body);
   const session = await register(body, {
     ip: req.ip,
     userAgent: req.header("user-agent"),
   });
-  res.status(201).json(session);
+  sendSession(res, session, 201);
 });
 
 authRouter.post("/login", loginIpLimit, loginAccountLimit, async (req, res) => {
@@ -62,22 +90,31 @@ authRouter.post("/login", loginIpLimit, loginAccountLimit, async (req, res) => {
     ip: req.ip,
     userAgent: req.header("user-agent"),
   });
-  res.status(200).json(session);
+  sendSession(res, session);
 });
 
-authRouter.post("/refresh", async (req, res) => {
-  const body = refreshSchema.parse(req.body);
-  const session = await refreshSession(body.refresh_token, {
+authRouter.post("/refresh", requireCsrf, async (req, res) => {
+  const token = parseCookies(req.headers.cookie)[REFRESH_COOKIE];
+  if (!token) {
+    throw new AppError(401, "TOKEN_EXPIRED", "Session expirée. Reconnectez-vous.");
+  }
+
+  const session = await refreshSession(token, {
     ip: req.ip,
     userAgent: req.header("user-agent"),
   });
-  res.status(200).json(session);
+  sendSession(res, session);
 });
 
-authRouter.post("/logout", requireAuth, async (req, res) => {
-  const body = refreshSchema.parse(req.body);
+authRouter.post("/logout", requireAuth, requireCsrf, async (_req, res) => {
   const auth = getAuth(res);
-  await logout(auth.userId, body.refresh_token);
+  const token = parseCookies(_req.headers.cookie)[REFRESH_COOKIE];
+
+  if (token) {
+    await logout(auth.userId, token);
+  }
+
+  clearRefreshCookie(res);
   res.status(204).end();
 });
 
@@ -90,6 +127,7 @@ authRouter.post("/forgot-password", forgotLimit, async (req, res) => {
 authRouter.post("/reset-password", async (req, res) => {
   const body = resetPasswordSchema.parse(req.body);
   await resetPassword(body.token, body.new_password);
+  clearRefreshCookie(res);
   res.status(204).end();
 });
 

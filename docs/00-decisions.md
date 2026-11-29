@@ -9,7 +9,7 @@ Statuts : `à trancher` · `proposé` · `accepté` · `refusé` · `remplacé p
 
 ## D1 — Fournisseur d'IA
 
-**Statut :** à trancher — **bloquant pour la phase 3**
+**Statut :** accepté le 2026-11-29 — **Groq**, mode réel non activé
 
 **Contexte.** Le projet prévoit une API gratuite sous quota. Les conversations contiennent des
 données de santé : le critère prix ne peut pas passer avant le critère données.
@@ -23,17 +23,32 @@ données de santé : le critère prix ne peut pas passer avant le critère donn�
 5. Conditions d'utilisation autorisant un outil d'information santé.
 6. Possibilité de désactiver la journalisation côté fournisseur.
 
-**Recommandation.** Retenir un fournisseur dont les conditions interdisent l'entraînement sur les
-données envoyées, et documenter ce point dans la politique de confidentialité. Si aucun fournisseur
-gratuit ne l'offre, réduire le périmètre (pas de pilote réel) ou passer sur un palier payant minimal.
+**Décision.** Groq est retenu, via son API compatible OpenAI. Classement des candidats selon les
+critères ci-dessus :
 
-**Conséquence si non tranchée.** Le service Python peut être codé et testé, mais pas activé sur des
-questions réelles : sans clé ni corpus approuvé, `AI_PROVIDER=disabled` et le chat reste en mode
-`simulated` avec un repli prudent. La faisabilité médicale reste conditionnelle.
+| Fournisseur | Non-entraînement | Quota gratuit | Remarque |
+|---|---|---|---|
+| **Groq (retenu)** | Oui, contrat de service : les entrées/sorties ne servent pas à entraîner | 1 000 requêtes/jour et 200 000 jetons/jour sur `openai/gpt-oss-120b` | Rétention nulle par défaut, journalisation d'erreurs ≤ 30 jours désactivable (ZDR) ; 429 documenté |
+| Mistral | Oui sur l'offre payante, opt-out nécessaire en expérimentation | Variable | Repli possible, `https://api.mistral.ai/v1` |
+| Google AI Studio | **Non** sur le palier gratuit (données utilisées pour améliorer les produits) | 20–1 500 requêtes/jour | Écarté : le critère données passe avant le prix |
+| OpenRouter | Dépend du fournisseur amont | 50 requêtes/jour | Écarté : quota insuffisant et politique hétérogène |
 
-**État du code (2026-11-28).** Le service FastAPI est livré : endpoint interne authentifié,
-retrieval, prompt versionné, adaptateur `openai_compatible`, contrôle de sortie et repli sûr. Il ne
-manque que la clé, le modèle et le corpus relu.
+**Ce que signifient les trois valeurs à fournir.**
+
+- **Clé (`AI_PROVIDER_API_KEY`)** : secret créé dans la console Groq (`console.groq.com/keys`), à
+  déposer dans `services/ai/.env`. Elle ne passe jamais par le frontend ni par le dépôt.
+- **URL de base (`AI_PROVIDER_BASE_URL`)** : l'adresse de l'API compatible OpenAI,
+  `https://api.groq.com/openai/v1`. C'est le préfixe auquel le service ajoute `/chat/completions`.
+- **Modèle (`AI_MODEL`)** : l'identifiant exact du modèle chez ce fournisseur,
+  `openai/gpt-oss-120b`. Il doit être autorisé pour la clé utilisée, sinon l'API renvoie 404.
+
+**Conséquence.** Le fournisseur est choisi et documenté, mais **le mode réel reste désactivé** :
+sans clé ni corpus relu, `AI_PROVIDER=disabled`, `ai_mode=simulated` et le repli prudent restent la
+règle. Aucune clé n'est requise pour développer ni tester.
+
+**État du code (2026-11-29).** Le service FastAPI est livré et testé : endpoint interne authentifié,
+retrieval, prompt versionné, adaptateur `openai_compatible`, contrôle de sortie et repli sûr. Le
+validateur de corpus refuse d'approuver un document à la place d'un relecteur.
 
 ---
 
@@ -54,18 +69,18 @@ Les embeddings sont reportés à la phase 3b, seulement si la qualité est insuf
 
 ## D3 — Interface d'administration
 
-**Statut :** accepté — API livrée, interface graphique en phase 4
+**Statut :** accepté — API et interface graphique livrées
 
 **Contexte.** Les routes admin existent et sont utiles au pilote pour créer les invitations,
 suspendre un compte et suivre l'usage, même sans interface dédiée.
 
 **Décision.** Les routes `/admin/*` sont livrées et protégées par le rôle `admin`. Elles ne
 exposent aucun contenu médical : comptes, invitations, statuts, métriques, consommation, audit et
-configuration IA uniquement. L'interface graphique reste en phase 4 ; l'API peut être utilisée avec
-un client HTTP ou `curl`.
+configuration IA uniquement. L'écran `/app/admin` (onglets Vue d'ensemble, Comptes, Assistant,
+Journal) n'est visible que pour le rôle `admin` et redirige les autres comptes.
 
-**Conséquence.** US-24 à US-29 côté API sont couvertes ; l'écran d'administration reste à faire.
-L'administration ne doit jamais donner accès au contenu médical des utilisateurs.
+**Conséquence.** US-24 à US-29 sont couvertes côté API et interface. L'administration ne doit
+jamais donner accès au contenu médical des utilisateurs, et l'écran n'affiche que des métadonnées.
 
 ---
 
@@ -113,16 +128,30 @@ on ne peut pas valider un texte qui s'affiche déjà.
 
 ## D7 — Pays, langue et numéros d'urgence
 
-**Statut :** à trancher
+**Statut :** accepté le 2026-11-29 — Côte d'Ivoire, français
 
 **Contexte.** Un message d'urgence sans numéro local n'oriente vers rien.
 
-**Recommandation.** Français uniquement en V1. Pays du pilote à confirmer (Côte d'Ivoire
-probable). Les numéros sont stockés dans `app_config` (`emergency_numbers`), **jamais** codés en dur,
-et vérifiés avant chaque mise en production.
+**Décision.** Pays du pilote : **Côte d'Ivoire**. Français uniquement en V1. Numéros retenus, à
+partir des pages publiques du ministère ivoirien des Affaires étrangères et de l'opérateur
+historique :
 
-**Conséquence.** Le message d'urgence doit rester compréhensible même si aucun numéro n'est configuré
-(« contactez les secours de votre pays »).
+| Service | Numéro |
+|---|---|
+| SAMU | **185** |
+| Sapeurs-pompiers | **180** |
+| Police secours | **110** (également 111 et 170 selon les sources) |
+| Gendarmerie | **170** |
+| Défense nationale | 199 |
+
+Sources : `diplomatie.gouv.ci/numeros-utiles`, page « Conseils aux voyageurs » du même ministère,
+`orange.ci` (numéros utiles). Les listes publiques divergent sur 110/111/170 : les numéros sont donc
+stockés dans `app_config` (`emergency_numbers`), **jamais codés en dur**, et doivent être revérifiés
+auprès du SAMU et de l'ONPC avant chaque mise en production.
+
+**Conséquence.** Le message d'urgence reste compréhensible si aucun numéro n'est configuré
+(« contactez les secours de votre pays »). Le repérage automatique ne garantit pas la détection de
+toutes les urgences.
 
 ---
 
@@ -163,3 +192,26 @@ authentification + base + un endpoint `/chat` **simulé** (réponse fixe), puis 
 le RAG, puis le fournisseur réel. On ne commence jamais par l'IA.
 
 **Conséquence.** Le mobile peut être développé et testé avant que le fournisseur IA soit choisi.
+
+---
+
+## D11 — Session web et protection CSRF
+
+**Statut :** accepté le 2026-11-29
+
+**Contexte.** Le refresh token stocké dans `localStorage` était exposé à toute faille XSS : une
+seule injection permettait de rejouer la session pendant 30 jours.
+
+**Décision.**
+
+- Le refresh token est déposé dans un cookie `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`,
+  `Secure` en production. Il n'apparaît plus dans le corps des réponses.
+- L'access token reste en mémoire JavaScript (15 minutes) et n'est jamais persisté.
+- Protection CSRF par double envoi : cookie lisible `mediassist_csrf` + en-tête `X-CSRF-Token` sur
+  `/auth/refresh` et `/auth/logout` ; une origine étrangère est refusée quand `Origin` est présent.
+- CORS avec `credentials: true` ; en production, `CORS_ORIGIN` doit contenir l'origine exacte du
+  frontend, et le frontend et l'API doivent rester sur le même site (sous-domaines acceptés).
+
+**Conséquence.** Une faille XSS ne donne plus un refresh token réutilisable. En contrepartie, le
+déploiement doit servir le frontend et l'API sur le même site, sinon les cookies `SameSite=Lax` ne
+seront pas envoyés.

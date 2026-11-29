@@ -84,6 +84,25 @@ paths:
         "422":
           $ref: "#/components/responses/ValidationError"
 
+  /auth/csrf:
+    get:
+      tags: [Authentification]
+      summary: Obtenir le jeton de protection CSRF
+      description: |
+        Dépose le cookie lisible `mediassist_csrf` et renvoie sa valeur. Le frontend
+        la renvoie dans l'en-tête `X-CSRF-Token` sur `/auth/refresh` et `/auth/logout`.
+      security: []
+      responses:
+        "200":
+          description: Jeton CSRF
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [csrf_token]
+                properties:
+                  csrf_token: { type: string }
+
   /auth/login:
     post:
       tags: [Authentification]
@@ -116,20 +135,20 @@ paths:
   /auth/refresh:
     post:
       tags: [Authentification]
-      summary: Renouveler la session
+      summary: Renouveler la session (cookie HttpOnly)
+      description: |
+        Le refresh token est lu dans le cookie `mediassist_refresh` (HttpOnly,
+        SameSite=Lax). L'en-tête `X-CSRF-Token` doit reprendre le cookie
+        `mediassist_csrf` (protection CSRF par double envoi).
       security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [refresh_token]
-              properties:
-                refresh_token: { type: string }
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
       responses:
         "200":
-          description: Nouveaux jetons
+          description: Nouveau couple jeton d'accès / cookie de session
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthSession" }
@@ -138,23 +157,29 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          description: Jeton CSRF absent, invalide ou origine refusée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /auth/logout:
     post:
       tags: [Authentification]
       summary: Se déconnecter et révoquer le refresh token
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [refresh_token]
-              properties:
-                refresh_token: { type: string }
+      parameters:
+        - in: header
+          name: X-CSRF-Token
+          required: true
+          schema: { type: string }
       responses:
         "204":
-          description: Session fermée
+          description: Session fermée, cookie effacé
+        "403":
+          description: Jeton CSRF absent ou invalide
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /auth/forgot-password:
     post:
@@ -762,9 +787,11 @@ components:
 
     AuthSession:
       type: object
+      description: |
+        Le refresh token n'apparaît pas ici : il est déposé dans le cookie
+        HttpOnly `mediassist_refresh` par l'en-tête `Set-Cookie`.
       properties:
         access_token: { type: string }
-        refresh_token: { type: string }
         expires_in: { type: integer, example: 900 }
         user: { $ref: "#/components/schemas/User" }
 

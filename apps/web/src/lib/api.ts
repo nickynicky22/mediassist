@@ -1,12 +1,28 @@
-import type { ChatResponse, Consent, Conversation, HistoryResponse, Session, User } from "./types";
+import type {
+  AdminAiConfig,
+  AdminInvitation,
+  AdminLog,
+  AdminMetrics,
+  AdminUsage,
+  AdminUser,
+  ChatResponse,
+  Consent,
+  Conversation,
+  HistoryResponse,
+  Session,
+  User,
+} from "./types";
 
 const API_BASE =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") ?? "/api/v1";
 
-const REFRESH_KEY = "mediassist.refresh_token";
 export const SESSION_EXPIRED_EVENT = "mediassist:session-expired";
 
+const CSRF_COOKIE = "mediassist_csrf";
+
 let accessToken: string | null = null;
+let csrfValue: string | null = null;
+let csrfInFlight: Promise<string> | null = null;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -30,35 +46,31 @@ export class ApiError extends Error {
   }
 }
 
+function readCookie(name: string): string | null {
+  const prefix = `${name}=`;
+  for (const part of document.cookie.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith(prefix)) continue;
+    try {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    } catch {
+      return trimmed.slice(prefix.length);
+    }
+  }
+  return null;
+}
+
 export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
 
-export function getStoredRefreshToken(): string | null {
-  try {
-    return window.localStorage.getItem(REFRESH_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function storeRefreshToken(token: string | null): void {
-  try {
-    if (token) window.localStorage.setItem(REFRESH_KEY, token);
-    else window.localStorage.removeItem(REFRESH_KEY);
-  } catch {
-    // Le stockage peut être indisponible : la session reste en mémoire.
-  }
-}
-
 export function storeSession(session: Session): void {
   accessToken = session.access_token;
-  storeRefreshToken(session.refresh_token);
 }
 
 export function clearSession(): void {
   accessToken = null;
-  storeRefreshToken(null);
+  csrfValue = null;
 }
 
 interface ErrorPayload {
@@ -74,7 +86,11 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
   } catch {
     throw new ApiError(
       0,
@@ -110,20 +126,43 @@ async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+/** Jeton de double envoi : lisible en cookie, renvoyé en en-tête sur les actions à cookie. */
+async function csrf(): Promise<string> {
+  if (csrfValue) return csrfValue;
+
+  const fromCookie = readCookie(CSRF_COOKIE);
+  if (fromCookie) {
+    csrfValue = fromCookie;
+    return fromCookie;
+  }
+
+  if (csrfInFlight) return csrfInFlight;
+
+  csrfInFlight = (async () => {
+    try {
+      const payload = await rawRequest<{ csrf_token: string }>("/auth/csrf");
+      csrfValue = payload.csrf_token;
+      return payload.csrf_token;
+    } finally {
+      csrfInFlight = null;
+    }
+  })();
+
+  return csrfInFlight;
+}
+
 let refreshInFlight: Promise<boolean> | null = null;
 
 /** Déduplique les rotations concurrentes : un refresh token ne doit être consommé qu'une fois. */
 function refreshTokens(): Promise<boolean> {
   if (refreshInFlight) return refreshInFlight;
 
-  const refreshToken = getStoredRefreshToken();
-  if (!refreshToken) return Promise.resolve(false);
-
   refreshInFlight = (async () => {
     try {
+      const token = await csrf();
       const session = await rawRequest<Session>("/auth/refresh", {
         method: "POST",
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        headers: { "X-CSRF-Token": token },
       });
       storeSession(session);
       return true;
@@ -142,22 +181,38 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     return await rawRequest<T>(path, init);
   } catch (error) {
-    if (
-      error instanceof ApiError &&
-      error.status === 401 &&
-      (error.code === "TOKEN_EXPIRED" || error.code === "AUTH_REQUIRED") &&
-      getStoredRefreshToken()
-    ) {
-      const refreshed = await refreshTokens();
-      if (refreshed) return rawRequest<T>(path, init);
-      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+    if (error instanceof ApiError && error.status === 401) {
+      if (error.code === "TOKEN_EXPIRED" || error.code === "AUTH_REQUIRED") {
+        const refreshed = await refreshTokens();
+        if (refreshed) return rawRequest<T>(path, init);
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      }
     }
+
+    if (error instanceof ApiError && error.status === 403 && error.code === "CSRF_INVALID") {
+      // Le cookie CSRF a expiré ou a été renouvelé : on le relit et on réessaie une fois.
+      csrfValue = null;
+      const token = await csrf();
+      const headers = new Headers(init.headers);
+      headers.set("X-CSRF-Token", token);
+      return rawRequest<T>(path, { ...init, headers });
+    }
+
     throw error;
   }
 }
 
 function jsonBody(body: unknown): RequestInit {
   return { method: "POST", body: JSON.stringify(body) };
+}
+
+async function cookieAction<T>(path: string, body?: unknown): Promise<T> {
+  const token = await csrf();
+  return request<T>(path, {
+    method: "POST",
+    headers: { "X-CSRF-Token": token },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 }
 
 export const api = {
@@ -181,11 +236,8 @@ export const api = {
   },
   refresh: refreshTokens,
   async logout() {
-    const refreshToken = getStoredRefreshToken();
     try {
-      if (refreshToken) {
-        await request<void>("/auth/logout", jsonBody({ refresh_token: refreshToken }));
-      }
+      await cookieAction<void>("/auth/logout");
     } catch {
       // La déconnexion locale reste valable même si le réseau échoue.
     } finally {
@@ -244,5 +296,38 @@ export const api = {
   },
   health() {
     return request<{ status: string; dependencies: Record<string, string> }>("/health");
+  },
+  admin: {
+    users(limit = 50) {
+      return request<AdminUser[]>(`/admin/users?limit=${limit}`);
+    },
+    createInvitation(input: { email?: string; expires_in_days?: number }) {
+      return request<AdminInvitation>("/admin/invitations", jsonBody(input));
+    },
+    setUserStatus(id: string, status: "active" | "suspended") {
+      return request<AdminUser>(`/admin/users/${id}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status }),
+      });
+    },
+    metrics() {
+      return request<AdminMetrics>("/admin/metrics");
+    },
+    usage(date?: string) {
+      const query = date ? `?date=${encodeURIComponent(date)}` : "";
+      return request<AdminUsage>(`/admin/usage${query}`);
+    },
+    logs(limit = 50) {
+      return request<{ items: AdminLog[] }>(`/admin/logs?limit=${limit}`);
+    },
+    aiConfig() {
+      return request<AdminAiConfig>("/admin/ai-config");
+    },
+    updateAiConfig(input: Partial<Omit<AdminAiConfig, "prompt_version">>) {
+      return request<AdminAiConfig>("/admin/ai-config", {
+        method: "PUT",
+        body: JSON.stringify(input),
+      });
+    },
   },
 };

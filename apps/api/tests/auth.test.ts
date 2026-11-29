@@ -5,8 +5,10 @@ import { resetRateLimits } from "../src/middleware/rate-limit";
 import {
   acceptConsents,
   bearer,
+  cookieFrom,
   countRows,
   createInvitation,
+  csrfToken,
   registerUser,
   resetDatabase,
   sha256,
@@ -38,7 +40,8 @@ describe("POST /auth/register", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.access_token).toEqual(expect.any(String));
-    expect(response.body.refresh_token).toEqual(expect.any(String));
+    expect(response.body.refresh_token).toBeUndefined();
+    expect(cookieFrom(response, "mediassist_refresh")).toEqual(expect.any(String));
     expect(response.body.expires_in).toBe(900);
     expect(response.body.user.email).toBe("awa@example.test");
     expect(response.body.user.role).toBe("patient");
@@ -173,39 +176,64 @@ describe("POST /auth/login", () => {
 });
 
 describe("sessions", () => {
-  it("fait tourner le refresh token et révoque la famille en cas de réutilisation", async () => {
+  it("tourne le refresh token en cookie HttpOnly et révoque la famille en cas de rejeu", async () => {
     const session = await registerUser(app, { email: "refresh@example.test" });
+    const agent = request.agent(app);
 
-    const first = await request(app)
-      .post("/api/v1/auth/refresh")
-      .send({ refresh_token: session.refresh_token });
+    const login = await agent
+      .post("/api/v1/auth/login")
+      .send({ email: session.email, password: session.password });
+    expect(login.status).toBe(200);
+
+    const oldCookie = cookieFrom(login, "mediassist_refresh");
+    expect(oldCookie).toEqual(expect.any(String));
+    expect(cookieFrom(login, "mediassist_csrf")).toEqual(expect.any(String));
+
+    const csrf = await csrfToken(agent);
+    const first = await agent.post("/api/v1/auth/refresh").set("X-CSRF-Token", csrf);
     expect(first.status).toBe(200);
-    expect(first.body.refresh_token).not.toBe(session.refresh_token);
+    expect(cookieFrom(first, "mediassist_refresh")).not.toBe(oldCookie);
 
-    const reused = await request(app)
+    const replay = await request(app)
       .post("/api/v1/auth/refresh")
-      .send({ refresh_token: session.refresh_token });
-    expect(reused.status).toBe(401);
-    expect(reused.body.error.code).toBe("TOKEN_EXPIRED");
+      .set("Cookie", `mediassist_refresh=${oldCookie}; mediassist_csrf=${csrf}`)
+      .set("X-CSRF-Token", csrf);
+    expect(replay.status).toBe(401);
 
-    const familyRevoked = await request(app)
+    // Le rejeu révoque toute la famille : la session courante ne se renouvelle plus.
+    const currentCsrf = await csrfToken(agent);
+    const familyRevoked = await agent
       .post("/api/v1/auth/refresh")
-      .send({ refresh_token: first.body.refresh_token });
+      .set("X-CSRF-Token", currentCsrf);
     expect(familyRevoked.status).toBe(401);
+  });
+
+  it("refuse un rafraîchissement sans jeton CSRF", async () => {
+    const agent = request.agent(app);
+    await csrfToken(agent);
+
+    const response = await agent.post("/api/v1/auth/refresh");
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("CSRF_INVALID");
   });
 
   it("révoque le refresh token à la déconnexion", async () => {
     const session = await registerUser(app, { email: "logout@example.test" });
+    const agent = request.agent(app);
 
-    const logout = await request(app)
+    const login = await agent
+      .post("/api/v1/auth/login")
+      .send({ email: session.email, password: session.password });
+    const accessToken = login.body.access_token as string;
+    const csrf = await csrfToken(agent);
+
+    const logout = await agent
       .post("/api/v1/auth/logout")
-      .set("Authorization", bearer(session.access_token))
-      .send({ refresh_token: session.refresh_token });
+      .set("Authorization", bearer(accessToken))
+      .set("X-CSRF-Token", csrf);
     expect(logout.status).toBe(204);
 
-    const refresh = await request(app)
-      .post("/api/v1/auth/refresh")
-      .send({ refresh_token: session.refresh_token });
+    const refresh = await agent.post("/api/v1/auth/refresh").set("X-CSRF-Token", csrf);
     expect(refresh.status).toBe(401);
   });
 });

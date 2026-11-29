@@ -5,6 +5,7 @@ import { Brand } from "./components/Brand";
 import { Button } from "./components/ui/Button";
 import { ToastProvider } from "./components/ui/Toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { Admin } from "./pages/Admin";
 import { Chat } from "./pages/Chat";
 import { Explore } from "./pages/Explore";
 import { ForgotPassword } from "./pages/ForgotPassword";
@@ -106,6 +107,7 @@ export default function App() {
               <Route path="history" element={<History />} />
               <Route path="profile" element={<Profile />} />
               <Route path="privacy" element={<Privacy />} />
+              <Route path="admin" element={<Admin />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

@@ -3,7 +3,7 @@ import request from "supertest";
 import { createApp } from "../src/app";
 import { closeDatabase } from "../src/lib/db";
 import { resetRateLimits } from "../src/middleware/rate-limit";
-import { bearer, countRows, registerWithConsent, resetDatabase } from "./helpers";
+import { bearer, countRows, csrfToken, registerWithConsent, resetDatabase } from "./helpers";
 
 const app = createApp();
 
@@ -33,6 +33,14 @@ describe("/profile", () => {
       .send({ current_password: "Mauvais-mot-de-passe-1", new_password: "Nouveau-mot-de-passe-2026" });
     expect(wrong.status).toBe(422);
 
+    // Une session ouverte avant le changement doit être révoquée par celui-ci.
+    const agent = request.agent(app);
+    const login = await agent
+      .post("/api/v1/auth/login")
+      .send({ email: session.email, password: session.password });
+    expect(login.status).toBe(200);
+    const csrf = await csrfToken(agent);
+
     const changed = await request(app)
       .put("/api/v1/profile")
       .set("Authorization", bearer(session.access_token))
@@ -42,9 +50,7 @@ describe("/profile", () => {
       });
     expect(changed.status).toBe(200);
 
-    const refresh = await request(app)
-      .post("/api/v1/auth/refresh")
-      .send({ refresh_token: session.refresh_token });
+    const refresh = await agent.post("/api/v1/auth/refresh").set("X-CSRF-Token", csrf);
     expect(refresh.status).toBe(401);
   });
 

@@ -9,21 +9,24 @@
 
 ## État du projet
 
-| Phase                        | État                                             | Où                     |
-| ---------------------------- | ------------------------------------------------ | ---------------------- |
-| Phase 1 — Idée et validation | Validée, corrections appliquées                  | `docs/01-cadrage.md`   |
-| Phase 2 — Conception         | **En cours de clôture** — 9 décisions à trancher | `docs/00-decisions.md` |
-| Phase 3 — Développement      | **3.1, backend M1 et frontend web livrés**       | `docs/20-backend.md`   |
+| Phase                        | État                                           | Où                     |
+| ---------------------------- | ---------------------------------------------- | ---------------------- |
+| Phase 1 — Idée et validation | Validée, corrections appliquées                | `docs/01-cadrage.md`   |
+| Phase 2 — Conception         | **En cours de clôture** — 7 décisions ouvertes | `docs/00-decisions.md` |
+| Phase 3 — Développement      | **3.1, backend M1 et frontend web livrés**     | `docs/20-backend.md`   |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
 installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
 backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
-profil, export, administration API et emails SMTP, avec 52 tests d'intégration sur MySQL. Le service
-IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr) mais reste en mode
-`simulated` par défaut, sans clé ni corpus fournis. Le frontend web responsive (React, TypeScript,
-Vite, Tailwind, Framer Motion) couvre l'accueil, l'authentification, le chat, les sources, l'urgence,
-l'exploration, l'historique, le profil et la confidentialité.
+profil, export, administration API et emails SMTP, avec plus de 50 tests d'intégration sur MySQL. Le
+service IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr) mais reste
+en mode `simulated` par défaut, sans clé. Le fournisseur est choisi (D1 : Groq) sans être activé.
+Le frontend web responsive (React, TypeScript, Vite, Tailwind, Framer Motion) couvre l'accueil,
+l'authentification, le chat, les sources, l'urgence, l'exploration, l'historique, le profil, la
+confidentialité et l'administration (`/app/admin`). La session web utilise un cookie HttpOnly avec
+protection CSRF ; la CI vérifie aussi le frontend. Trois documents de corpus candidats attendent
+une relecture professionnelle dans `services/ai/app/knowledge/corpus/drafts/`.
 
 ---
 
@@ -106,14 +109,14 @@ MediAssist/
 
 ## Stack
 
-| Composant      | Technologie         | Rôle                                                             |
-| -------------- | ------------------- | ---------------------------------------------------------------- |
-| Frontend       | React + Vite        | Interface web responsive, navigation, chat                       |
-| Backend        | Node.js / Express   | Point d'entrée unique : auth, permissions, quotas, conversations |
-| Base           | MySQL 8             | Comptes, conversations, messages, sources, quotas                |
-| Service IA     | Python (FastAPI)    | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
-| Fournisseur IA | **à trancher** (D1) | Génération du texte                                              |
-| Hébergement    | à trancher          | API + MySQL + service Python sur réseau privé                    |
+| Composant      | Technologie               | Rôle                                                             |
+| -------------- | ------------------------- | ---------------------------------------------------------------- |
+| Frontend       | React + Vite              | Interface web responsive, navigation, chat                       |
+| Backend        | Node.js / Express         | Point d'entrée unique : auth, permissions, quotas, conversations |
+| Base           | MySQL 8                   | Comptes, conversations, messages, sources, quotas                |
+| Service IA     | Python (FastAPI)          | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
+| Fournisseur IA | Groq (D1), **non activé** | Génération du texte, API compatible OpenAI                       |
+| Hébergement    | à trancher                | API + MySQL + service Python sur réseau privé                    |
 
 ---
 
@@ -160,13 +163,27 @@ npm test              # 52 tests sur la base mediassist_test
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
 initialise la base de test sans toucher aux données de développement.
 
+## Sécurité de session
+
+Le refresh token est un cookie `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Secure` en
+production. L'access token (15 minutes) reste en mémoire. Les actions qui s'appuient sur le cookie
+(`/auth/refresh`, `/auth/logout`) exigent l'en-tête `X-CSRF-Token`, qui doit reprendre le cookie
+lisible `mediassist_csrf`. En production, renseigner `CORS_ORIGIN` avec l'origine exacte du
+frontend et servir l'API sur le même site que le web (sous-domaines acceptés).
+
 ## Ce qui n'est pas encore fait
 
-- Neuf décisions de `docs/00-decisions.md` restent à trancher (fournisseur IA en premier).
+- Sept décisions de `docs/00-decisions.md` restent ouvertes (emails transactionnels, conservation,
+  inscription, streaming, mineurs, place du service Python, RAG).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
 - L'application mobile native React Native n'est pas développée : le frontend livré est une
   interface web responsive, utilisable sur mobile, tablette et desktop.
-- Le chat est simulé par défaut : passer `ai_mode` à `real` exige la clé du fournisseur (D1) et un
-  corpus médical `approved` relu par un professionnel de santé. Le code du service IA est livré.
-- L'interface graphique d'administration (D3) reste à faire ; l'API admin est livrée.
-- Les emails ne partent que si `SMTP_HOST` est configuré.
+- Le chat est simulé par défaut : passer `ai_mode` à `real` exige la clé Groq (D1) et un corpus
+  médical `approved` relu par un professionnel de santé. Trois brouillons existent, aucun n'est
+  approuvé : `python scripts/validate_corpus.py` les contrôle sans les valider.
+- Les emails ne partent que si `SMTP_HOST` est configuré (`APP_PUBLIC_URL` doit alors pointer vers
+  l'URL réelle du frontend).
+- L'application mobile native React Native n'est pas développée ; le web est responsive et
+  installable sur mobile, mais ce n'est pas une application native.
+- Les numéros d'urgence ivoiriens (185, 180, 110, 170) sont configurés dans `app_config` et doivent
+  être revérifiés avant toute mise en production.

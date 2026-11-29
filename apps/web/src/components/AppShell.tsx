@@ -5,6 +5,7 @@ import {
   MessageSquarePlus,
   MessagesSquare,
   ShieldCheck,
+  SlidersHorizontal,
   UserRound,
 } from "lucide-react";
 import { Brand } from "./Brand";
@@ -15,11 +16,16 @@ import { cn } from "../lib/cn";
 import { formatDate, initials } from "../lib/format";
 
 const navItems = [
-  { to: "/app/chat", label: "Assistant", icon: MessageSquarePlus, end: false },
-  { to: "/app/explore", label: "Explorer", icon: Compass, end: true },
-  { to: "/app/history", label: "Historique", icon: MessagesSquare, end: true },
-  { to: "/app/profile", label: "Profil", icon: UserRound, end: true },
+  { to: "/app/chat", label: "Assistant", icon: MessageSquarePlus, end: false, adminOnly: false },
+  { to: "/app/explore", label: "Explorer", icon: Compass, end: true, adminOnly: false },
+  { to: "/app/history", label: "Historique", icon: MessagesSquare, end: true, adminOnly: false },
+  { to: "/app/profile", label: "Profil", icon: UserRound, end: true, adminOnly: false },
+  { to: "/app/admin", label: "Admin", icon: SlidersHorizontal, end: true, adminOnly: true },
 ];
+
+function visibleNavItems(isAdmin: boolean) {
+  return navItems.filter((item) => !item.adminOnly || isAdmin);
+}
 
 function Sidebar() {
   const { items, loading } = useConversations();
@@ -95,7 +101,7 @@ function Sidebar() {
 
       <nav aria-label="Navigation principale" className="border-t border-line px-2 py-3">
         <ul className="space-y-0.5">
-          {navItems.map((item) => (
+          {visibleNavItems(user?.role === "admin").map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
@@ -176,13 +182,16 @@ function MobileHeader() {
 }
 
 function MobileNav() {
+  const { user } = useAuth();
+  const items = visibleNavItems(user?.role === "admin");
+
   return (
     <nav
       aria-label="Navigation principale"
       className="border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
     >
-      <ul className="grid grid-cols-4">
-        {navItems.map((item) => (
+      <ul className={items.length > 4 ? "grid grid-cols-5" : "grid grid-cols-4"}>
+        {items.map((item) => (
           <li key={item.to}>
             <NavLink
               to={item.to}

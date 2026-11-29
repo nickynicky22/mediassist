@@ -28,7 +28,6 @@ const TABLES = [
 
 export interface TestSession {
   access_token: string;
-  refresh_token: string;
   user: {
     id: string;
     username: string;
@@ -47,6 +46,27 @@ export function sha256(value: string): string {
 
 export function bearer(token: string): string {
   return `Bearer ${token}`;
+}
+
+/** Lit un cookie déposé par une réponse (le refresh token n'est plus dans le corps). */
+export function cookieFrom(response: { headers: Record<string, unknown> }, name: string): string | null {
+  const raw = response.headers["set-cookie"];
+  const list = Array.isArray(raw) ? raw : typeof raw === "string" ? [raw] : [];
+
+  for (const item of list) {
+    const [pair] = item.split(";");
+    const separator = pair.indexOf("=");
+    if (separator === -1) continue;
+    if (pair.slice(0, separator).trim() !== name) continue;
+    return decodeURIComponent(pair.slice(separator + 1).trim());
+  }
+  return null;
+}
+
+/** Récupère le jeton CSRF (double envoi) pour un agent qui conserve les cookies. */
+export async function csrfToken(agent: ReturnType<typeof request.agent>): Promise<string> {
+  const response = await agent.get("/api/v1/auth/csrf");
+  return String(response.body.csrf_token);
 }
 
 export async function resetDatabase(): Promise<void> {

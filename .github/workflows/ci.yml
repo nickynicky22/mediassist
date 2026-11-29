@@ -42,6 +42,21 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  web:
+    name: Frontend (types, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck -w @mediassist/web
+      - run: npm run build -w @mediassist/web
+
   ai:
     name: Service IA (lint, format, tests)
     runs-on: ubuntu-latest
@@ -60,4 +75,5 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
+      - run: python scripts/validate_corpus.py
       - run: pytest

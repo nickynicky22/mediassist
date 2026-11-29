@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, clearSession, getStoredRefreshToken, SESSION_EXPIRED_EVENT } from "../lib/api";
+import { api, clearSession, SESSION_EXPIRED_EVENT } from "../lib/api";
 import type { User } from "../lib/types";
 
 interface AuthContextValue {
@@ -35,10 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     async function restore() {
-      if (!getStoredRefreshToken()) {
-        setLoading(false);
-        return;
-      }
+      // Le refresh token vit dans un cookie HttpOnly : seul l'appel à l'API
+      // peut dire si une session existe encore.
       const refreshed = await api.refresh();
       if (!refreshed) {
         if (active) setLoading(false);

@@ -17,7 +17,18 @@ export function createApp(): Express {
 
   app.disable("x-powered-by");
   app.use(helmet());
-  app.use(cors({ origin: env.CORS_ORIGIN === "*" ? true : env.CORS_ORIGIN }));
+  // `credentials` est nécessaire pour le cookie HttpOnly de session.
+  // En développement, CORS_ORIGIN=* reflète l'origine appelante ; en production,
+  // renseigner l'origine exacte du frontend, séparée par des virgules si besoin.
+  app.use(
+    cors({
+      origin:
+        env.CORS_ORIGIN.trim() === "*"
+          ? true
+          : env.CORS_ORIGIN.split(",").map((origin) => origin.trim()),
+      credentials: true,
+    }),
+  );
   app.use(express.json({ limit: "8kb" }));
   app.use(requestId);
   app.use(requestLogger);

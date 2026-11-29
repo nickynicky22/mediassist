@@ -11,9 +11,70 @@ export interface User {
 
 export interface Session {
   access_token: string;
-  refresh_token: string;
   expires_in: number;
   user: User;
+}
+
+export interface AdminUser {
+  id: string;
+  slot: number | null;
+  username: string;
+  email: string;
+  role: UserRole;
+  status: "active" | "suspended";
+  created_at: string | null;
+  last_login_at: string | null;
+  locked_until: string | null;
+}
+
+export interface AdminMetrics {
+  users_total: number;
+  users_active: number;
+  users_suspended: number;
+  conversations_total: number;
+  messages_total: number;
+  questions_today: number;
+  emergencies_7d: number;
+  messages_blocked: number;
+  sources_approved: number;
+}
+
+export interface AdminInvitation {
+  code: string;
+  email: string | null;
+  expires_at: string;
+  email_sent: boolean;
+}
+
+export interface AdminUsage {
+  date: string;
+  items: Array<{
+    user_id: string;
+    slot: number | null;
+    username: string;
+    email: string;
+    request_count: number;
+  }>;
+}
+
+export interface AdminLog {
+  id: string;
+  actor_id: string | null;
+  actor_username: string | null;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  metadata: Record<string, unknown> | null;
+  created_at: string | null;
+}
+
+export interface AdminAiConfig {
+  ai_enabled: boolean;
+  ai_mode: "simulated" | "real";
+  ai_model: string | null;
+  ai_temperature: number;
+  daily_question_quota: number;
+  prompt_version: string;
 }
 
 export type Urgency = "none" | "information" | "consultation" | "urgent" | "emergency";

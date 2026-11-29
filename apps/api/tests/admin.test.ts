@@ -3,7 +3,14 @@ import request from "supertest";
 import { createApp } from "../src/app";
 import { closeDatabase, execute } from "../src/lib/db";
 import { resetRateLimits } from "../src/middleware/rate-limit";
-import { bearer, registerUser, resetDatabase, TEST_PASSWORD, type TestSession } from "./helpers";
+import {
+  bearer,
+  csrfToken,
+  registerUser,
+  resetDatabase,
+  TEST_PASSWORD,
+  type TestSession,
+} from "./helpers";
 
 const app = createApp();
 
@@ -63,6 +70,13 @@ describe("administration", () => {
     const admin = await makeAdmin(app);
     const patient = await registerUser(app, { email: "patient@example.test" });
 
+    const patientAgent = request.agent(app);
+    const patientLogin = await patientAgent
+      .post("/api/v1/auth/login")
+      .send({ email: patient.email, password: patient.password });
+    expect(patientLogin.status).toBe(200);
+    const patientCsrf = await csrfToken(patientAgent);
+
     const suspended = await request(app)
       .put(`/api/v1/admin/users/${patient.user.id}/status`)
       .set("Authorization", bearer(admin.access_token))
@@ -76,9 +90,9 @@ describe("administration", () => {
       .send({ email: patient.email, password: patient.password });
     expect(login.status).toBe(403);
 
-    const refresh = await request(app)
+    const refresh = await patientAgent
       .post("/api/v1/auth/refresh")
-      .send({ refresh_token: patient.refresh_token });
+      .set("X-CSRF-Token", patientCsrf);
     expect(refresh.status).toBe(401);
 
     const reactivated = await request(app)

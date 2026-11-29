@@ -1,0 +1,24 @@
+{
+  "source_id": 101,
+  "title": "Paludisme — symptômes et conduite à tenir",
+  "publisher": "Programme National de Lutte contre le Paludisme (Côte d'Ivoire)",
+  "url": "https://www.pnlpcotedivoire.org/traitement-du-paludisme",
+  "category": "paludisme",
+  "language": "fr",
+  "version": "2020-04",
+  "license": "À vérifier auprès de l'éditeur avant diffusion",
+  "validation_status": "draft",
+  "reviewer": null,
+  "reviewed_at": null,
+  "notes": "Brouillon préparé depuis la page publique du PNLP. Le texte est une reformulation fidèle, non une citation validée : à confronter au document source et à faire relire par un professionnel de santé.",
+  "sections": [
+    {
+      "heading": "Symptômes les plus courants",
+      "text": "Les symptômes les plus courants du paludisme sont une fièvre souvent élevée accompagnée de frissons et de sueurs, des douleurs musculaires et articulaires, des maux de tête, une fatigue, une toux, des nausées, des vomissements et une diarrhée."
+    },
+    {
+      "heading": "Conduite à tenir",
+      "text": "En cas de fièvre, le Programme national de lutte contre le paludisme recommande de se rendre dans les 24 heures dans un centre de santé pour une consultation et un test de diagnostic, plutôt que d'attendre la disparition des symptômes."
+    }
+  ]
+}

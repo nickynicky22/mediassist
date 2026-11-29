@@ -293,7 +293,7 @@ INSERT INTO app_config (config_key, config_value, description) VALUES
   ('ai_temperature',        '0.2',   'Température de génération'),
   ('daily_question_quota',  '20',    'Questions par utilisateur et par jour'),
   ('max_users',             '3',     'Nombre de comptes du pilote'),
-  ('emergency_numbers',     '{}',    'Numéros d''urgence par pays (D7)'),
+  ('emergency_numbers',     '["SAMU : 185", "Pompiers : 180", "Police : 110", "Gendarmerie : 170"]', 'Numéros d''urgence — Côte d''Ivoire (D7)'),
   ('prompt_version',        '"1.0.0"', 'Version du prompt système en production');
 
 -- -----------------------------------------------------------------------------

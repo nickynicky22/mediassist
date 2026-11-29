@@ -1,0 +1,28 @@
+{
+  "source_id": 14,
+  "title": "Dengue : symptômes et signes d'alerte",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+  "category": "dengue",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie transmise par un moustique de jour",
+      "text": "La dengue est une infection virale transmise par la piqûre de moustiques femelles du genre Aedes, surtout Aedes aegypti, qui piquent principalement le jour. Les symptômes apparaissent généralement 4 à 10 jours après la piqûre infectante."
+    },
+    {
+      "heading": "Symptômes habituels",
+      "text": "La dengue se manifeste souvent par une fièvre élevée, des maux de tête, des douleurs derrière les yeux, des douleurs musculaires et articulaires, des nausées et parfois une éruption cutanée. La plupart des personnes guérissent en une à deux semaines, mais une forme grave peut survenir."
+    },
+    {
+      "heading": "Signes d'alerte",
+      "text": "Une douleur abdominale intense, des vomissements persistants, une respiration rapide, des saignements des gencives ou du nez, une fatigue extrême, de l'agitation ou une peau froide imposent une consultation immédiate. Les anti-inflammatoires et l'aspirine sont à éviter en cas de suspicion de dengue."
+    }
+  ]
+}

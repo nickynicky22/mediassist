@@ -9,24 +9,27 @@
 
 ## État du projet
 
-| Phase                        | État                                           | Où                     |
-| ---------------------------- | ---------------------------------------------- | ---------------------- |
-| Phase 1 — Idée et validation | Validée, corrections appliquées                | `docs/01-cadrage.md`   |
-| Phase 2 — Conception         | **En cours de clôture** — 7 décisions ouvertes | `docs/00-decisions.md` |
-| Phase 3 — Développement      | **3.1, backend M1 et frontend web livrés**     | `docs/20-backend.md`   |
+| Phase                        | État                                           | Où                             |
+| ---------------------------- | ---------------------------------------------- | ------------------------------ |
+| Phase 1 — Idée et validation | Validée, corrections appliquées                | `docs/01-cadrage.md`           |
+| Phase 2 — Conception         | **En cours de clôture** — 7 décisions ouvertes | `docs/00-decisions.md`         |
+| Phase 3 — Développement      | **3.1 à 3.6, web, API et corpus livrés**       | `docs/21-avancement-phase3.md` |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
 installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
 backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
 profil, export, administration API et emails SMTP, avec plus de 50 tests d'intégration sur MySQL. Le
-service IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr) mais reste
-en mode `simulated` par défaut, sans clé. Le fournisseur est choisi (D1 : Groq) sans être activé.
+service IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr). Le
+fournisseur est Groq (D1) et le mode réel est activé **en développement** avec une clé stockée hors
+dépôt. Le corpus compte 25 fiches approuvées (OMS, OMS Afrique, portail du Gouvernement ivoirien),
+indexées et citées avec vérification en base (`docs/22-corpus-medical.md`). Une installation neuve
+reste en mode `simulated` par défaut.
 Le frontend web responsive (React, TypeScript, Vite, Tailwind, Framer Motion) couvre l'accueil,
 l'authentification, le chat, les sources, l'urgence, l'exploration, l'historique, le profil, la
 confidentialité et l'administration (`/app/admin`). La session web utilise un cookie HttpOnly avec
-protection CSRF ; la CI vérifie aussi le frontend. Trois documents de corpus candidats attendent
-une relecture professionnelle dans `services/ai/app/knowledge/corpus/drafts/`.
+protection CSRF ; la CI vérifie aussi le frontend. Les 25 fiches du corpus sont approuvées après
+contrôle éditorial des sources ; une relecture médicale reste recommandée avant diffusion large.
 
 ---
 
@@ -103,6 +106,7 @@ MediAssist/
 ├── docs/19-environnement.md       installation, variables, environnements
 ├── docs/20-backend.md             architecture et limites du backend livré
 ├── docs/21-avancement-phase3.md   recette de la phase 3, étape par étape
+├── docs/22-corpus-medical.md      corpus : contenu, sources vérifiées, limites
 └── .github/workflows/ci.yml       lint, types et tests à chaque push
 ```
 
@@ -110,14 +114,14 @@ MediAssist/
 
 ## Stack
 
-| Composant      | Technologie               | Rôle                                                             |
-| -------------- | ------------------------- | ---------------------------------------------------------------- |
-| Frontend       | React + Vite              | Interface web responsive, navigation, chat                       |
-| Backend        | Node.js / Express         | Point d'entrée unique : auth, permissions, quotas, conversations |
-| Base           | MySQL 8                   | Comptes, conversations, messages, sources, quotas                |
-| Service IA     | Python (FastAPI)          | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
-| Fournisseur IA | Groq (D1), **non activé** | Génération du texte, API compatible OpenAI                       |
-| Hébergement    | à trancher                | API + MySQL + service Python sur réseau privé                    |
+| Composant      | Technologie                | Rôle                                                             |
+| -------------- | -------------------------- | ---------------------------------------------------------------- |
+| Frontend       | React + Vite               | Interface web responsive, navigation, chat                       |
+| Backend        | Node.js / Express          | Point d'entrée unique : auth, permissions, quotas, conversations |
+| Base           | MySQL 8                    | Comptes, conversations, messages, sources, quotas                |
+| Service IA     | Python (FastAPI)           | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
+| Fournisseur IA | Groq (D1), activé en local | Génération du texte, API compatible OpenAI                       |
+| Hébergement    | à trancher                 | API + MySQL + service Python sur réseau privé                    |
 
 ---
 

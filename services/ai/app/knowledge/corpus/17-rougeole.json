@@ -1,0 +1,24 @@
+{
+  "source_id": 17,
+  "title": "Rougeole : vaccination",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/measles",
+  "category": "rougeole",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Deux doses pour une protection durable",
+      "text": "Le vaccin contre la rougeole est sûr, efficace et peu coûteux. Deux doses sont nécessaires pour obtenir une protection complète et durable. En Côte d'Ivoire, le vaccin combiné rougeole-rubéole est intégré au Programme élargi de vaccination et administré gratuitement dans les structures publiques."
+    },
+    {
+      "heading": "Protéger l'entourage",
+      "text": "Une couverture vaccinale élevée protège aussi les personnes qui ne peuvent pas être vaccinées, notamment les nourrissons trop jeunes et les personnes immunodéprimées. En cas de doute sur les vaccins reçus, le carnet de vaccination permet à l'agent de santé de décider d'un rattrapage."
+    }
+  ]
+}

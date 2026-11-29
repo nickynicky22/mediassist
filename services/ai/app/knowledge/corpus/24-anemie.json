@@ -1,0 +1,28 @@
+{
+  "source_id": 24,
+  "title": "Anémie : causes et signes",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/anaemia",
+  "category": "anemie",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Un manque d'hémoglobine",
+      "text": "L'anémie correspond à un taux d'hémoglobine trop bas dans le sang, ce qui réduit le transport de l'oxygène vers les organes. Elle se manifeste par une fatigue inhabituelle, une pâleur du visage et des paumes, un essoufflement à l'effort, des vertiges et des palpitations."
+    },
+    {
+      "heading": "Causes fréquentes",
+      "text": "La carence en fer est la cause la plus fréquente, surtout chez la femme enceinte et le jeune enfant. Le paludisme, les vers intestinaux, les infections chroniques et la drépanocytose peuvent aussi provoquer une anémie. Le diagnostic repose sur une analyse de sang."
+    },
+    {
+      "heading": "Prévention",
+      "text": "Une alimentation riche en fer, associée à des aliments contenant de la vitamine C, aide à prévenir la carence. La lutte contre le paludisme et le déparasitage contribuent aussi à la prévention. La supplémentation en fer se prend sur avis d'un professionnel de santé, car un excès peut être dangereux."
+    }
+  ]
+}

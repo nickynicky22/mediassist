@@ -1,0 +1,24 @@
+{
+  "source_id": 11,
+  "title": "Déshydratation : signes d'alerte chez l'enfant",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/diarrhoeal-disease",
+  "category": "diarrhee",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Pourquoi la déshydratation est dangereuse",
+      "text": "La déshydratation est la principale menace associée à la diarrhée. Les selles liquides, les vomissements, la transpiration, l'urine et la respiration entraînent des pertes d'eau et de sels minéraux. Elle survient lorsque ces pertes ne sont pas compensées par ce que l'enfant boit."
+    },
+    {
+      "heading": "Signes de déshydratation sévère",
+      "text": "La déshydratation sévère se reconnaît notamment par au moins deux des signes suivants : léthargie ou inconscience, yeux enfoncés, incapacité ou grande difficulté à boire, pli cutané qui persiste. Un enfant qui ne boit plus, devient somnolent ou n'urine presque plus doit être conduit immédiatement dans une structure de santé."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source_id": 22,
+  "title": "Alimentation du nourrisson et du jeune enfant",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+  "category": "nutrition",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Allaitement exclusif jusqu'à six mois",
+      "text": "L'OMS recommande de commencer l'allaitement dans l'heure qui suit la naissance et de pratiquer un allaitement exclusif pendant les six premiers mois : le nourrisson reçoit uniquement du lait maternel, sans eau, sans autre lait ni aliment. Le colostrum, premier lait épais et jaunâtre, est riche en anticorps et doit être donné."
+    },
+    {
+      "heading": "Après six mois",
+      "text": "À partir de six mois, des aliments complémentaires sûrs et adaptés sont introduits progressivement, tandis que l'allaitement se poursuit jusqu'à deux ans ou plus. Les aliments doivent être variés, suffisamment énergétiques et préparés avec une hygiène rigoureuse. Les boissons sucrées et les aliments industriels très salés ou sucrés ne sont pas adaptés au nourrisson."
+    }
+  ]
+}

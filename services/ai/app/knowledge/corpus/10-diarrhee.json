@@ -1,0 +1,24 @@
+{
+  "source_id": 10,
+  "title": "Diarrhée : prévention",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/diarrhoeal-disease",
+  "category": "diarrhee",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Eau, hygiène et assainissement",
+      "text": "L'accès à une eau de boisson salubre, l'utilisation de services d'assainissement améliorés et le lavage des mains au savon réduisent le risque de diarrhée. Une bonne hygiène personnelle et alimentaire, la cuisson et la protection des aliments comptent aussi."
+    },
+    {
+      "heading": "Allaitement et vaccination",
+      "text": "L'allaitement exclusif pendant les six premiers mois de vie protège le nourrisson. La vaccination contre le rotavirus, intégrée au Programme élargi de vaccination, prévient les diarrhées sévères à rotavirus, qui peuvent entraîner une déshydratation mortelle."
+    }
+  ]
+}

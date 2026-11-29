@@ -1,0 +1,24 @@
+{
+  "source_id": 2,
+  "title": "Paludisme : reconnaître les signes graves",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/malaria",
+  "category": "paludisme",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Signes qui imposent une prise en charge immédiate",
+      "text": "Les symptômes graves du paludisme comprennent une fatigue extrême et un épuisement, des troubles de la conscience, des convulsions répétées, une difficulté à respirer, des urines foncées ou du sang dans les urines, un ictère (coloration jaune des yeux et de la peau) et des saignements anormaux. Une personne qui présente ces signes doit être prise en charge immédiatement dans une structure de santé."
+    },
+    {
+      "heading": "Chez l'enfant et la femme enceinte",
+      "text": "Chez le jeune enfant, une fièvre associée à une somnolence inhabituelle, des convulsions, un refus de boire ou une respiration difficile ne doit pas être surveillée à domicile. Pendant la grossesse, le paludisme peut provoquer un accouchement prématuré ou un faible poids de naissance ; toute fièvre doit être signalée au centre de santé."
+    }
+  ]
+}

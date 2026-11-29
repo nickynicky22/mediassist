@@ -1,0 +1,24 @@
+{
+  "source_id": 4,
+  "title": "Paludisme : diagnostic et traitement",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/malaria",
+  "category": "paludisme",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Confirmer avant de traiter",
+      "text": "L'OMS recommande que, dans tous les cas présumés, le paludisme soit confirmé par un diagnostic reposant sur la recherche du parasite, par microscopie ou par test de diagnostic rapide. Un traitement précoce d'un paludisme simple empêche l'infection de s'aggraver."
+    },
+    {
+      "heading": "Traitement",
+      "text": "Le paludisme nécessite toujours un traitement médicamenteux. Les combinaisons thérapeutiques à base d'artémisinine sont les plus efficaces contre le paludisme à Plasmodium falciparum. Le choix du médicament dépend du type de paludisme, de la résistance, de l'âge, du poids et de la grossesse. Les formes graves sont traitées à l'hôpital, parfois avec des médicaments injectables."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "source_id": 9,
+  "title": "Diarrhée de l'enfant : zinc et alimentation",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/diarrhoeal-disease",
+  "category": "diarrhee",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Un complément de zinc",
+      "text": "En complément de la réhydratation, l'OMS recommande un traitement de 10 à 14 jours avec du zinc : 20 mg par jour, ou 10 mg par jour chez le nourrisson de moins de six mois. Ce complément raccourcit l'épisode diarrhéique, en réduit la sévérité et diminue le risque de nouveaux épisodes dans les mois suivants."
+    },
+    {
+      "heading": "Continuer à manger et à boire",
+      "text": "L'alimentation ne doit pas être interrompue pendant une diarrhée. On poursuit l'allaitement et les repas habituels, sans diluer les aliments, puis on augmente les quantités après la guérison pour rattraper les pertes. Les boissons sucrées industrielles ne remplacent pas le SRO."
+    }
+  ]
+}

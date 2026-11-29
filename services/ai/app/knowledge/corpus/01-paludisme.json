@@ -1,0 +1,28 @@
+{
+  "source_id": 1,
+  "title": "Paludisme : transmission et symptômes",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/malaria",
+  "category": "paludisme",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie transmise par les moustiques",
+      "text": "Le paludisme est une maladie potentiellement mortelle causée par un parasite du genre Plasmodium. Il se transmet à l'être humain essentiellement par la piqûre de certains moustiques anophèles femelles infectés, principalement dans les pays tropicaux. Il ne se transmet pas d'une personne à l'autre par contact ordinaire, mais une transmission par transfusion sanguine ou par des aiguilles contaminées est possible."
+    },
+    {
+      "heading": "Symptômes les plus courants",
+      "text": "Les premiers symptômes sont généralement la fièvre, les maux de tête et les frissons. Ils apparaissent le plus souvent 10 à 15 jours après la piqûre d'un moustique infecté. Comme ces signes ne sont pas spécifiques, la recherche d'un avis et d'un test rapide est importante."
+    },
+    {
+      "heading": "Une évolution rapide possible",
+      "text": "Sans traitement, le paludisme à Plasmodium falciparum peut évoluer vers une forme grave, voire mortelle, en 24 heures. Les nourrissons, les enfants de moins de cinq ans, les femmes enceintes, les voyageurs et les personnes vivant avec le VIH courent un risque plus élevé d'infection grave."
+    }
+  ]
+}

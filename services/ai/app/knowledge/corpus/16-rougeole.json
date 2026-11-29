@@ -1,0 +1,28 @@
+{
+  "source_id": 16,
+  "title": "Rougeole : symptômes et complications",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/measles",
+  "category": "rougeole",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie très contagieuse",
+      "text": "La rougeole est une maladie virale très contagieuse qui se transmet par voie aérienne, notamment par la toux et les éternuements. Une personne infectée peut contaminer plusieurs personnes non immunisées autour d'elle. L'incubation dure environ 10 à 14 jours avant l'apparition des premiers signes."
+    },
+    {
+      "heading": "Symptômes",
+      "text": "La rougeole commence par une fièvre élevée, une toux, un écoulement nasal et des yeux rouges et larmoyants. Une éruption cutanée apparaît ensuite, généralement sur le visage puis sur le reste du corps. Des taches blanches peuvent être visibles dans la bouche avant l'éruption."
+    },
+    {
+      "heading": "Complications",
+      "text": "Les complications les plus graves sont la pneumonie, qui est une cause fréquente de décès, la diarrhée sévère, l'encéphalite et la cécité. Les jeunes enfants, les femmes enceintes et les personnes malnutries sont les plus vulnérables. La vitamine A est recommandée dans la prise en charge."
+    }
+  ]
+}

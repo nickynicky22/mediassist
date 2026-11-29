@@ -1,0 +1,24 @@
+{
+  "source_id": 13,
+  "title": "Tuberculose : dépistage et traitement",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/tuberculosis",
+  "category": "tuberculose",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Le dépistage",
+      "text": "Le dépistage repose sur l'examen des crachats et, selon les cas, sur des examens d'imagerie. Toute personne qui tousse depuis plus de deux semaines, surtout si elle a été en contact avec une personne tuberculeuse, devrait être évaluée dans une structure de santé. La tuberculose se soigne."
+    },
+    {
+      "heading": "Un traitement long à ne pas interrompre",
+      "text": "Le traitement associe plusieurs antibiotiques pendant plusieurs mois. Il doit être suivi jusqu'au bout, même si les symptômes disparaissent : l'interruption favorise la rechute et l'apparition de résistances. Le vaccin BCG, administré à la naissance, protège le nourrisson des formes graves, notamment de la méningite tuberculeuse."
+    }
+  ]
+}

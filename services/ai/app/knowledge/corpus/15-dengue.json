@@ -1,0 +1,24 @@
+{
+  "source_id": 15,
+  "title": "Dengue : prévention",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/dengue-and-severe-dengue",
+  "category": "dengue",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Supprimer les gîtes larvaires",
+      "text": "Les moustiques Aedes se reproduisent dans les petites collections d'eau stagnante. Vider régulièrement les seaux, pneus, pots de fleurs, gouttières et réservoirs d'eau, couvrir les réservoirs et nettoyer les abords de la maison réduit leur prolifération. Ces gestes se pratiquent collectivement, quartier par quartier."
+    },
+    {
+      "heading": "Se protéger des piqûres",
+      "text": "Porter des vêtements couvrants, utiliser des répulsifs cutanés et des moustiquaires, en particulier pour les nourrissons et les personnes alitées, diminue le risque de piqûre. Les moustiquaires imprégnées sont utiles même en journée pour les personnes qui reposent."
+    }
+  ]
+}

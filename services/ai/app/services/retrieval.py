@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 CHUNK_WORDS = 350
 CHUNK_OVERLAP = 60
 MAX_CHUNK_CHARS = 4000
+# Racine commune minimale : « deshydrate » et « deshydratation » se rejoignent.
+PREFIX_LEN = 6
 
 
 @dataclass(frozen=True)
@@ -114,6 +116,18 @@ def load_documents(directory: Path) -> list[CorpusDocument]:
     return documents
 
 
+def _matches(term: str, tokens: set[str]) -> bool:
+    """Correspondance exacte ou par racine, sans dépendance de racinisation."""
+    if term in tokens:
+        return True
+    if len(term) < PREFIX_LEN:
+        return False
+    prefix = term[:PREFIX_LEN]
+    return any(
+        len(token) >= PREFIX_LEN and (token.startswith(prefix) or term in token) for token in tokens
+    )
+
+
 def retrieve(query: str, top_k: int, min_score: float, directory: Path) -> list[Passage]:
     """BM25 simplifié : couverture pondérée par l'IDF, sans dépendance externe."""
     query_terms = tokenize(query)
@@ -122,9 +136,12 @@ def retrieve(query: str, top_k: int, min_score: float, directory: Path) -> list[
 
     chunks: list[tuple[CorpusDocument, str, set[str]]] = []
     for document in load_documents(directory):
+        # Le titre oriente le classement : une fiche consacrée au sujet doit
+        # primer sur une fiche qui ne le mentionne qu'en passant.
+        title_tokens = set(tokenize(document.title))
         for section in document.sections:
             for chunk in _chunk(section):
-                chunks.append((document, chunk, set(tokenize(chunk))))
+                chunks.append((document, chunk, set(tokenize(chunk)) | title_tokens))
 
     if not chunks:
         return []
@@ -143,7 +160,7 @@ def retrieve(query: str, top_k: int, min_score: float, directory: Path) -> list[
 
     ranked: list[Passage] = []
     for document, chunk, tokens in chunks:
-        matched = sum(weight for term, weight in weights.items() if term in tokens)
+        matched = sum(weight for term, weight in weights.items() if _matches(term, tokens))
         score = round(matched / total_weight, 4)
         if score >= min_score:
             ranked.append(
@@ -157,7 +174,18 @@ def retrieve(query: str, top_k: int, min_score: float, directory: Path) -> list[
             )
 
     ranked.sort(key=lambda passage: (-passage.score, passage.source_id))
-    selected = ranked[:top_k]
+
+    # Une seule citation par source : diversifier les documents cités.
+    selected: list[Passage] = []
+    used_sources: set[int] = set()
+    for passage in ranked:
+        if passage.source_id in used_sources:
+            continue
+        used_sources.add(passage.source_id)
+        selected.append(passage)
+        if len(selected) == top_k:
+            break
+
     return [
         Passage(
             source_id=passage.source_id,

@@ -1,0 +1,28 @@
+{
+  "source_id": 3,
+  "title": "Paludisme : prévention",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/malaria",
+  "category": "paludisme",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Éviter les piqûres de moustiques",
+      "text": "La lutte antivectorielle est au cœur de la prévention. Les deux interventions principales sont l'utilisation de moustiquaires imprégnées d'insecticide et la pulvérisation intradomiciliaire à effet rémanent. Dormir sous une moustiquaire imprégnée, utiliser des répulsifs après le crépuscule, porter des vêtements couvrants et poser des moustiquaires aux fenêtres réduisent le risque."
+    },
+    {
+      "heading": "Médicaments préventifs",
+      "text": "Il existe aussi une chimioprophylaxie : des médicaments antipaludiques pris à titre préventif par des personnes exposées. Elle se décide avec un professionnel de santé, en fonction du lieu, de la durée du séjour et de l'état de santé. Ces médicaments ne remplacent pas les mesures contre les piqûres de moustiques."
+    },
+    {
+      "heading": "Vaccination",
+      "text": "L'OMS recommande depuis 2021 le vaccin antipaludique RTS,S/AS01 et, depuis 2023, le R21/Matrix-M chez l'enfant dans les zones de transmission modérée à forte. Ces vaccins réduisent la morbidité et la mortalité chez le jeune enfant et complètent les moustiquaires et les traitements."
+    }
+  ]
+}

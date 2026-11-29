@@ -1,0 +1,28 @@
+{
+  "source_id": 19,
+  "title": "Hypertension artérielle : dépistage et suivi",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hypertension",
+  "category": "hypertension",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie souvent silencieuse",
+      "text": "L'hypertension artérielle correspond à une pression artérielle élevée, généralement définie par une tension égale ou supérieure à 140/90 mmHg mesurée en consultation. Elle ne provoque souvent aucun symptôme, d'où l'importance de faire mesurer sa tension régulièrement, surtout après 40 ans ou en cas d'antécédents familiaux."
+    },
+    {
+      "heading": "Risques et prévention",
+      "text": "Non traitée, l'hypertension augmente le risque d'accident vasculaire cérébral, d'infarctus, d'insuffisance rénale et de troubles de la vue. Réduire le sel, limiter l'alcool et le tabac, pratiquer une activité physique régulière et contrôler son poids contribuent à faire baisser la tension."
+    },
+    {
+      "heading": "Traitement",
+      "text": "Lorsqu'un traitement est prescrit, il se prend au long cours et ne doit pas être interrompu sans avis médical, même si la tension redevient normale. Les médicaments agissent tant qu'ils sont pris. Un suivi régulier permet d'ajuster le traitement."
+    }
+  ]
+}

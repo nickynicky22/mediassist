@@ -1,0 +1,24 @@
+{
+  "source_id": 7,
+  "title": "Programme élargi de vaccination : gratuité et maladies ciblées",
+  "publisher": "Portail officiel du Gouvernement de Côte d'Ivoire",
+  "url": "https://www.bilan.gouv.ci/actualite/17835",
+  "category": "vaccination",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "Contenu public officiel — reformulation avec mention de la source",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Des vaccins gratuits et obligatoires",
+      "text": "Les vaccins du Programme élargi de vaccination sont gratuits dans les structures de santé publiques de Côte d'Ivoire et la vaccination est obligatoire. Le programme couvre les enfants de 0 à 11 mois et les femmes enceintes. En cas de retard, il est possible de rattraper la vaccination : il suffit de se présenter avec le carnet de vaccination au centre de santé le plus proche."
+    },
+    {
+      "heading": "Maladies couvertes",
+      "text": "Le programme protège contre la tuberculose, la diphtérie, le tétanos, la coqueluche, l'hépatite B, les méningites bactériennes et à pneumocoque, la poliomyélite, la rougeole, la rubéole et la fièvre jaune. Il inclut aussi la vaccination contre les diarrhées à rotavirus, contre le paludisme et, pour les jeunes filles, contre les papillomavirus responsables du cancer du col de l'utérus."
+    }
+  ]
+}

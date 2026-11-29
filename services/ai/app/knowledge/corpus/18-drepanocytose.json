@@ -1,0 +1,28 @@
+{
+  "source_id": 18,
+  "title": "Drépanocytose : comprendre et surveiller",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/sickle-cell-disease",
+  "category": "drepanocytose",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie génétique du sang",
+      "text": "La drépanocytose est une maladie héréditaire de l'hémoglobine. Les globules rouges prennent une forme de faucille, ce qui gêne la circulation du sang et raccourcit leur durée de vie. Elle se transmet lorsque les deux parents sont porteurs du gène, même s'ils ne sont pas eux-mêmes malades."
+    },
+    {
+      "heading": "Signes et complications",
+      "text": "La maladie peut provoquer des crises douloureuses, une anémie, des infections fréquentes et, dans les formes graves, des accidents vasculaires cérébraux. Le dépistage néonatal permet une prise en charge précoce. La surveillance médicale régulière, l'hydratation, les vaccins et le traitement préventif des infections réduisent les complications."
+    },
+    {
+      "heading": "Quand consulter en urgence",
+      "text": "Chez un enfant drépanocytaire, une fièvre, une douleur intense qui ne cède pas, une pâleur brutale, un essoufflement ou une faiblesse soudaine imposent une consultation immédiate. Ces signes peuvent annoncer une infection grave ou une crise sévère."
+    }
+  ]
+}

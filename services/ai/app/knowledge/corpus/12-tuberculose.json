@@ -1,0 +1,24 @@
+{
+  "source_id": 12,
+  "title": "Tuberculose : symptômes et transmission",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/tuberculosis",
+  "category": "tuberculose",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une infection qui se transmet par l'air",
+      "text": "La tuberculose est une maladie infectieuse causée par la bactérie Mycobacterium tuberculosis, qui touche le plus souvent les poumons. Elle se propage dans l'air lorsqu'une personne malade tousse, éternue ou crache. Elle ne se transmet pas par une poignée de main, le partage de la vaisselle ou des baisers."
+    },
+    {
+      "heading": "Symptômes à connaître",
+      "text": "Les signes évocateurs sont une toux qui dure plus de deux semaines, parfois accompagnée de sang dans les crachats, des douleurs thoraciques, une fatigue inhabituelle, une perte de poids, une fièvre et des sueurs nocturnes. Une toux prolongée doit conduire à consulter pour un dépistage."
+    }
+  ]
+}

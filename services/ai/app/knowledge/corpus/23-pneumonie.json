@@ -1,0 +1,28 @@
+{
+  "source_id": 23,
+  "title": "Pneumonie de l'enfant : reconnaître et agir",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/pneumonia",
+  "category": "pneumonie",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une infection grave des poumons",
+      "text": "La pneumonie est une infection des poumons causée par des virus, des bactéries ou des champignons. Elle reste une cause majeure de décès chez les enfants de moins de cinq ans. Les nourrissons, les enfants malnutris et les personnes dont les défenses immunitaires sont affaiblies sont les plus vulnérables."
+    },
+    {
+      "heading": "Signes chez l'enfant",
+      "text": "La pneumonie se manifeste par une toux, une fièvre, une respiration rapide ou difficile, un tirage des côtes à chaque inspiration et parfois une douleur thoracique. Un enfant qui respire vite, boit mal ou devient somnolent doit être vu rapidement par un professionnel de santé."
+    },
+    {
+      "heading": "Prévention et traitement",
+      "text": "La vaccination contre le pneumocoque, contre Haemophilus influenzae de type b et contre la rougeole réduit le risque de pneumonie grave. L'allaitement et une bonne nutrition protègent aussi. Le traitement repose sur des antibiotiques prescrits par un professionnel de santé et, dans les formes graves, sur l'oxygène à l'hôpital."
+    }
+  ]
+}

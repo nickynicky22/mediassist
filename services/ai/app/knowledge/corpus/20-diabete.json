@@ -1,0 +1,28 @@
+{
+  "source_id": 20,
+  "title": "Diabète : signes, dépistage et suivi",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/diabetes",
+  "category": "diabete",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Une maladie chronique fréquente",
+      "text": "Le diabète est une maladie chronique qui apparaît lorsque le pancréas ne produit pas assez d'insuline ou lorsque l'organisme ne l'utilise pas correctement. Le diabète de type 2 est le plus fréquent et survient souvent après 40 ans, en lien avec le surpoids, l'alimentation et le manque d'activité physique."
+    },
+    {
+      "heading": "Signes qui doivent alerter",
+      "text": "Une soif intense, des urines fréquentes et abondantes, une fatigue inhabituelle, une perte de poids inexpliquée et une vision floue peuvent révéler un diabète. Le dépistage se fait par une analyse de sang prescrite par un professionnel de santé, notamment en cas d'antécédents familiaux."
+    },
+    {
+      "heading": "Prévenir les complications",
+      "text": "Non équilibré, le diabète peut endommager les yeux, les reins, les nerfs et les pieds, et augmenter le risque cardiovasculaire. Une alimentation adaptée, une activité physique régulière, le suivi du traitement et l'examen régulier des pieds réduisent ces risques."
+    }
+  ]
+}

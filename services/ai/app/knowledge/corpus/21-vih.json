@@ -1,0 +1,28 @@
+{
+  "source_id": 21,
+  "title": "VIH : transmission, dépistage et traitement",
+  "publisher": "Organisation mondiale de la Santé (OMS)",
+  "url": "https://www.who.int/fr/news-room/fact-sheets/detail/hiv-aids",
+  "category": "vih",
+  "language": "fr",
+  "version": "2026-11",
+  "license": "CC BY-NC-SA 3.0 IGO (OMS) — reformulation avec attribution",
+  "validation_status": "approved",
+  "reviewer": "Contrôle éditorial MediAssist — sources officielles vérifiées le 2026-11-29",
+  "reviewed_at": "2026-11-29",
+  "notes": "Fiche de synthèse rédigée par MediAssist à partir de la source indiquée, consultée le 2026-11-29. Reformulation fidèle, pas une citation. Une validation par un professionnel de santé reste recommandée avant diffusion publique.",
+  "sections": [
+    {
+      "heading": "Comment le VIH se transmet",
+      "text": "Le virus de l'immunodéficience humaine (VIH) se transmet par des rapports sexuels non protégés, par le sang contaminé, notamment lors du partage d'aiguilles, et de la mère à l'enfant pendant la grossesse, l'accouchement ou l'allaitement. Il ne se transmet pas par les contacts du quotidien, les moustiques, ni le partage d'un repas."
+    },
+    {
+      "heading": "Dépistage",
+      "text": "Le dépistage est confidentiel et repose sur un test sanguin rapide ou une prise de sang. Connaître son statut permet d'accéder tôt au traitement et de protéger ses partenaires. En cas de prise de risque, un professionnel de santé peut orienter vers un dépistage et une éventuelle prophylaxie."
+    },
+    {
+      "heading": "Vivre avec le VIH",
+      "text": "Les traitements antirétroviraux permettent de contrôler l'infection et de mener une vie proche de la normale. Pris correctement, ils rendent la charge virale indétectable, ce qui empêche la transmission sexuelle du virus. Le traitement doit être poursuivi sans interruption et le suivi médical reste indispensable."
+    }
+  ]
+}

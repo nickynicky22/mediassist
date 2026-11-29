@@ -9,7 +9,7 @@ Statuts : `à trancher` · `proposé` · `accepté` · `refusé` · `remplacé p
 
 ## D1 — Fournisseur d'IA
 
-**Statut :** accepté le 2026-11-29 — **Groq**, mode réel non activé
+**Statut :** accepté le 2026-11-29 — **Groq**, mode réel activé en développement
 
 **Contexte.** Le projet prévoit une API gratuite sous quota. Les conversations contiennent des
 données de santé : le critère prix ne peut pas passer avant le critère données.
@@ -42,13 +42,23 @@ critères ci-dessus :
 - **Modèle (`AI_MODEL`)** : l'identifiant exact du modèle chez ce fournisseur,
   `openai/gpt-oss-120b`. Il doit être autorisé pour la clé utilisée, sinon l'API renvoie 404.
 
-**Conséquence.** Le fournisseur est choisi et documenté, mais **le mode réel reste désactivé** :
-sans clé ni corpus relu, `AI_PROVIDER=disabled`, `ai_mode=simulated` et le repli prudent restent la
-règle. Aucune clé n'est requise pour développer ni tester.
+**Mise en service (2026-11-29).** La clé a été déposée dans `services/ai/.env` (fichier ignoré par
+git) et le mode réel est activé **uniquement sur la base de développement** :
+`AI_PROVIDER=openai_compatible`, `ai_model=openai/gpt-oss-120b`, `ai_mode=real`. Le corpus compte
+25 fiches approuvées, décrites dans `docs/22-corpus-medical.md`. Un appel réel a été vérifié :
+réponse générée, deux sources OMS citées, citations contrôlées en base avant affichage.
+
+**Conséquence.** La clé n'est jamais commitée, jamais transmise au frontend, jamais journalisée.
+Une installation neuve reste sûre par défaut : `db/schema.sql` pose `ai_mode=simulated` et
+`.env.example` pose `AI_PROVIDER=disabled`. Sans clé ou sans corpus, le service renvoie un repli
+prudent au lieu d'inventer.
 
 **État du code (2026-11-29).** Le service FastAPI est livré et testé : endpoint interne authentifié,
 retrieval, prompt versionné, adaptateur `openai_compatible`, contrôle de sortie et repli sûr. Le
 validateur de corpus refuse d'approuver un document à la place d'un relecteur.
+
+**À faire avant production.** Faire relire les 25 fiches par un médecin (le contrôle actuel est
+éditorial, pas clinique), puis rotation de la clé si elle a circulé hors du poste de développement.
 
 ---
 

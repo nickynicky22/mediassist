@@ -8,10 +8,12 @@
     "node": ">=22"
   },
   "workspaces": [
-    "apps/api"
+    "apps/api",
+    "apps/web"
   ],
   "scripts": {
     "dev": "npm run dev -w @mediassist/api",
+    "dev:web": "npm run dev -w @mediassist/web",
     "build": "npm run build -w @mediassist/api",
     "lint": "npm run lint -w @mediassist/api",
     "typecheck": "npm run typecheck -w @mediassist/api",

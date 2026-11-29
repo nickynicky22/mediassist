@@ -13,7 +13,7 @@
 | ---------------------------- | ------------------------------------------------ | ---------------------- |
 | Phase 1 — Idée et validation | Validée, corrections appliquées                  | `docs/01-cadrage.md`   |
 | Phase 2 — Conception         | **En cours de clôture** — 9 décisions à trancher | `docs/00-decisions.md` |
-| Phase 3 — Développement      | **3.1 et backend M1 terminés**                   | `docs/20-backend.md`   |
+| Phase 3 — Développement      | **3.1, backend M1 et frontend web livrés**       | `docs/20-backend.md`   |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
@@ -21,7 +21,9 @@ installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt 
 backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
 profil, export, administration API et emails SMTP, avec 52 tests d'intégration sur MySQL. Le service
 IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr) mais reste en mode
-`simulated` par défaut, sans clé ni corpus fournis.
+`simulated` par défaut, sans clé ni corpus fournis. Le frontend web responsive (React, TypeScript,
+Vite, Tailwind, Framer Motion) couvre l'accueil, l'authentification, le chat, les sources, l'urgence,
+l'exploration, l'historique, le profil et la confidentialité.
 
 ---
 
@@ -90,7 +92,9 @@ MediAssist/
 ├── apps/api/                      API Express + TypeScript (M1 livré)
 │   ├── src/                       config, lib, middleware, repositories, services, routes
 │   ├── scripts/                   migrations, seed, base de test
-│   └── tests/                     48 tests Jest + Supertest
+│   └── tests/                     52 tests Jest + Supertest
+├── apps/web/                      frontend web responsive (React + Vite)
+│   └── src/                       pages, composants, contexte, client API
 ├── db/migrations/                 migrations incrémentales
 ├── services/ai/                   service FastAPI (socle M3)
 ├── docs/19-environnement.md       installation, variables, environnements
@@ -104,7 +108,7 @@ MediAssist/
 
 | Composant      | Technologie         | Rôle                                                             |
 | -------------- | ------------------- | ---------------------------------------------------------------- |
-| Mobile         | React Native        | Interface, navigation, chat                                      |
+| Frontend       | React + Vite        | Interface web responsive, navigation, chat                       |
 | Backend        | Node.js / Express   | Point d'entrée unique : auth, permissions, quotas, conversations |
 | Base           | MySQL 8             | Comptes, conversations, messages, sources, quotas                |
 | Service IA     | Python (FastAPI)    | Retrieval, prompt, appel fournisseur, contrôle de sortie         |
@@ -149,6 +153,7 @@ MediAssist/
 npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
+npm run dev:web       # frontend sur http://127.0.0.1:5173 (proxy /api vers l'API)
 npm test              # 52 tests sur la base mediassist_test
 ```
 
@@ -159,7 +164,8 @@ initialise la base de test sans toucher aux données de développement.
 
 - Neuf décisions de `docs/00-decisions.md` restent à trancher (fournisseur IA en premier).
 - Le jeu d'or de 50 questions doit être relu par un professionnel de santé.
-- Le frontend (phase 3.2) reste à développer.
+- L'application mobile native React Native n'est pas développée : le frontend livré est une
+  interface web responsive, utilisable sur mobile, tablette et desktop.
 - Le chat est simulé par défaut : passer `ai_mode` à `real` exige la clé du fournisseur (D1) et un
   corpus médical `approved` relu par un professionnel de santé. Le code du service IA est livré.
 - L'interface graphique d'administration (D3) reste à faire ; l'API admin est livrée.

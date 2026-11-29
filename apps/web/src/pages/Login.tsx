@@ -1,0 +1,128 @@
+import { useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { AtSign, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { AuthLayout } from "../components/AuthLayout";
+import { Button } from "../components/ui/Button";
+import { TextField } from "../components/ui/Field";
+import { useAuth } from "../context/AuthContext";
+import { errorMessage } from "../lib/errors";
+
+export function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const resetDone = searchParams.get("reset") === "1";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const from = (location.state as { from?: string } | null)?.from;
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await login(email.trim(), password);
+      navigate(from && from.startsWith("/app") ? from : "/app/chat", { replace: true });
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <AuthLayout
+      title="Heureux de vous revoir."
+      subtitle="Connectez-vous pour retrouver vos conversations et poursuivre là où vous vous êtes arrêté."
+      footer={
+        <p className="text-center text-[13px] text-muted">
+          Pas encore de compte ?{" "}
+          <Link to="/register" className="font-semibold text-primary-deep hover:underline">
+            Utiliser une invitation
+          </Link>
+        </p>
+      }
+    >
+      {resetDone && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary-soft bg-primary-mist px-4 py-3 text-[13px] text-primary-deep"
+        >
+          <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <TextField
+          label="Adresse email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          placeholder="vous@exemple.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          icon={<AtSign aria-hidden="true" className="size-4" />}
+          required
+        />
+
+        <div>
+          <TextField
+            label="Mot de passe"
+            type={visible ? "text" : "password"}
+            name="password"
+            autoComplete="current-password"
+            placeholder="Votre mot de passe"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+            required
+          />
+          <div className="mt-1.5 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setVisible((current) => !current)}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-primary-deep"
+            >
+              {visible ? (
+                <EyeOff aria-hidden="true" className="size-3.5" />
+              ) : (
+                <Eye aria-hidden="true" className="size-3.5" />
+              )}
+              {visible ? "Masquer" : "Afficher"}
+            </button>
+            <Link
+              to="/forgot-password"
+              className="text-[12px] font-medium text-primary hover:underline"
+            >
+              Mot de passe oublié ?
+            </Link>
+          </div>
+        </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+          >
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" size="lg" loading={loading} className="w-full">
+          Se connecter
+        </Button>
+      </form>
+
+      <p className="mt-5 text-center text-[11.5px] leading-5 text-muted">
+        Après 5 échecs, le compte est verrouillé pendant 15 minutes.
+      </p>
+    </AuthLayout>
+  );
+}

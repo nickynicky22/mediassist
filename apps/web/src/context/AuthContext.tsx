@@ -13,7 +13,8 @@ import type { User } from "../lib/types";
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<boolean>;
+  verifyMfa: (code: string) => Promise<void>;
   register: (input: {
     invitation_code: string;
     username: string;
@@ -65,8 +66,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const session = await api.login(email, password);
-    setUser(session.user);
+    const mfaRequired = await api.login(email, password);
+    if (!mfaRequired) setUser(await api.me());
+    return mfaRequired;
+  }, []);
+
+  const verifyMfa = useCallback(async (code: string) => {
+    setUser(await api.verifyMfa(code));
   }, []);
 
   const register = useCallback(
@@ -93,8 +99,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser, setUser }),
-    [user, loading, login, register, logout, refreshUser],
+    () => ({ user, loading, login, verifyMfa, register, logout, refreshUser, setUser }),
+    [user, loading, login, verifyMfa, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

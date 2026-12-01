@@ -39,10 +39,13 @@ function serialize(name: string, value: string, options: CookieOptions): string 
     `${name}=${encodeURIComponent(value)}`,
     `Path=${options.path}`,
     `Max-Age=${options.maxAgeSeconds}`,
-    "SameSite=Lax",
+    // Strict : le navigateur n'envoie jamais ces cookies depuis un site tiers.
+    "SameSite=Strict",
   ];
   if (options.httpOnly) parts.push("HttpOnly");
-  if (env.NODE_ENV === "production") parts.push("Secure");
+  // Le staging doit se comporter comme la production ; seul le développement local
+  // en HTTP reste sans Secure, et la suite de tests tourne en NODE_ENV=test.
+  if (env.NODE_ENV === "production" || env.NODE_ENV === "staging") parts.push("Secure");
   return parts.join("; ");
 }
 

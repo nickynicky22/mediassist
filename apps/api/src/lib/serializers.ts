@@ -1,4 +1,5 @@
 import type { PublicUser, UrgencyLevel, UserRole, UserStatus } from "../types";
+import { decryptText, isEncrypted } from "./crypto";
 import { toIso } from "./time";
 import type { AnswerSection } from "./chat-simulator";
 
@@ -9,6 +10,7 @@ export interface UserLike {
   role: UserRole;
   status: UserStatus;
   created_at: Date | string | null;
+  totp_enabled_at?: Date | string | null;
 }
 
 export interface MessageLike {
@@ -54,7 +56,29 @@ export function serializeUser(user: UserLike): PublicUser {
     role: user.role,
     status: user.status === "active" ? "active" : "suspended",
     created_at: toIso(user.created_at),
+    mfa_enabled: Boolean(user.totp_enabled_at),
   };
+}
+
+/** Déballe un JSON de métadonnées, éventuellement chiffré (chaîne `enc:v1:`). */
+export function readMetadata(raw: unknown): unknown {
+  if (raw === null || raw === undefined || raw === "") return null;
+
+  if (typeof raw === "object") return raw;
+  if (typeof raw !== "string") return null;
+
+  // MySQL rend une colonne JSON tantôt en chaîne, tantôt en JSON déjà parsé :
+  // on couvre la valeur chiffrée directe, la valeur JSON entre guillemets, puis l'objet.
+  const trimmed = raw.trim();
+  if (isEncrypted(trimmed)) return JSON.parse(decryptText(trimmed));
+
+  try {
+    const value = JSON.parse(trimmed) as unknown;
+    if (typeof value === "string") return JSON.parse(decryptText(value));
+    return value;
+  } catch {
+    return null;
+  }
 }
 
 export function parseAnswerMetadata(raw: unknown): {
@@ -64,7 +88,7 @@ export function parseAnswerMetadata(raw: unknown): {
   if (!raw) return { summary: null, sections: [] };
 
   try {
-    const value = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
+    const value = readMetadata(raw);
     if (typeof value !== "object" || value === null) return { summary: null, sections: [] };
 
     const record = value as { summary?: unknown; sections?: unknown };
@@ -96,7 +120,7 @@ export function serializeMessage(
   return {
     id: String(message.id),
     role: message.role,
-    content: message.content,
+    content: decryptText(message.content),
     summary: parsed?.summary ?? null,
     sections: parsed?.sections ?? [],
     urgency: message.urgency,

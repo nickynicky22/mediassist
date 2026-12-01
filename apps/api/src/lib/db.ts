@@ -9,6 +9,22 @@ import { env } from "../config/env";
 
 let pool: Pool | null = null;
 
+/** Borne l'attente d'une requête : un MySQL figé ne bloque pas la requête HTTP. */
+const QUERY_TIMEOUT_MS = 10_000;
+
+function withQueryTimeout<T>(operation: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(Object.assign(new Error("query timeout"), { code: "ETIMEDOUT" }));
+    }, QUERY_TIMEOUT_MS);
+  });
+
+  return Promise.race([operation, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
 function buildPool(uri: string): Pool {
   const url = new URL(uri);
   const database = url.pathname.replace(/^\//, "");
@@ -26,10 +42,12 @@ function buildPool(uri: string): Pool {
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    connectTimeout: 5000,
     timezone: "Z",
     supportBigNumbers: true,
     bigNumberStrings: true,
     charset: "utf8mb4",
+    ...(env.DATABASE_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
   });
 }
 
@@ -53,13 +71,15 @@ export async function query<T extends RowDataPacket[]>(
   sql: string,
   params: unknown[] = [],
 ): Promise<T> {
-  const [rows] = await requirePool().query<T>(sql, params);
+  const [rows] = await withQueryTimeout(requirePool().query<T>(sql, params));
   return rows;
 }
 
 export async function execute(sql: string, params: unknown[] = []): Promise<ResultSetHeader> {
   // Tous les paramètres sont des scalaires SQL contrôlés par l'application.
-  const [result] = await requirePool().execute<ResultSetHeader>(sql, params as ExecuteValues[]);
+  const [result] = await withQueryTimeout(
+    requirePool().execute<ResultSetHeader>(sql, params as ExecuteValues[]),
+  );
   return result;
 }
 

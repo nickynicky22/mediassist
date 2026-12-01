@@ -15,7 +15,7 @@ import {
 } from "../lib/validation";
 
 export function Login() {
-  const { login } = useAuth();
+  const { login, verifyMfa } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -27,6 +27,8 @@ export function Login() {
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
+  const [mfaRequired, setMfaRequired] = useState(false);
+  const [mfaCode, setMfaCode] = useState("");
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -47,7 +49,25 @@ export function Login() {
 
     setLoading(true);
     try {
-      await login(email.trim(), password);
+      const needsCode = await login(email.trim(), password);
+      if (needsCode) {
+        setMfaRequired(true);
+        return;
+      }
+      navigate(from && from.startsWith("/app") ? from : "/app/chat", { replace: true });
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function onVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await verifyMfa(mfaCode);
       navigate(from && from.startsWith("/app") ? from : "/app/chat", { replace: true });
     } catch (caught) {
       setError(errorMessage(caught));
@@ -79,76 +99,122 @@ export function Login() {
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <TextField
-          label="Adresse email"
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="vous@exemple.com"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setError(null);
-            if (errors.email) setErrors((current) => ({ ...current, email: null }));
-          }}
-          icon={<AtSign aria-hidden="true" className="size-4" />}
-          error={errors.email}
-          required
-        />
-
-        <div>
+      {mfaRequired ? (
+        <form onSubmit={onVerify} className="space-y-4" noValidate>
+          <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-[13px] leading-5 text-muted">
+            Ce compte est protégé par la double authentification. Saisissez le code à 6 chiffres de
+            votre application, ou un code de secours.
+          </p>
           <TextField
-            label="Mot de passe"
-            type={visible ? "text" : "password"}
-            name="password"
-            autoComplete="current-password"
-            placeholder="Votre mot de passe"
-            value={password}
+            label="Code de vérification"
+            name="mfa_code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="123456"
+            value={mfaCode}
             onChange={(event) => {
-              setPassword(event.target.value);
+              setMfaCode(event.target.value);
               setError(null);
-              if (errors.password) setErrors((current) => ({ ...current, password: null }));
             }}
             icon={<LockKeyhole aria-hidden="true" className="size-4" />}
-            error={errors.password}
             required
           />
-          <div className="mt-1.5 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => setVisible((current) => !current)}
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-primary-deep"
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
             >
-              {visible ? (
-                <EyeOff aria-hidden="true" className="size-3.5" />
-              ) : (
-                <Eye aria-hidden="true" className="size-3.5" />
-              )}
-              {visible ? "Masquer" : "Afficher"}
-            </button>
-            <Link
-              to="/forgot-password"
-              className="text-[12px] font-medium text-primary hover:underline"
-            >
-              Mot de passe oublié ?
-            </Link>
-          </div>
-        </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+              {error}
+            </p>
+          )}
+          <Button type="submit" size="lg" loading={loading} className="w-full">
+            Vérifier
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={() => {
+              setMfaRequired(false);
+              setMfaCode("");
+              setError(null);
+            }}
           >
-            {error}
-          </p>
-        )}
+            Revenir à la connexion
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <TextField
+            label="Adresse email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="vous@exemple.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setError(null);
+              if (errors.email) setErrors((current) => ({ ...current, email: null }));
+            }}
+            icon={<AtSign aria-hidden="true" className="size-4" />}
+            error={errors.email}
+            required
+          />
 
-        <Button type="submit" size="lg" loading={loading} className="w-full">
-          Se connecter
-        </Button>
-      </form>
+          <div>
+            <TextField
+              label="Mot de passe"
+              type={visible ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              placeholder="Votre mot de passe"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError(null);
+                if (errors.password) setErrors((current) => ({ ...current, password: null }));
+              }}
+              icon={<LockKeyhole aria-hidden="true" className="size-4" />}
+              error={errors.password}
+              required
+            />
+            <div className="mt-1.5 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setVisible((current) => !current)}
+                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-primary-deep"
+              >
+                {visible ? (
+                  <EyeOff aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <Eye aria-hidden="true" className="size-3.5" />
+                )}
+                {visible ? "Masquer" : "Afficher"}
+              </button>
+              <Link
+                to="/forgot-password"
+                className="text-[12px] font-medium text-primary hover:underline"
+              >
+                Mot de passe oublié ?
+              </Link>
+            </div>
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+            >
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" size="lg" loading={loading} className="w-full">
+            Se connecter
+          </Button>
+        </form>
+      )}
 
       <p className="mt-5 text-center text-[11.5px] leading-5 text-muted">
         Après 5 échecs, le compte est verrouillé pendant 15 minutes.

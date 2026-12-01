@@ -19,6 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import { useConversations } from "../context/ConversationsContext";
 import { api, clearSession } from "../lib/api";
 import { errorMessage } from "../lib/errors";
+import type { MfaSetup } from "../lib/types";
 import { downloadBlob, formatDate, initials } from "../lib/format";
 import {
   confirmationError,
@@ -47,6 +48,12 @@ export function Profile() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordErrors, setPasswordErrors] = useState<FieldErrors>({});
   const [passwordLoading, setPasswordLoading] = useState(false);
+
+  const [mfaSetup, setMfaSetup] = useState<MfaSetup | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [mfaError, setMfaError] = useState<string | null>(null);
+  const [mfaLoading, setMfaLoading] = useState(false);
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
 
   const [exporting, setExporting] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -115,6 +122,50 @@ export function Profile() {
       setPasswordError(errorMessage(caught));
     } finally {
       setPasswordLoading(false);
+    }
+  }
+
+  async function beginMfaSetup() {
+    setMfaError(null);
+    setMfaLoading(true);
+    try {
+      setMfaSetup(await api.startMfaSetup());
+    } catch (caught) {
+      setMfaError(errorMessage(caught));
+    } finally {
+      setMfaLoading(false);
+    }
+  }
+
+  async function confirmMfa() {
+    setMfaError(null);
+    setMfaLoading(true);
+    try {
+      const result = await api.enableMfa(mfaCode);
+      setRecoveryCodes(result.recovery_codes);
+      setMfaSetup(null);
+      setMfaCode("");
+      await refreshUser();
+      notify("Double authentification activée.", "success");
+    } catch (caught) {
+      setMfaError(errorMessage(caught));
+    } finally {
+      setMfaLoading(false);
+    }
+  }
+
+  async function turnOffMfa() {
+    setMfaError(null);
+    setMfaLoading(true);
+    try {
+      await api.disableMfa(mfaCode);
+      setMfaCode("");
+      await refreshUser();
+      notify("Double authentification désactivée.", "success");
+    } catch (caught) {
+      setMfaError(errorMessage(caught));
+    } finally {
+      setMfaLoading(false);
     }
   }
 
@@ -311,6 +362,113 @@ export function Profile() {
                   Mettre à jour
                 </Button>
               </form>
+            </section>
+
+            <section className="surface p-5 sm:p-6">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-9 place-items-center rounded-xl bg-primary-mist text-primary-deep">
+                  <ShieldCheck aria-hidden="true" className="size-4" />
+                </span>
+                <div>
+                  <h2 className="font-display text-[16px] font-bold text-ink">
+                    Double authentification
+                  </h2>
+                  <p className="text-[11.5px] text-muted">
+                    Un code temporaire en plus du mot de passe, même si celui-ci est volé.
+                  </p>
+                </div>
+              </div>
+
+              {recoveryCodes && (
+                <div className="mt-4 rounded-xl border border-warning/30 bg-canvas p-4">
+                  <p className="text-[12.5px] font-semibold text-ink">
+                    Codes de secours — à conserver maintenant, ils ne seront plus affichés.
+                  </p>
+                  <ul className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[12px] text-primary-deep">
+                    {recoveryCodes.map((code) => (
+                      <li key={code}>{code}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[11px] leading-4 text-muted">
+                    Chaque code ne fonctionne qu'une seule fois, à la place du code à 6 chiffres.
+                  </p>
+                </div>
+              )}
+
+              {user.mfa_enabled ? (
+                <div className="mt-4 space-y-3">
+                  <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-primary-deep">
+                    <Check aria-hidden="true" className="size-4" /> Active sur ce compte
+                  </p>
+                  <TextField
+                    label="Code actuel pour désactiver"
+                    name="mfa_disable_code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={mfaCode}
+                    onChange={(event) => {
+                      setMfaCode(event.target.value);
+                      setMfaError(null);
+                    }}
+                    error={mfaError}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    loading={mfaLoading}
+                    onClick={() => void turnOffMfa()}
+                  >
+                    Désactiver
+                  </Button>
+                </div>
+              ) : mfaSetup ? (
+                <div className="mt-4 space-y-3">
+                  <p className="text-[12.5px] leading-5 text-muted">
+                    Ajoutez ce secret dans votre application d'authentification, puis saisissez le
+                    code affiché.
+                  </p>
+                  <code className="block rounded-lg bg-canvas px-3 py-2 font-mono text-[12px] break-all text-primary-deep">
+                    {mfaSetup.secret}
+                  </code>
+                  <a
+                    href={mfaSetup.otpauth_url}
+                    className="inline-flex text-[12px] font-medium text-primary hover:underline"
+                  >
+                    Ouvrir directement dans l'application
+                  </a>
+                  <TextField
+                    label="Code à 6 chiffres"
+                    name="mfa_code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={mfaCode}
+                    onChange={(event) => {
+                      setMfaCode(event.target.value);
+                      setMfaError(null);
+                    }}
+                    error={mfaError}
+                  />
+                  <Button type="button" loading={mfaLoading} onClick={() => void confirmMfa()}>
+                    Activer
+                  </Button>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={mfaLoading}
+                    onClick={() => void beginMfaSetup()}
+                  >
+                    Activer la double authentification
+                  </Button>
+                  {mfaError && (
+                    <p role="alert" className="text-[12.5px] font-medium text-danger">
+                      {mfaError}
+                    </p>
+                  )}
+                </div>
+              )}
             </section>
           </div>
 

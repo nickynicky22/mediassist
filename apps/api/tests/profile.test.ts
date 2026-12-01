@@ -9,7 +9,7 @@ const app = createApp();
 
 beforeEach(async () => {
   await resetDatabase();
-  resetRateLimits();
+  await resetRateLimits();
 });
 
 afterAll(async () => {
@@ -95,7 +95,8 @@ describe("/profile", () => {
       .delete("/api/v1/profile")
       .set("Authorization", bearer(session.access_token))
       .send({ password: session.password, confirmation: "SUPPRIMER" });
-    expect(deleted.status).toBe(202);
+    expect(deleted.status).toBe(200);
+    expect(deleted.body.status).toBe("deleted");
     expect(await countRows("users")).toBe(0);
 
     const login = await request(app)

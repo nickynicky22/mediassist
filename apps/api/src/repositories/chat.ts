@@ -1,4 +1,5 @@
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { encryptText } from "../lib/crypto";
 import { execute, query } from "../lib/db";
 import type { FeedbackRating, UrgencyLevel } from "../types";
 
@@ -75,7 +76,7 @@ export async function createConversation(
 ): Promise<string> {
   const [result] = await connection.execute<ResultSetHeader>(
     "INSERT INTO conversations (user_id, title) VALUES (?, ?)",
-    [userId, title],
+    [userId, encryptText(title)],
   );
   return String(result.insertId);
 }
@@ -165,7 +166,7 @@ export async function insertMessage(connection: PoolConnection, input: NewMessag
       input.requestId,
       input.clientMessageId,
       input.role,
-      input.content,
+      encryptText(input.content),
       input.status ?? "ok",
       input.urgency ?? "none",
       input.model ?? null,
@@ -174,7 +175,7 @@ export async function insertMessage(connection: PoolConnection, input: NewMessag
       input.tokensOut ?? null,
       input.latencyMs ?? null,
       input.safetyFlags ? JSON.stringify(input.safetyFlags) : null,
-      input.metadata ? JSON.stringify(input.metadata) : null,
+      input.metadata ? JSON.stringify(encryptText(JSON.stringify(input.metadata))) : null,
     ],
   );
   return String(result.insertId);
@@ -312,7 +313,7 @@ export async function upsertFeedback(
     `INSERT INTO feedback (user_id, message_id, rating, comment)
      VALUES (?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE rating = VALUES(rating), comment = VALUES(comment)`,
-    [userId, messageId, rating, comment],
+    [userId, messageId, rating, comment === null ? null : encryptText(comment)],
   );
 }
 

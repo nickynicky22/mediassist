@@ -2,6 +2,7 @@ import type { Express } from "express";
 import request from "supertest";
 import { createApp } from "../src/app";
 import { closeDatabase, execute } from "../src/lib/db";
+import { totpCode } from "../src/lib/totp";
 import { resetRateLimits } from "../src/middleware/rate-limit";
 import {
   bearer,
@@ -16,7 +17,7 @@ const app = createApp();
 
 beforeEach(async () => {
   await resetDatabase();
-  resetRateLimits();
+  await resetRateLimits();
 });
 
 afterAll(async () => {
@@ -108,6 +109,62 @@ describe("administration", () => {
       .send({ status: "suspended" });
     expect(self.status).toBe(422);
     expect(self.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
+  it("réinitialise la 2FA d'un compte perdu avec re-authentification", async () => {
+    const admin = await makeAdmin(app);
+    const patient = await registerUser(app, { email: "perdu@example.test" });
+
+    const setup = await request(app)
+      .post("/api/v1/auth/mfa/setup")
+      .set("Authorization", bearer(patient.access_token));
+    const enabled = await request(app)
+      .post("/api/v1/auth/mfa/enable")
+      .set("Authorization", bearer(patient.access_token))
+      .send({ code: totpCode(setup.body.secret, Math.floor(Date.now() / 1000 / 30)) });
+    expect(enabled.status).toBe(200);
+
+    const beforeReset = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: patient.email, password: patient.password });
+    expect(beforeReset.body.mfa_required).toBe(true);
+
+    const forbidden = await request(app)
+      .post(`/api/v1/admin/users/${patient.user.id}/mfa-reset`)
+      .set("Authorization", bearer(patient.access_token))
+      .send({ password: patient.password, confirmation: "REINITIALISER" });
+    expect(forbidden.status).toBe(403);
+
+    const wrongPassword = await request(app)
+      .post(`/api/v1/admin/users/${patient.user.id}/mfa-reset`)
+      .set("Authorization", bearer(admin.access_token))
+      .send({ password: "Mauvais-mot-de-passe-2026", confirmation: "REINITIALISER" });
+    expect(wrongPassword.status).toBe(422);
+
+    const selfReset = await request(app)
+      .post(`/api/v1/admin/users/${admin.user.id}/mfa-reset`)
+      .set("Authorization", bearer(admin.access_token))
+      .send({ password: TEST_PASSWORD, confirmation: "REINITIALISER" });
+    expect(selfReset.status).toBe(422);
+    expect(selfReset.body.error.code).toBe("SELF_RESET_FORBIDDEN");
+
+    const reset = await request(app)
+      .post(`/api/v1/admin/users/${patient.user.id}/mfa-reset`)
+      .set("Authorization", bearer(admin.access_token))
+      .send({ password: TEST_PASSWORD, confirmation: "REINITIALISER" });
+    expect(reset.status).toBe(200);
+
+    // Les sessions du compte récupéré sont révoquées.
+    const oldToken = await request(app)
+      .get("/api/v1/auth/me")
+      .set("Authorization", bearer(patient.access_token));
+    expect(oldToken.status).toBe(401);
+
+    const afterReset = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: patient.email, password: patient.password });
+    expect(afterReset.status).toBe(200);
+    expect(afterReset.body.access_token).toEqual(expect.any(String));
   });
 
   it("expose les métriques, l'usage, les journaux et la configuration IA", async () => {

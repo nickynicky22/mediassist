@@ -4,6 +4,10 @@ import { connect, requireDatabaseUrl } from "./db-connection";
 
 const STATEMENTS: Array<{ label: string; sql: string }> = [
   {
+    label: "rate_limits",
+    sql: "DELETE FROM rate_limits WHERE window_start < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)",
+  },
+  {
     label: "refresh_tokens",
     sql: `DELETE FROM refresh_tokens
           WHERE expires_at < UTC_TIMESTAMP()

@@ -24,6 +24,12 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
       throw new AppError(403, "FORBIDDEN", "Ce compte est suspendu.");
     }
 
+    // La déconnexion et le changement de mot de passe incrémentent cette version :
+    // un jeton volé cesse d'être utile immédiatement, sans attendre ses 15 minutes.
+    if (Number(user.token_version ?? 0) !== payload.tokenVersion) {
+      throw new AppError(401, "TOKEN_EXPIRED", "Session expirée. Reconnectez-vous.");
+    }
+
     _res.locals.auth = { userId: String(user.id), role: user.role } satisfies AuthContext;
     next();
   })().catch(next);

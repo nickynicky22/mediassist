@@ -1,3 +1,4 @@
+import type { ExecuteValues } from "mysql2";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { execute, query } from "../lib/db";
 import type { UserRole, UserStatus } from "../types";
@@ -12,6 +13,9 @@ export interface UserRow extends RowDataPacket {
   status: UserStatus;
   failed_attempts: number;
   locked_until: Date | null;
+  token_version: number;
+  totp_secret: string | null;
+  totp_enabled_at: Date | null;
   last_login_at: Date | null;
   created_at: Date;
   updated_at: Date;
@@ -129,6 +133,7 @@ export async function markLoginFailure(userId: string): Promise<UserRow | null> 
 export async function updateUserProfile(
   userId: string,
   fields: { username?: string; passwordHash?: string },
+  connection?: PoolConnection,
 ): Promise<void> {
   const assignments: string[] = [];
   const params: unknown[] = [];
@@ -143,7 +148,12 @@ export async function updateUserProfile(
   }
   if (assignments.length === 0) return;
 
-  await execute(`UPDATE users SET ${assignments.join(", ")} WHERE id = ?`, [...params, userId]);
+  const sql = `UPDATE users SET ${assignments.join(", ")} WHERE id = ?`;
+  if (connection) {
+    await connection.execute(sql, [...params, userId] as ExecuteValues[]);
+    return;
+  }
+  await execute(sql, [...params, userId]);
 }
 
 export async function listUsers(limit: number): Promise<AdminUserRow[]> {
@@ -161,8 +171,26 @@ export async function updateUserStatus(
   userId: string,
   status: "active" | "suspended",
 ): Promise<boolean> {
-  await execute("UPDATE users SET status = ? WHERE id = ? AND status <> 'deleted'", [status, userId]);
-  return true;
+  // Toute suspension ou réactivation invalide les jetons déjà émis.
+  const result = await execute(
+    `UPDATE users
+     SET status = ?, token_version = token_version + 1
+     WHERE id = ? AND status <> 'deleted'`,
+    [status, userId],
+  );
+  return result.affectedRows > 0;
+}
+
+export async function bumpTokenVersion(
+  userId: string,
+  connection?: PoolConnection,
+): Promise<void> {
+  const sql = "UPDATE users SET token_version = token_version + 1 WHERE id = ?";
+  if (connection) {
+    await connection.execute(sql, [userId]);
+    return;
+  }
+  await execute(sql, [userId]);
 }
 
 export async function insertInvitation(input: {

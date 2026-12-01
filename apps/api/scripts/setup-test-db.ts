@@ -29,7 +29,7 @@ async function main(): Promise<void> {
       .replace(/^\s*USE\s+[A-Za-z0-9_]+\s*;/gim, "");
 
     await connection.query(schema);
-    console.log("Base de test initialisée (14 tables).");
+    console.log("Base de test initialisée (16 tables).");
   } finally {
     await connection.end();
   }

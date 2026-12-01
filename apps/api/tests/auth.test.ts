@@ -19,7 +19,7 @@ const app = createApp();
 
 beforeEach(async () => {
   await resetDatabase();
-  resetRateLimits();
+  await resetRateLimits();
 });
 
 afterAll(async () => {
@@ -137,21 +137,21 @@ describe("POST /auth/login", () => {
     const session = await registerUser(app, { email: "lock@example.test" });
 
     for (let attempt = 1; attempt <= 4; attempt += 1) {
-      resetRateLimits();
+      await resetRateLimits();
       const response = await request(app)
         .post("/api/v1/auth/login")
         .send({ email: session.email, password: "Mauvais-mot-de-passe-1" });
       expect(response.status).toBe(401);
     }
 
-    resetRateLimits();
+    await resetRateLimits();
     const fifth = await request(app)
       .post("/api/v1/auth/login")
       .send({ email: session.email, password: "Mauvais-mot-de-passe-1" });
     expect(fifth.status).toBe(429);
     expect(fifth.body.error.code).toBe("RATE_LIMITED");
 
-    resetRateLimits();
+    await resetRateLimits();
     const correct = await request(app)
       .post("/api/v1/auth/login")
       .send({ email: session.email, password: session.password });

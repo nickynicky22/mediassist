@@ -3,7 +3,9 @@ import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
 import { sha256 } from "../lib/auth";
+import { withTransaction } from "../lib/db";
 import { sendInvitationEmail } from "../lib/mailer";
+import { verifyPassword } from "../lib/password";
 import { toIso, utcToday } from "../lib/time";
 import {
   getMetrics,
@@ -12,7 +14,9 @@ import {
   upsertConfig,
   type AuditLogRow,
 } from "../repositories/admin";
+import { resetMfa } from "../repositories/mfa";
 import {
+  bumpTokenVersion,
   findUserById,
   insertInvitation,
   listUsers as listUserRows,
@@ -173,6 +177,71 @@ export async function setUserStatus(
     resourceId: targetId,
     ipHash,
     metadata: { status },
+  });
+
+  const updated = await findUserById(targetId);
+  if (!updated) {
+    throw new AppError(404, "NOT_FOUND", "Compte introuvable.");
+  }
+  return view(updated);
+}
+
+/**
+ * Réinitialisation de secours de la 2FA d'un compte dont l'appareil est perdu.
+ *
+ * Garanties : administrateur authentifié, mot de passe administrateur exigé
+ * (re-authentification), confirmation explicite, interdiction de réinitialiser
+ * son propre compte, sessions du compte cible révoquées, action auditée.
+ */
+export async function resetUserMfa(
+  adminId: string,
+  targetId: string,
+  password: string,
+  ipHash: string | null,
+): Promise<AdminUserView> {
+  if (adminId === targetId) {
+    throw new AppError(
+      422,
+      "SELF_RESET_FORBIDDEN",
+      "Un administrateur ne peut pas réinitialiser sa propre double authentification.",
+    );
+  }
+
+  const admin = await findUserById(adminId);
+  if (!admin || admin.status !== "active") {
+    throw new AppError(401, "AUTH_REQUIRED", "Authentification requise.");
+  }
+
+  const validPassword = await verifyPassword(password, admin.password_hash);
+  if (!validPassword) {
+    throw new AppError(422, "VALIDATION_ERROR", "Mot de passe administrateur incorrect.");
+  }
+
+  const target = await findUserById(targetId);
+  if (!target || target.status === "deleted") {
+    throw new AppError(404, "NOT_FOUND", "Compte introuvable.");
+  }
+  if (!target.totp_enabled_at) {
+    throw new AppError(
+      409,
+      "MFA_NOT_ENABLED",
+      "Ce compte n'a pas de double authentification active.",
+    );
+  }
+
+  await withTransaction(async (connection) => {
+    await resetMfa(targetId, connection);
+    // Les sessions existantes du compte récupéré sont révoquées.
+    await bumpTokenVersion(targetId, connection);
+  });
+
+  await audit({
+    actorId: adminId,
+    action: "admin.mfa_reset",
+    resourceType: "user",
+    resourceId: targetId,
+    ipHash,
+    metadata: { reason: "locked_out", recovery_codes_deleted: true },
   });
 
   const updated = await findUserById(targetId);

@@ -15,6 +15,7 @@ export interface PublicUser {
   role: UserRole;
   status: Exclude<UserStatus, "deleted">;
   created_at: string | null;
+  mfa_enabled: boolean;
 }
 
 export interface AuthContext {

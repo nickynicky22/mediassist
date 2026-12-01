@@ -1,10 +1,12 @@
 import { AppError } from "../errors";
 import { audit } from "../lib/audit";
+import { decryptText } from "../lib/crypto";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { parseAnswerMetadata, serializeUser } from "../lib/serializers";
 import { toIso } from "../lib/time";
 import type { PublicUser } from "../types";
 import {
+  bumpTokenVersion,
   deleteUser,
   findUserById,
   revokeAllRefreshTokens,
@@ -61,6 +63,8 @@ export async function updateProfile(
 
   if (fields.passwordHash) {
     await revokeAllRefreshTokens(userId);
+    // Les jetons d'accès existants cessent d'être valides immédiatement.
+    await bumpTokenVersion(userId);
   }
 
   await audit({
@@ -106,7 +110,7 @@ export async function exportProfile(userId: string): Promise<Record<string, unkn
     if (!conversation) {
       conversation = {
         id: conversationId,
-        title: row.conversation_title,
+        title: decryptText(row.conversation_title),
         created_at: toIso(row.conversation_created_at),
         updated_at: toIso(row.conversation_updated_at),
         messages: [],
@@ -119,7 +123,7 @@ export async function exportProfile(userId: string): Promise<Record<string, unkn
       conversation.messages.push({
         id: String(row.message_id),
         role: row.role,
-        content: row.content,
+        content: row.content ? decryptText(row.content) : "",
         summary: parsed?.summary ?? null,
         sections: parsed?.sections ?? [],
         urgency: row.urgency,
@@ -140,7 +144,7 @@ export async function exportProfile(userId: string): Promise<Record<string, unkn
     feedback: feedback.map((entry) => ({
       message_id: String(entry.message_id),
       rating: entry.rating,
-      comment: entry.comment,
+      comment: entry.comment ? decryptText(entry.comment) : null,
       created_at: toIso(entry.created_at),
     })),
   };

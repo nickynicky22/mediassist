@@ -9,6 +9,11 @@ const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, environment: env.NODE_ENV }, "api_started");
 });
 
+// Une requête lente ne doit pas immobiliser une connexion indéfiniment.
+server.headersTimeout = 10_000;
+server.requestTimeout = 30_000;
+server.keepAliveTimeout = 5_000;
+
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "shutdown_started");
 

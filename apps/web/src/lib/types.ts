@@ -7,6 +7,18 @@ export interface User {
   role: UserRole;
   status: "active" | "suspended";
   created_at: string | null;
+  mfa_enabled: boolean;
+}
+
+export interface MfaChallenge {
+  mfa_required: true;
+  challenge_token: string;
+  expires_in: number;
+}
+
+export interface MfaSetup {
+  secret: string;
+  otpauth_url: string;
 }
 
 export interface Session {

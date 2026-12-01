@@ -1,11 +1,8 @@
 import type { Request, RequestHandler, Response } from "express";
+import type { RowDataPacket } from "mysql2/promise";
 import { AppError } from "../errors";
+import { execute, query } from "../lib/db";
 import type { AuthContext } from "../types";
-
-interface Bucket {
-  count: number;
-  resetAt: number;
-}
 
 export interface RateLimitOptions {
   limit: number;
@@ -14,47 +11,78 @@ export interface RateLimitOptions {
   message?: string;
 }
 
-const buckets = new Map<string, Bucket>();
+interface RateLimitRow extends RowDataPacket {
+  hits: number;
+  window_start: Date;
+}
 
-function purgeExpired(now: number): void {
-  if (buckets.size < 5000) return;
-  for (const [key, bucket] of buckets) {
-    if (bucket.resetAt <= now) buckets.delete(key);
+interface Decision {
+  allowed: boolean;
+  remaining: number;
+  retryAfter: number;
+}
+
+let requestsSinceCleanup = 0;
+
+/**
+ * Compteur atomique partagé par toutes les instances : le compteur survit au
+ * redémarrage et reste correct derrière plusieurs processus (BUG-10).
+ */
+async function consume(key: string, limit: number, windowMs: number): Promise<Decision> {
+  const boundary = new Date(Date.now() - windowMs);
+
+  await execute(
+    `INSERT INTO rate_limits (rate_key, window_start, hits)
+     VALUES (?, UTC_TIMESTAMP(3), 1)
+     ON DUPLICATE KEY UPDATE
+       hits = IF(window_start <= ?, 1, hits + 1),
+       window_start = IF(window_start <= ?, UTC_TIMESTAMP(3), window_start)`,
+    [key, boundary, boundary],
+  );
+
+  const rows = await query<RateLimitRow[]>(
+    "SELECT hits, window_start FROM rate_limits WHERE rate_key = ? LIMIT 1",
+    [key],
+  );
+
+  const hits = Number(rows[0]?.hits ?? 1);
+  const startedAt = rows[0]?.window_start ? new Date(rows[0].window_start).getTime() : Date.now();
+  const retryAfter = Math.max(1, Math.ceil((startedAt + windowMs - Date.now()) / 1000));
+
+  requestsSinceCleanup += 1;
+  if (requestsSinceCleanup >= 1000) {
+    requestsSinceCleanup = 0;
+    // Les clés expirées depuis plus d'un jour ne servent plus à rien.
+    await execute(
+      "DELETE FROM rate_limits WHERE window_start < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)",
+    );
   }
+
+  return {
+    allowed: hits <= limit,
+    remaining: Math.max(0, limit - hits),
+    retryAfter,
+  };
 }
 
 export function rateLimit(options: RateLimitOptions): RequestHandler {
   return (req, res, next) => {
-    const now = Date.now();
-    purgeExpired(now);
+    void (async () => {
+      const decision = await consume(options.key(req, res), options.limit, options.windowMs);
 
-    const key = options.key(req, res);
-    const bucket = buckets.get(key);
+      res.setHeader("X-RateLimit-Remaining", String(decision.remaining));
 
-    if (!bucket || bucket.resetAt <= now) {
-      buckets.set(key, { count: 1, resetAt: now + options.windowMs });
-      res.setHeader("X-RateLimit-Remaining", String(Math.max(0, options.limit - 1)));
-      next();
-      return;
-    }
-
-    if (bucket.count >= options.limit) {
-      const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
-      res.setHeader("X-RateLimit-Remaining", "0");
-      next(
-        new AppError(
+      if (!decision.allowed) {
+        throw new AppError(
           429,
           "RATE_LIMITED",
           options.message ?? "Trop de requêtes. Réessayez plus tard.",
-          retryAfter,
-        ),
-      );
-      return;
-    }
+          decision.retryAfter,
+        );
+      }
 
-    bucket.count += 1;
-    res.setHeader("X-RateLimit-Remaining", String(Math.max(0, options.limit - bucket.count)));
-    next();
+      next();
+    })().catch(next);
   };
 }
 
@@ -67,6 +95,7 @@ export const authenticatedRateLimit = rateLimit({
   },
 });
 
-export function resetRateLimits(): void {
-  buckets.clear();
+/** Vide les compteurs. Utilisé par les tests et par une remise à zéro manuelle. */
+export async function resetRateLimits(): Promise<void> {
+  await execute("DELETE FROM rate_limits");
 }

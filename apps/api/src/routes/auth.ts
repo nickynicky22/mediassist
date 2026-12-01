@@ -13,6 +13,8 @@ import { rateLimit } from "../middleware/rate-limit";
 import {
   forgotPasswordSchema,
   loginSchema,
+  mfaCodeSchema,
+  mfaVerifySchema,
   registerSchema,
   resetPasswordSchema,
 } from "../schemas";
@@ -26,6 +28,12 @@ import {
   resetPassword,
   type AuthSession,
 } from "../services/auth-service";
+import {
+  disableMfa,
+  enableMfa,
+  startMfaSetup,
+  verifyMfaLogin,
+} from "../services/mfa-service";
 
 export const authRouter = Router();
 
@@ -71,11 +79,37 @@ const forgotLimit = rateLimit({
   message: "Trop de demandes. Réessayez plus tard.",
 });
 
+/**
+ * L'inscription et la réinitialisation calculent un hash bcrypt (coût 12) avant
+ * toute vérification : sans limite, un attaquant peut saturer le CPU sans compte.
+ */
+const registerLimit = rateLimit({
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  key: (req) => `register:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de demandes d'inscription. Réessayez plus tard.",
+});
+
+const resetLimit = rateLimit({
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  key: (req) => `reset:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de demandes de réinitialisation. Réessayez plus tard.",
+});
+
+/** Un code TOTP se devine en quelques essais : la vérification est strictement limitée. */
+const mfaLimit = rateLimit({
+  limit: 10,
+  windowMs: 15 * 60 * 1000,
+  key: (req) => `mfa:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de tentatives de vérification. Réessayez plus tard.",
+});
+
 authRouter.get("/csrf", (req, res) => {
   res.status(200).json({ csrf_token: ensureCsrfToken(req, res) });
 });
 
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", registerLimit, async (req, res) => {
   const body = registerSchema.parse(req.body);
   const session = await register(body, {
     ip: req.ip,
@@ -86,11 +120,48 @@ authRouter.post("/register", async (req, res) => {
 
 authRouter.post("/login", loginIpLimit, loginAccountLimit, async (req, res) => {
   const body = loginSchema.parse(req.body);
-  const session = await login(body, {
+  const result = await login(body, {
+    ip: req.ip,
+    userAgent: req.header("user-agent"),
+  });
+
+  if (result.mfa_required) {
+    res.status(200).json({
+      mfa_required: true,
+      challenge_token: result.challenge_token,
+      expires_in: result.expires_in,
+    });
+    return;
+  }
+
+  sendSession(res, result.session);
+});
+
+authRouter.post("/mfa/verify", mfaLimit, async (req, res) => {
+  const body = mfaVerifySchema.parse(req.body);
+  const session = await verifyMfaLogin(body.challenge_token, body.code, {
     ip: req.ip,
     userAgent: req.header("user-agent"),
   });
   sendSession(res, session);
+});
+
+authRouter.post("/mfa/setup", requireAuth, async (_req, res) => {
+  const auth = getAuth(res);
+  res.status(200).json(await startMfaSetup(auth.userId));
+});
+
+authRouter.post("/mfa/enable", requireAuth, async (req, res) => {
+  const auth = getAuth(res);
+  const body = mfaCodeSchema.parse(req.body);
+  res.status(200).json(await enableMfa(auth.userId, body.code));
+});
+
+authRouter.post("/mfa/disable", requireAuth, async (req, res) => {
+  const auth = getAuth(res);
+  const body = mfaCodeSchema.parse(req.body);
+  await disableMfa(auth.userId, body.code);
+  res.status(204).end();
 });
 
 authRouter.post("/refresh", requireCsrf, async (req, res) => {
@@ -124,7 +195,7 @@ authRouter.post("/forgot-password", forgotLimit, async (req, res) => {
   res.status(202).json({ status: "accepted" });
 });
 
-authRouter.post("/reset-password", async (req, res) => {
+authRouter.post("/reset-password", resetLimit, async (req, res) => {
   const body = resetPasswordSchema.parse(req.body);
   await resetPassword(body.token, body.new_password);
   clearRefreshCookie(res);

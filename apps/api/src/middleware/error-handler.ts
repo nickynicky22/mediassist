@@ -58,6 +58,28 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     return;
   }
 
+  // Panne de la base : mieux vaut un 503 rapide qu'une attente réseau puis un 500.
+  const connectivityCodes = new Set([
+    "ECONNREFUSED",
+    "ETIMEDOUT",
+    "ENOTFOUND",
+    "PROTOCOL_CONNECTION_LOST",
+    "ER_CON_COUNT_ERROR",
+    "ER_ACCESS_DENIED_ERROR",
+  ]);
+  const connectivity = (error as { code?: string; fatal?: boolean }).code;
+  if (connectivity && connectivityCodes.has(connectivity)) {
+    logger.error({ err: error, requestId: requestIdValue }, "database_unavailable");
+    res.status(503).json({
+      error: {
+        code: "SERVICE_UNAVAILABLE",
+        message: "Service momentanément indisponible. Réessayez dans un instant.",
+        request_id: requestIdValue,
+      },
+    });
+    return;
+  }
+
   if (error instanceof AppError) {
     if (error.retryAfterSeconds) {
       res.setHeader("Retry-After", String(error.retryAfterSeconds));

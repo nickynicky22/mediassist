@@ -36,5 +36,6 @@ profileRouter.delete("/", async (req, res) => {
   const auth = getAuth(res);
   const body = deleteAccountSchema.parse(req.body);
   await deleteAccount(auth.userId, body.password, body.confirmation);
-  res.status(202).json({ status: "deletion_scheduled" });
+  // Suppression physique immédiate : le statut le dit, sans laisser croire à un délai.
+  res.status(200).json({ status: "deleted" });
 });

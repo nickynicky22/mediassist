@@ -3,6 +3,8 @@ import { AppError } from "../errors";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   generateRefreshToken,
+  MFA_CHALLENGE_TTL_SECONDS,
+  signMfaChallenge,
   hashIp,
   refreshTokenExpiry,
   sha256,
@@ -16,6 +18,7 @@ import { hashPassword, verifyPassword } from "../lib/password";
 import { serializeUser } from "../lib/serializers";
 import type { PublicUser } from "../types";
 import {
+  bumpTokenVersion,
   createPasswordResetToken,
   createRefreshToken,
   findInvitationForUpdate,
@@ -61,6 +64,10 @@ export interface LoginInput {
   password: string;
 }
 
+export type LoginResult =
+  | { mfa_required: true; challenge_token: string; expires_in: number }
+  | { mfa_required: false; session: AuthSession };
+
 const dummyHashes = new Map<string, Promise<string>>();
 
 function dummyHash(): Promise<string> {
@@ -78,7 +85,11 @@ function sessionUser(user: UserRow): PublicUser {
 
 function buildSession(user: UserRow, refreshToken: string): AuthSession {
   return {
-    access_token: signAccessToken({ id: String(user.id), role: user.role }),
+    access_token: signAccessToken({
+      id: String(user.id),
+      role: user.role,
+      tokenVersion: Number(user.token_version ?? 0),
+    }),
     refresh_token: refreshToken,
     expires_in: ACCESS_TOKEN_TTL_SECONDS,
     user: sessionUser(user),
@@ -177,7 +188,7 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
   return buildSession(result.user, result.refreshToken);
 }
 
-export async function login(input: LoginInput, meta: RequestMeta): Promise<AuthSession> {
+export async function login(input: LoginInput, meta: RequestMeta): Promise<LoginResult> {
   const user = await findUserByEmail(input.email);
 
   if (!user) {
@@ -208,6 +219,19 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<AuthS
     throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
   }
 
+  // 2FA active : le mot de passe seul ne crée aucune session.
+  if (user.totp_enabled_at) {
+    await markLoginSuccess(String(user.id));
+    return {
+      mfa_required: true,
+      challenge_token: signMfaChallenge({
+        id: String(user.id),
+        tokenVersion: Number(user.token_version ?? 0),
+      }),
+      expires_in: MFA_CHALLENGE_TTL_SECONDS,
+    };
+  }
+
   const refreshToken = generateRefreshToken();
   await withTransaction(async (connection) => {
     await markLoginSuccess(String(user.id));
@@ -228,10 +252,13 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<AuthS
     ipHash: hashIp(meta.ip),
   });
 
-  return buildSession(
-    { ...user, failed_attempts: 0, locked_until: null, last_login_at: new Date() },
-    refreshToken,
-  );
+  return {
+    mfa_required: false,
+    session: buildSession(
+      { ...user, failed_attempts: 0, locked_until: null, last_login_at: new Date() },
+      refreshToken,
+    ),
+  };
 }
 
 export async function refreshSession(token: string, meta: RequestMeta): Promise<AuthSession> {
@@ -285,6 +312,8 @@ export async function logout(userId: string, token: string): Promise<void> {
     if (stored && String(stored.user_id) === userId && !stored.revoked_at) {
       await revokeRefreshToken(connection, String(stored.id));
     }
+    // Invalide aussi le jeton d'accès en cours : une déconnexion est immédiate.
+    await bumpTokenVersion(userId, connection);
   });
 
   await audit({
@@ -321,9 +350,12 @@ export async function resetPassword(token: string, newPassword: string): Promise
       throw new AppError(422, "VALIDATION_ERROR", "Jeton de réinitialisation invalide ou expiré.");
     }
 
-    await updateUserProfile(String(stored.user_id), { passwordHash });
+    // Même connexion que la consommation du jeton : le mot de passe et le jeton
+    // changent ensemble, jamais l'un sans l'autre.
+    await updateUserProfile(String(stored.user_id), { passwordHash }, connection);
     await markPasswordResetUsed(connection, String(stored.id));
     await revokeAllRefreshTokens(String(stored.user_id), connection);
+    await bumpTokenVersion(String(stored.user_id), connection);
   });
 }
 

@@ -5,13 +5,27 @@ const isUrl = (value: string): boolean => URL.canParse(value);
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  // Une variable PORT vide (injectée par certains terminaux) doit valoir « non définie ».
+  PORT: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.coerce.number().int().min(1).max(65535).default(3000),
+  ),
   DATABASE_URL: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
+  // Connexion MySQL chiffrée (TLS) : obligatoire dès que la base n'est plus locale.
+  DATABASE_SSL: z
+    .preprocess((value) => (value === undefined || value === "" ? "false" : value), z.enum(["true", "false"]))
+    .transform((value) => value === "true"),
   JWT_SECRET: z.string().min(32, "JWT_SECRET doit contenir au moins 32 caractères"),
   JWT_REFRESH_SECRET: z.string().min(32, "JWT_REFRESH_SECRET doit contenir au moins 32 caractères"),
+  // Clé de chiffrement au repos (messages, titres, avis, secrets TOTP).
+  // Obligatoire en production ; absente en développement, le contenu reste en clair.
+  CONTENT_ENCRYPTION_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(32, "CONTENT_ENCRYPTION_KEY doit contenir au moins 32 caractères").optional(),
+  ),
   INTERNAL_SERVICE_TOKEN: z.string().min(16, "INTERNAL_SERVICE_TOKEN doit contenir au moins 16 caractères"),
   AI_SERVICE_URL: z.string().refine(isUrl, "AI_SERVICE_URL doit être une URL valide"),
   CORS_ORIGIN: z.string().default("*"),
@@ -34,9 +48,64 @@ const envSchema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
+  // Derrière un reverse proxy, `req.ip` vaut l'IP du proxy sans ce réglage :
+  // les quotas par IP et le hachage d'IP deviennent alors inopérants.
+  TRUST_PROXY: z
+    .string()
+    .regex(/^(?:false|true|[1-9]\d?)$/, "TRUST_PROXY doit valoir false, true ou un nombre de sauts")
+    .default("false")
+    .transform((value) => (value === "false" ? false : value === "true" ? true : Number(value))),
 });
 
-const parsed = envSchema.safeParse(process.env);
+const parsed = envSchema
+  .superRefine((value, ctx) => {
+    if (value.NODE_ENV !== "production") return;
+
+    if (value.CORS_ORIGIN.trim() === "*") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CORS_ORIGIN"],
+        message:
+          "CORS_ORIGIN=* est interdit en production : indiquez l'origine exacte du frontend.",
+      });
+    } else {
+      for (const origin of value.CORS_ORIGIN.split(",")) {
+        const trimmed = origin.trim();
+        if (trimmed && !trimmed.startsWith("https://")) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["CORS_ORIGIN"],
+            message: `Origine non HTTPS refusée en production : ${trimmed}`,
+          });
+        }
+      }
+    }
+
+    if (!value.APP_PUBLIC_URL.startsWith("https://")) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["APP_PUBLIC_URL"],
+        message: "APP_PUBLIC_URL doit être en HTTPS en production.",
+      });
+    }
+
+    if (!value.CONTENT_ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CONTENT_ENCRYPTION_KEY"],
+        message: "CONTENT_ENCRYPTION_KEY est obligatoire en production (chiffrement au repos).",
+      });
+    }
+
+    if (value.JWT_SECRET === value.JWT_REFRESH_SECRET) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["JWT_REFRESH_SECRET"],
+        message: "JWT_REFRESH_SECRET doit différer de JWT_SECRET en production.",
+      });
+    }
+  })
+  .safeParse(process.env);
 
 if (!parsed.success) {
   const details = parsed.error.issues

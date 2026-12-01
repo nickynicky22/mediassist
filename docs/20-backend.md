@@ -131,7 +131,7 @@ message assistant déjà enregistré, sans nouveau message et sans consommer le 
 
 ## 7. Base de données, migrations et seed
 
-`db/schema.sql` reste la source de vérité des 14 tables. Le script `npm run db:migrate` :
+`db/schema.sql` reste la source de vérité des 16 tables. Le script `npm run db:migrate` :
 
 - exécute le schéma si la base est vide ;
 - sinon marque `001_init` comme appliqué ;
@@ -197,7 +197,7 @@ multi-instances.
 
 ## 10. Tests et CI
 
-`npm test` exécute 52 tests sur une base MySQL dédiée :
+`npm test` exécute 86 tests sur une base MySQL dédiée :
 
 - 18 tests de règles d'urgence (10 urgences du jeu d'or + 5 négations + 1 non-régression + 2 niveaux) ;
 - 11 tests d'authentification (invitation, 4ᵉ compte, verrouillage, rotation, révocation, reset) ;
@@ -205,10 +205,14 @@ multi-instances.
 - 4 tests du mode IA réel (sources vérifiées, source non approuvée, service injoignable, sortie bloquée) ;
 - 4 tests de profil (mise à jour, révocation, export, suppression) ;
 - 4 tests d'administration (invitation, suspension, métriques/usage/audit, configuration IA) ;
-- 3 tests de santé et d'enveloppe d'erreur.
+- 3 tests de santé et d'enveloppe d'erreur ;
+- 28 tests de sécurité (en-têtes, accès croisés, CSRF, rejeu de refresh, injections, limites,
+  révocation immédiate des jetons, chiffrement au repos, JWT falsifié, garde-fous médicaux,
+  panne de base) ;
+- 5 tests de double authentification (activation, défi de connexion, codes de secours, désactivation).
 
 La CI GitHub Actions démarre MySQL 8.4, initialise `mediassist_test`, puis exécute lint, typecheck et
-tests. Le service IA garde sa propre suite Ruff/pytest : 29 tests (authentification interne,
+tests. Le service IA garde sa propre suite Ruff/pytest : 52 tests (authentification interne,
 retrieval, adaptateur fournisseur, garde-fous, replis).
 
 ## 11. Limites assumées
@@ -230,6 +234,6 @@ npm run db:migrate       # schéma + migrations
 npm run db:seed          # comptes et données de démonstration
 npm run db:test:setup    # base mediassist_test
 npm run db:purge         # purge de rétention
-npm test                 # 52 tests
+npm test                 # 86 tests
 npm run dev              # API sur 127.0.0.1:3000
 ```

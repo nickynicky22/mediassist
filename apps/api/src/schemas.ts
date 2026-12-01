@@ -38,6 +38,15 @@ export const resetPasswordSchema = z.object({
   new_password: passwordSchema,
 });
 
+export const mfaCodeSchema = z.object({
+  code: z.string().trim().min(6).max(20),
+});
+
+export const mfaVerifySchema = z.object({
+  challenge_token: z.string().min(20).max(2048),
+  code: z.string().trim().min(6).max(20),
+});
+
 export const consentSchema = z.object({
   document_type: z.enum(["medical_disclaimer", "privacy_policy", "terms"]),
   document_version: z.string().trim().min(1).max(20),
@@ -103,6 +112,12 @@ export const adminInvitationSchema = z.object({
 
 export const adminUserStatusSchema = z.object({
   status: z.enum(["active", "suspended"]),
+});
+
+export const adminMfaResetSchema = z.object({
+  // Re-authentification de l'administrateur : un jeton volé ne suffit pas.
+  password: z.string().min(1).max(128),
+  confirmation: z.literal("REINITIALISER"),
 });
 
 export const adminAiConfigSchema = z

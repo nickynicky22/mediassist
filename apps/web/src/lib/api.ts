@@ -9,6 +9,8 @@ import type {
   Consent,
   Conversation,
   HistoryResponse,
+  MfaChallenge,
+  MfaSetup,
   Session,
   User,
 } from "./types";
@@ -21,6 +23,11 @@ export const SESSION_EXPIRED_EVENT = "mediassist:session-expired";
 const CSRF_COOKIE = "mediassist_csrf";
 
 let accessToken: string | null = null;
+let mfaChallenge: string | null = null;
+
+function isMfaChallenge(value: Session | MfaChallenge): value is MfaChallenge {
+  return (value as MfaChallenge).mfa_required === true;
+}
 let csrfValue: string | null = null;
 let csrfInFlight: Promise<string> | null = null;
 
@@ -70,6 +77,7 @@ export function storeSession(session: Session): void {
 
 export function clearSession(): void {
   accessToken = null;
+  mfaChallenge = null;
   csrfValue = null;
 }
 
@@ -216,10 +224,39 @@ async function cookieAction<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const api = {
-  async login(email: string, password: string) {
-    const session = await request<Session>("/auth/login", jsonBody({ email, password }));
+  /** Renvoie `true` quand un code de double authentification est nécessaire. */
+  async login(email: string, password: string): Promise<boolean> {
+    const result = await request<Session | MfaChallenge>(
+      "/auth/login",
+      jsonBody({ email, password }),
+    );
+
+    if (isMfaChallenge(result)) {
+      mfaChallenge = result.challenge_token;
+      return true;
+    }
+
+    storeSession(result);
+    return false;
+  },
+  async verifyMfa(code: string) {
+    if (!mfaChallenge) throw new ApiError(401, "TOKEN_EXPIRED", "Recommencez la connexion.");
+    const session = await request<Session>(
+      "/auth/mfa/verify",
+      jsonBody({ challenge_token: mfaChallenge, code }),
+    );
+    mfaChallenge = null;
     storeSession(session);
-    return session;
+    return session.user;
+  },
+  async startMfaSetup() {
+    return request<MfaSetup>("/auth/mfa/setup", { method: "POST" });
+  },
+  async enableMfa(code: string) {
+    return request<{ recovery_codes: string[] }>("/auth/mfa/enable", jsonBody({ code }));
+  },
+  async disableMfa(code: string) {
+    return request<void>("/auth/mfa/disable", jsonBody({ code }));
   },
   async register(input: {
     invitation_code: string;

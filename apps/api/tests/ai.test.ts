@@ -10,7 +10,7 @@ const app = createApp();
 
 beforeEach(async () => {
   await resetDatabase();
-  resetRateLimits();
+  await resetRateLimits();
   await execute("UPDATE app_config SET config_value = ? WHERE config_key = 'ai_mode'", [
     JSON.stringify("real"),
   ]);

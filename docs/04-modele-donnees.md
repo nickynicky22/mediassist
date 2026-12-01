@@ -8,7 +8,7 @@
 - Suppression **physique en cascade** pour les données médicales : c'est la seule politique
   défendable quand un utilisateur demande la suppression de ses conversations.
 - Les logs techniques ne contiennent **jamais** le contenu des messages.
-- Les 14 tables sont créées par `db/schema.sql` ; ce document explique les règles.
+- Les 16 tables sont créées par `db/schema.sql` ; ce document explique les règles.
 
 ## 2. Relations
 

@@ -16,7 +16,7 @@ const app = createApp();
 
 beforeEach(async () => {
   await resetDatabase();
-  resetRateLimits();
+  await resetRateLimits();
 });
 
 afterAll(async () => {

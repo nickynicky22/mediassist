@@ -1,7 +1,8 @@
 -- =============================================================================
 -- MediAssist — schéma MySQL 8
--- 14 tables : comptes, sessions, consentements, conversations, messages,
---             sources, quotas, événements d'urgence, audit, configuration.
+-- 16 tables : comptes, sessions, consentements, conversations, messages,
+--             sources, quotas, événements d'urgence, audit, configuration,
+--             limites de débit partagées, codes de secours 2FA.
 --
 -- À exécuter sur une base vide. Les dates sont en UTC.
 -- =============================================================================
@@ -30,6 +31,12 @@ CREATE TABLE users (
   last_login_at     DATETIME NULL,
   failed_attempts   SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   locked_until      DATETIME NULL,
+  -- Incrémenté à chaque déconnexion, changement de mot de passe ou de statut :
+  -- les jetons d'accès déjà émis deviennent immédiatement invalides.
+  token_version     INT UNSIGNED NOT NULL DEFAULT 0,
+  -- Double authentification TOTP : secret chiffré, date d'activation.
+  totp_secret       VARCHAR(255) NULL,
+  totp_enabled_at   DATETIME NULL,
   created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at        DATETIME NULL,
@@ -55,6 +62,32 @@ CREATE TABLE refresh_tokens (
   UNIQUE KEY uq_refresh_hash (token_hash),
   KEY idx_refresh_user (user_id, expires_at),
   CONSTRAINT fk_refresh_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- -----------------------------------------------------------------------------
+-- 2 bis. rate_limits — compteurs partagés entre instances (pas en mémoire)
+-- -----------------------------------------------------------------------------
+CREATE TABLE rate_limits (
+  rate_key      VARCHAR(191) NOT NULL,
+  window_start  DATETIME(3) NOT NULL,
+  hits          INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (rate_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- -----------------------------------------------------------------------------
+-- 2 ter. mfa_recovery_codes — codes de secours à usage unique (hachés)
+-- -----------------------------------------------------------------------------
+CREATE TABLE mfa_recovery_codes (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  code_hash   CHAR(64) NOT NULL,
+  used_at     DATETIME NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_mfa_code (code_hash),
+  KEY idx_mfa_user (user_id),
+  CONSTRAINT fk_mfa_user FOREIGN KEY (user_id)
     REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -115,7 +148,7 @@ CREATE TABLE consents (
 CREATE TABLE conversations (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id     BIGINT UNSIGNED NOT NULL,
-  title       VARCHAR(120) NOT NULL DEFAULT 'Nouvelle conversation',
+  title       VARCHAR(512) NOT NULL DEFAULT 'Nouvelle conversation',
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -302,4 +335,4 @@ INSERT INTO app_config (config_key, config_value, description) VALUES
 -- SELECT COUNT(*) AS tables_creees
 -- FROM information_schema.tables
 -- WHERE table_schema = 'mediassist';
--- Attendu : 14
+-- Attendu : 16

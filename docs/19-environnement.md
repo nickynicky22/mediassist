@@ -29,7 +29,7 @@ MediAssist/
 │   └── mobile/              React Native / Expo (M2)
 ├── services/
 │   └── ai/                  FastAPI (M3)
-├── db/schema.sql            DDL MySQL (14 tables)
+├── db/schema.sql            DDL MySQL (16 tables)
 ├── docs/                    conception
 ├── design/                  wireframes, maquettes, prototype
 ├── api/openapi.yaml         contrat HTTP
@@ -207,14 +207,14 @@ Vérifié le 27 novembre 2026 sur la machine de développement.
 | `npm run lint` | 0 erreur |
 | `npm run typecheck` | 0 erreur |
 | `npm run build` | compilation OK |
-| `npm test` | 48 / 48 tests (MySQL `mediassist_test`) |
+| `npm test` | 86 / 86 tests (MySQL `mediassist_test`) |
 | `npm run format:check` | tous les fichiers conformes |
 | `ruff check .` | toutes les vérifications passent |
 | `ruff format --check .` | 10 fichiers déjà formatés |
 | `pytest` | 1 / 1 test (1 avertissement de dépréciation Starlette/httpx) |
 | `docker compose config --quiet` | configuration valide |
 | `docker compose up -d mysql` | MySQL 8.4.13 healthy sur `127.0.0.1:13306` |
-| `information_schema` | 14 tables, 16 clés étrangères, `utf8mb4_0900_ai_ci` |
+| `information_schema` | 16 tables, 16 clés étrangères, `utf8mb4_0900_ai_ci` |
 | API + service IA + MySQL | `GET /api/v1/health` → 200, `status: ok`, `database: ok`, `ai_service: ok` |
 
 MySQL 8.4.13 reste démarré sur `127.0.0.1:13306` ; les données sont conservées dans le volume
@@ -237,6 +237,6 @@ Le backend Express est livré et documenté dans `docs/20-backend.md`.
 | Migrations et seed | `npm run db:migrate`, `npm run db:seed` |
 | Base de test | `mediassist_test`, `npm run db:test:setup` |
 
-Vérifié le 28 novembre 2026 : lint, typecheck, build, OpenAPI et 48 tests verts ; parcours réel
+Vérifié le 30 novembre 2026 : lint, typecheck, build, OpenAPI et 86 tests verts ; parcours réel
 login → consentement → chat → historique → feedback → export → urgence → admin validé sur l'API
 locale.

@@ -5,10 +5,13 @@ import {
 import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
+import { decryptText } from "../lib/crypto";
 import type { AiRequestMessage } from "../lib/ai-client";
 import { renderAnswer, simulatedAnswer, urgentAnswer } from "../lib/chat-simulator";
+import { withNamedLock } from "../lib/locks";
 import { decodeCursor, encodeCursor } from "../lib/pagination";
 import {
+  readMetadata,
   serializeMessage,
   serializeSources,
   type SerializedMessage,
@@ -38,8 +41,6 @@ import {
 } from "../repositories/chat";
 import { buildAiPlan } from "./ai-answer";
 import { hasCurrentConsent } from "./consent-service";
-
-const activeChats = new Set<string>();
 
 export interface ChatInput {
   conversation_id?: string | null;
@@ -76,17 +77,10 @@ function conversationTitle(message: string): string {
 }
 
 function wasAiCalled(raw: unknown): boolean {
-  if (!raw) return false;
-  try {
-    const value = typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw;
-    return (
-      typeof value === "object" &&
-      value !== null &&
-      (value as { ai_called?: unknown }).ai_called === true
-    );
-  } catch {
-    return false;
-  }
+  const value = readMetadata(raw);
+  return (
+    typeof value === "object" && value !== null && (value as { ai_called?: unknown }).ai_called === true
+  );
 }
 
 async function recentHistory(conversationId: string | null): Promise<AiRequestMessage[]> {
@@ -97,7 +91,7 @@ async function recentHistory(conversationId: string | null): Promise<AiRequestMe
     .filter((row) => row.role !== "system" && row.content.trim().length > 0)
     .map((row) => ({
       role: row.role === "assistant" ? "assistant" : "user",
-      content: truncate(row.content, 1500),
+      content: truncate(decryptText(row.content), 1500),
     }));
 }
 
@@ -169,18 +163,15 @@ export async function sendMessage(
   input: ChatInput,
   requestId: string,
 ): Promise<ChatResult> {
-  if (activeChats.has(userId)) {
-    throw new AppError(
+  return withNamedLock(
+    `mediassist:chat:${userId}`,
+    new AppError(
       429,
       "RATE_LIMITED",
       "Une question est déjà en cours de traitement. Patientez avant de réessayer.",
       1,
-    );
-  }
-
-  activeChats.add(userId);
-
-  try {
+    ),
+    async () => {
     const conversationId = input.conversation_id ?? null;
 
     if (conversationId) {
@@ -344,9 +335,8 @@ export async function sendMessage(
     }
 
     return buildResultFromRows(userId, outcome.conversationId, userMessage, assistantMessage);
-  } finally {
-    activeChats.delete(userId);
-  }
+    },
+  );
 }
 
 export async function getConversation(
@@ -375,7 +365,7 @@ export async function getConversation(
 
   return {
     id: String(conversation.id),
-    title: conversation.title,
+    title: decryptText(conversation.title),
     messages: rows.map((row) => serializeMessage(row, sources.get(String(row.id)) ?? [])),
   };
 }
@@ -407,7 +397,7 @@ export async function getHistory(
   return {
     items: page.map((row) => ({
       id: String(row.id),
-      title: row.title,
+      title: decryptText(row.title),
       updated_at: toIso(row.updated_at),
       message_count: Number(row.message_count),
     })),

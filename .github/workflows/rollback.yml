@@ -1,0 +1,34 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "SHA de la version à restaurer (laisser vide = version précédente)"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Retour arrière
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Rollback par SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          REF: ${{ inputs.ref }}
+          APP_DIR: ${{ vars.APP_DIR || '/opt/mediassist' }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
+            "$SSH_USER@$SSH_HOST" "APP_DIR='$APP_DIR' '$APP_DIR/deploy/rollback.sh' '$REF'"

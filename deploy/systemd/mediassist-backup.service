@@ -1,0 +1,15 @@
+[Unit]
+Description=MediAssist — sauvegarde quotidienne de la base
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=mediassist
+Group=mediassist
+WorkingDirectory=/opt/mediassist
+Environment=APP_DIR=/opt/mediassist
+ExecStart=/opt/mediassist/deploy/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

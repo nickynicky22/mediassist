@@ -14,10 +14,11 @@
 | Phase 1 — Idée et validation | Validée, corrections appliquées                | `docs/01-cadrage.md`           |
 | Phase 2 — Conception         | **En cours de clôture** — 7 décisions ouvertes | `docs/00-decisions.md`         |
 | Phase 3 — Développement      | **3.1 à 3.6, web, API et corpus livrés**       | `docs/21-avancement-phase3.md` |
+| Phase 4 — Sécurité et tests  | **Audits, tests et décision GO conditionnel**  | `docs/23-rapport-securite.md`  |
 
 La checklist de conception est à **4 / 19** critères complets. Les 7 étapes pour la clôturer
 sont dans `docs/09-roadmap.md`. L'environnement de développement (phase 3.1) est prêt : dépendances
-installées, lint/types/tests verts, MySQL 8.4 vérifié (14 tables) et dépôt poussé sur GitHub. Le
+installées, lint/types/tests verts, MySQL 8.4 vérifié (16 tables) et dépôt poussé sur GitHub. Le
 backend du jalon M1 est livré : authentification, consentements, chat, urgence, quotas, historique,
 profil, export, administration API et emails SMTP, avec plus de 50 tests d'intégration sur MySQL. Le
 service IA interne est branché (retrieval, adaptateur fournisseur, garde-fous, repli sûr). Le
@@ -54,6 +55,11 @@ contrôle éditorial des sources ; une relecture médicale reste recommandée av
 | Estimer le budget et les délais                     | `docs/15-couts-delais.md`                                                  |
 | Voir les écrans                                     | `design/wireframes.html`, `design/maquettes.html`, `design/prototype.html` |
 | Comprendre le backend livré                         | `docs/20-backend.md`                                                       |
+| Lire l'audit de sécurité de la phase 4              | `docs/23-rapport-securite.md`                                              |
+| Lire les résultats de tests et la liste des bugs    | `docs/24-rapport-tests.md`                                                 |
+| Voir la validation de préproduction et la décision  | `docs/25-validation-preproduction.md`                                      |
+| Déployer en production                              | `docs/26-deploiement-production.md`                                        |
+| Valider le lancement                                | `docs/27-checklist-lancement.md`                                           |
 
 ---
 
@@ -68,7 +74,7 @@ MediAssist/
 │   ├── 01-cadrage.md              phase 1 : problème, cible, périmètre, KPI, risques
 │   ├── 02-cahier-des-charges.md   MVP, user stories, rôles, parcours, écrans
 │   ├── 03-architecture.md         composants, flux, contrat interne, latence
-│   ├── 04-modele-donnees.md       14 tables, relations, contraintes, conservation
+│   ├── 04-modele-donnees.md       16 tables, relations, contraintes, conservation
 │   ├── 05-api.md                  conventions et routes détaillées
 │   ├── 06-ia-securite.md          urgence, RAG, contrôle de sortie, secret
 │   ├── 07-tests.md                stratégie, outils, seuils, pilote
@@ -82,9 +88,18 @@ MediAssist/
 │   ├── 15-couts-delais.md         trois scénarios budgétaires et planning 8 semaines
 │   ├── 16-regles-metier.md        59 règles testables (BR-01 à BR-59)
 │   ├── 17-securite.md             menaces, mesures, incident, checklist pilote
-│   └── 18-wireframes-maquettes.md spécification écran par écran
+│   ├── 18-wireframes-maquettes.md spécification écran par écran
+│   ├── 19-environnement.md        installation, variables, environnements
+│   ├── 20-backend.md              architecture et limites du backend livré
+│   ├── 21-avancement-phase3.md    recette de la phase 3
+│   ├── 22-corpus-medical.md       corpus et sources vérifiées
+│   ├── 23-rapport-securite.md     audit et tests de sécurité (phase 4.1)
+│   ├── 24-rapport-tests.md        tests fonctionnels, techniques et bugs (4.2–4.4)
+│   └── 25-validation-preproduction.md validation et décision de lancement
+| Déployer en production                              | `docs/26-deploiement-production.md`                                        |
+| Valider le lancement                                | `docs/27-checklist-lancement.md`                                           |
 ├── db/
-│   └── schema.sql                 DDL MySQL 8 complet (14 tables)
+│   └── schema.sql                 DDL MySQL 8 complet (16 tables)
 ├── api/
 │   └── openapi.yaml               spécification OpenAPI 3.1
 ├── design/
@@ -98,15 +113,12 @@ MediAssist/
 ├── apps/api/                      API Express + TypeScript (M1 livré)
 │   ├── src/                       config, lib, middleware, repositories, services, routes
 │   ├── scripts/                   migrations, seed, base de test
-│   └── tests/                     53 tests Jest + Supertest
+│   └── tests/                     86 tests Jest + Supertest
 ├── apps/web/                      frontend web responsive (React + Vite)
 │   └── src/                       pages, composants, contexte, client API, validation
 ├── db/migrations/                 migrations incrémentales
 ├── services/ai/                   service FastAPI (socle M3)
-├── docs/19-environnement.md       installation, variables, environnements
-├── docs/20-backend.md             architecture et limites du backend livré
-├── docs/21-avancement-phase3.md   recette de la phase 3, étape par étape
-├── docs/22-corpus-medical.md      corpus : contenu, sources vérifiées, limites
+├── qa/phase4/perf-results.json    mesures de latence, charge et stress
 ├── docs/relecture-medicale/       dossier imprimable de relecture (25 fiches)
 └── .github/workflows/ci.yml       lint, types et tests à chaque push
 ```
@@ -163,7 +175,7 @@ npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
 npm run dev:web       # frontend sur http://127.0.0.1:5173 (proxy /api vers l'API)
-npm test              # 53 tests sur la base mediassist_test
+npm test              # 86 tests sur la base mediassist_test
 ```
 
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`
@@ -171,7 +183,7 @@ initialise la base de test sans toucher aux données de développement.
 
 ## Sécurité de session
 
-Le refresh token est un cookie `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Secure` en
+Le refresh token est un cookie `HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`, `Secure` en
 production. L'access token (15 minutes) reste en mémoire. Les actions qui s'appuient sur le cookie
 (`/auth/refresh`, `/auth/logout`) exigent l'en-tête `X-CSRF-Token`, qui doit reprendre le cookie
 lisible `mediassist_csrf`. En production, renseigner `CORS_ORIGIN` avec l'origine exacte du

@@ -54,3 +54,6 @@ Thumbs.db
 
 # sortie de compilation des scripts (migrations)
 apps/api/dist-scripts
+
+# secrets locaux (jamais commités)
+.secrets.local

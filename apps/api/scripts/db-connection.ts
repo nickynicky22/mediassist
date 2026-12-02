@@ -59,5 +59,9 @@ export async function connect(rawUrl: string, multipleStatements = false): Promi
     supportBigNumbers: true,
     bigNumberStrings: true,
     charset: "utf8mb4",
+    // Base distante (TiDB Cloud…) : TLS obligatoire, vérifié avec les CA système.
+    ...(process.env.DATABASE_SSL === "true"
+      ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } }
+      : {}),
   });
 }

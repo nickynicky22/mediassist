@@ -14,6 +14,12 @@ const envSchema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
+  // Dossier du build frontend servi par l'API (déploiement « tout-en-un »).
+  // Absent en développement : Vite sert alors le front sur son propre port.
+  WEB_DIST_DIR: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   // Connexion MySQL chiffrée (TLS) : obligatoire dès que la base n'est plus locale.
   DATABASE_SSL: z
     .preprocess((value) => (value === undefined || value === "" ? "false" : value), z.enum(["true", "false"]))

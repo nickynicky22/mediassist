@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "dist-scripts",
+    "types": ["node"]
+  },
+  "include": ["scripts/migrate.ts", "scripts/db-connection.ts"],
+  "exclude": ["tests", "dist", "dist-scripts", "node_modules"]
+}

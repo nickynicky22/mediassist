@@ -1,0 +1,70 @@
+# Blueprint Render — hébergement gratuit, sans carte bancaire.
+#
+# Un seul service web (plan free) exécute deploy/Dockerfile.allinone :
+# front + API + service IA privé + migrations. La base est un TiDB Cloud
+# Starter (MySQL compatible, gratuit, sans carte) : voir docs/26.
+#
+# Les variables `sync: false` sont à saisir dans le tableau de bord Render
+# (Environment) : elles ne doivent jamais être commitées.
+
+services:
+  - type: web
+    name: mediassist
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./deploy/Dockerfile.allinone
+    healthCheckPath: /api/v1/health
+    # Le déploiement est déclenché par GitHub Actions après une CI verte
+    # (secret RENDER_DEPLOY_HOOK_URL), pas à chaque push.
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: WEB_DIST_DIR
+        value: /app/apps/web/dist
+      # Un seul proxy devant l'API (Render) : les quotas par IP restent justes.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      # Le service IA tourne dans le même conteneur, sur la boucle locale.
+      - key: AI_SERVICE_URL
+        value: http://127.0.0.1:8000
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_REFRESH_SECRET
+        sync: false
+      - key: CONTENT_ENCRYPTION_KEY
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      # À renseigner avec l'URL réelle du service, par exemple
+      # https://mediassist.onrender.com
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      # Emails (facultatif) : Resend en SMTP.
+      - key: MAIL_FROM
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

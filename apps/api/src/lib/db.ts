@@ -47,7 +47,8 @@ function buildPool(uri: string): Pool {
     supportBigNumbers: true,
     bigNumberStrings: true,
     charset: "utf8mb4",
-    ...(env.DATABASE_SSL ? { ssl: { rejectUnauthorized: true } } : {}),
+    // Base distante (TiDB Cloud, etc.) : TLS obligatoire, vérifié avec les CA système.
+    ...(env.DATABASE_SSL ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } } : {}),
   });
 }
 

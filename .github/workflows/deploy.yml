@@ -2,6 +2,9 @@ name: Deploy
 
 # Déploiement en production uniquement si la CI est verte sur main,
 # puis après approbation manuelle (environnement GitHub « production »).
+#
+# Cible : Render (plan gratuit). Aucune clé SSH : le déploiement est déclenché
+# par le « deploy hook » du service. Voir docs/26-deploiement-production.md.
 on:
   workflow_run:
     workflows: [CI]
@@ -27,43 +30,41 @@ jobs:
       - run: echo "CI OK — déploiement autorisé"
 
   deploy:
-    name: Production
+    name: Production (Render)
     needs: preflight
     runs-on: ubuntu-latest
     environment: production
     steps:
-      # Tant que le serveur n'est pas provisionné (voir docs/26 § 5.1.1), le
-      # workflow s'arrête proprement au lieu d'échouer sur une clé absente.
-      - name: Serveur configuré ?
+      # Tant que le service n'existe pas, le workflow s'arrête proprement au
+      # lieu d'échouer sur un secret absent.
+      - name: Service configuré ?
         id: guard
         env:
-          HOST: ${{ secrets.DEPLOY_HOST }}
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          if [ -z "$HOST" ]; then
-            echo "::notice::DEPLOY_HOST absent : serveur non provisionné, déploiement ignoré."
+          if [ -z "$HOOK" ]; then
+            echo "::notice::RENDER_DEPLOY_HOOK_URL absent : service Render non créé, déploiement ignoré."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Déployer par SSH
+      - name: Déclencher le déploiement Render
         if: steps.guard.outputs.skip != 'true'
         env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
-          SSH_USER: ${{ secrets.DEPLOY_USER }}
-          REF: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}
-          APP_DIR: ${{ vars.APP_DIR || '/opt/mediassist' }}
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           set -euo pipefail
-          install -d -m 700 ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new \
-            "$SSH_USER@$SSH_HOST" "APP_DIR='$APP_DIR' '$APP_DIR/deploy/deploy.sh' '$REF'"
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Déploiement déclenché : suivez les logs sur dashboard.render.com."
 
       - name: Résumé
         if: always()
         run: |
-          echo "Ref : ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}" >> $GITHUB_STEP_SUMMARY
-          echo "Rollback : lancer le workflow « Rollback » avec le SHA précédent." >> $GITHUB_STEP_SUMMARY
+          {
+            echo "Ref : ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.sha }}"
+            echo ""
+            echo "Vérification après déploiement :"
+            echo '  curl -fsS https://<service>.onrender.com/api/v1/health'
+            echo "Rollback : dashboard Render → service → Deploys → « Rollback » sur le déploiement précédent."
+          } >> "$GITHUB_STEP_SUMMARY"

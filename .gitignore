@@ -51,3 +51,6 @@ Thumbs.db
 # Divers
 *.local
 .tmp/
+
+# sortie de compilation des scripts (migrations)
+apps/api/dist-scripts

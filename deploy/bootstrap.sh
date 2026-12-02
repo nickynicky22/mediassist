@@ -19,7 +19,7 @@ fi
 echo "→ Paquets système"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq ca-certificates curl gnupg git ufw unattended-upgrades fail2ban awscli
+apt-get install -y -qq ca-certificates curl gnupg git iptables iptables-persistent unattended-upgrades fail2ban awscli
 
 echo "→ Docker (dépôt officiel)"
 if ! command -v docker >/dev/null 2>&1; then
@@ -60,12 +60,19 @@ cat > /etc/docker/daemon.json <<'JSON'
 JSON
 systemctl restart docker
 
-echo "→ Pare-feu (SSH, HTTP, HTTPS uniquement)"
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw allow 443/udp
-ufw --force enable
+echo "→ Pare-feu"
+# Les images Ubuntu d'OCI embarquent des règles iptables qui terminent par un REJECT :
+# une règle ajoutée en fin de chaîne n'est jamais atteinte, il faut l'insérer AVANT.
+# ufw entre en conflit avec ces règles : on le laisse désactivé.
+systemctl disable --now ufw 2>/dev/null || true
+for port in 22 80 443; do
+  iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null \
+    || iptables -I INPUT 1 -p tcp --dport "$port" -j ACCEPT
+done
+ip6tables -C INPUT -p tcp --dport 443 -j ACCEPT 2>/dev/null \
+  || ip6tables -I INPUT 1 -p tcp --dport 443 -j ACCEPT
+netfilter-persistent save >/dev/null
+if command -v fail2ban-client >/dev/null 2>&1; then systemctl enable --now fail2ban; fi
 
 echo "→ Mises à jour automatiques de sécurité"
 dpkg-reconfigure -f noninteractive unattended-upgrades
@@ -82,6 +89,5 @@ echo
 echo "✓ Serveur prêt."
 echo "  1. Vérifier le fuseau : timedatectl set-timezone UTC"
 echo "  2. Ajouter la clé publique de déploiement dans /home/$DEPLOY_USER/.ssh/authorized_keys"
-echo "  3. Copier deploy/env.production.example vers $APP_DIR/.env et remplir les secrets"
-echo "  4. Installer la sauvegarde : cp deploy/systemd/* /etc/systemd/system/ && systemctl enable --now mediassist-backup.timer"
+echo "  3. Copier deploy/env.production.example vers $APP_DIR/.env et remplir les secrets"echo "  4. Installer la sauvegarde : cp deploy/systemd/* /etc/systemd/system/ && systemctl enable --now mediassist-backup.timer"
 echo "  5. Premier déploiement : sudo -u $DEPLOY_USER $APP_DIR/deploy/deploy.sh main"

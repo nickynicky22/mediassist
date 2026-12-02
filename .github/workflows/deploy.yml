@@ -32,7 +32,22 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      # Tant que le serveur n'est pas provisionné (voir docs/26 § 5.1.1), le
+      # workflow s'arrête proprement au lieu d'échouer sur une clé absente.
+      - name: Serveur configuré ?
+        id: guard
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo "::notice::DEPLOY_HOST absent : serveur non provisionné, déploiement ignoré."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Déployer par SSH
+        if: steps.guard.outputs.skip != 'true'
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           SSH_HOST: ${{ secrets.DEPLOY_HOST }}

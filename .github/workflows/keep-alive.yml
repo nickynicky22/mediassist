@@ -1,0 +1,31 @@
+name: Keep alive
+
+# Le plan gratuit Render met le service en veille après 15 minutes sans
+# trafic : la visite suivante affiche la page « Application loading » de
+# Render pendant ~1 minute, impossible à personnaliser côté application.
+# Ce ping régulier maintient le service éveillé pour que l'écran d'attente
+# de MediAssist (apps/web/public/boot.css) soit le seul affiché.
+#
+# GitHub peut retarder légèrement les tâches planifiées : si le service
+# s'endort malgré tout, il se réveille au ping suivant.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Réveiller le service Render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping de santé
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 90 --retry 2 --retry-delay 10 \
+            https://mediassist-qcur.onrender.com/api/v1/health
+          echo
+          echo "Service éveillé."

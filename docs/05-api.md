@@ -67,7 +67,11 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 | POST | `/auth/logout` | cookie de session + `X-CSRF-Token` | `204` |
 | POST | `/auth/forgot-password` | `email` | `202` (toujours la même réponse) |
 | POST | `/auth/reset-password` | `token`, `new_password` | `204` |
+| POST | `/auth/verify-email` | `token` | `200 { status: "verified" }` |
+| POST | `/auth/resend-verification` | `email` | `202` (toujours la même réponse) |
+| POST | `/auth/mfa/setup` \| `/enable` \| `/disable` \| `/verify` | `code`, `challenge_token` | TOTP : secret, codes de secours, session |
 | GET | `/auth/me` | — | `200` + utilisateur |
+| GET | `/metrics` | jeton `METRICS_TOKEN` | `200` texte Prometheus, `404` si désactivé |
 
 **Règles.**
 
@@ -263,6 +267,10 @@ ne contiennent ni message, ni email, ni jeton, ni donnée de santé.
 |---|---|
 | `POST /auth/login` | 5 / 15 min / IP + 10 / heure / compte |
 | `POST /auth/forgot-password` | 3 / heure / email |
+| `POST /auth/resend-verification` | 3 / heure / email |
+| `POST /auth/verify-email` | 15 / 15 min / IP |
+| `POST /auth/register` | 10 / heure / IP |
+| `POST /auth/mfa/verify` | 10 / 15 min / IP |
 | `POST /chat` | 20 / jour / utilisateur, 1 requête simultanée |
 | Autres routes authentifiées | 120 / minute / utilisateur |
 

@@ -162,10 +162,13 @@ Les huit routes `/admin/*` sont protégées par le rôle `admin` :
 - `GET` et `PUT /admin/ai-config` lisent et modifient `ai_enabled`, `ai_mode`, `ai_model`,
   `ai_temperature` et `daily_question_quota`.
 
-Les emails utilisent `nodemailer` et les variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`,
-`SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` et `APP_PUBLIC_URL`. Sans `SMTP_HOST`, aucun email n'est
-envoyé : le service journalise `mail_not_configured` sans adresse ni jeton. Les échecs SMTP sont
-journalisés sans contenu sensible et ne bloquent pas la réponse HTTP.
+Les emails partent par l'API HTTPS Resend dès que `MAIL_API_KEY` est défini, sinon par SMTP
+(`nodemailer`) avec `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`. Les
+deux transports utilisent `MAIL_FROM` et `APP_PUBLIC_URL`. L'API HTTPS est le seul transport
+possible sur un service Render gratuit, qui bloque les ports SMTP 25, 465 et 587. Sans
+`MAIL_API_KEY` ni `SMTP_HOST`, aucun email n'est envoyé : le service journalise
+`mail_not_configured` sans adresse ni jeton. Les échecs sont journalisés sans contenu sensible
+(statut HTTP ou erreur réseau) et ne bloquent pas la réponse HTTP.
 
 ## 8. Validation, erreurs et limites de débit
 
@@ -222,7 +225,7 @@ retrieval, adaptateur fournisseur, garde-fous, replis).
 | Réponses simulées par défaut | `ai_mode` vaut `simulated` | Passer `ai_mode` à `real` après D1 et le corpus |
 | Aucune source citée | Corpus livré vide volontairement | 20 à 40 documents `approved` relus par un soignant |
 | Fournisseur sans clé | D1 non tranchée | Renseigner `AI_PROVIDER_API_KEY` et `AI_MODEL` |
-| Emails sans SMTP | Aucun fournisseur configuré | Renseigner `SMTP_HOST` et les identifiants |
+| Emails sans transport | Ni `MAIL_API_KEY` ni `SMTP_HOST` | Renseigner `MAIL_API_KEY` (API HTTPS) et `MAIL_FROM` |
 | Interface admin | API livrée, écran en phase 4 | Écran d'administration |
 | Rate limit en mémoire | Pilote mono-instance | Redis ou table dédiée si multi-instances |
 | Pas de streaming | D6 | Phase 4 |

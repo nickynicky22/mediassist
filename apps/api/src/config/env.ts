@@ -43,6 +43,12 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   APP_PUBLIC_URL: z.string().refine(isUrl, "APP_PUBLIC_URL doit être une URL valide").default("http://localhost:8081"),
   MAIL_FROM: z.string().default("MediAssist <no-reply@mediassist.local>"),
+  // Envoi par API HTTPS (Resend) : indispensable sur Render gratuit, qui bloque
+  // le trafic sortant vers les ports SMTP 25, 465 et 587.
+  MAIL_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   SMTP_HOST: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(1).optional()),
   SMTP_PORT: z.preprocess(
     (value) => (value === "" ? undefined : value),

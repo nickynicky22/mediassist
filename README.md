@@ -200,9 +200,11 @@ frontend et servir l'API sur le même site que le web (sous-domaines acceptés).
   clé Groq (D1) et un corpus `approved`. Les 25 fiches actuelles sont approuvées après contrôle
   éditorial des sources, mais n'ont pas encore été relues par un médecin ; le dossier imprimable
   est dans `docs/relecture-medicale/`.
-- Les emails ne partent que si `SMTP_HOST` est configuré (`APP_PUBLIC_URL` doit alors pointer vers
-  l'URL réelle du frontend). Sans SMTP, l'administration affiche le code d'invitation à transmettre
-  elle-même, et l'écran de réinitialisation indique que l'envoi dépend de la configuration.
+- Les emails ne partent que si `MAIL_API_KEY` (API HTTPS Resend) ou `SMTP_HOST` est configuré, avec
+  `APP_PUBLIC_URL` pointant vers l'URL réelle du frontend. Sur un service Render gratuit, seul
+  `MAIL_API_KEY` fonctionne : les ports SMTP 25, 465 et 587 sont bloqués. Sans transport,
+  l'administration affiche le code d'invitation à transmettre elle-même, et l'écran de
+  réinitialisation indique que l'envoi dépend de la configuration.
 - L'application mobile native React Native n'est pas développée : le web est responsive et
   utilisable sur mobile, tablette et ordinateur, mais ce n'est pas une application native.
 - Les numéros d'urgence ivoiriens (185, 180, 110, 170) sont configurés dans `app_config` et doivent

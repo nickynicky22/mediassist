@@ -55,9 +55,15 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
-      # Emails (facultatif) : Resend en SMTP.
+      # Emails (facultatif) : Resend via l'API HTTPS.
+      # Le plan gratuit Render bloque les ports SMTP 25, 465 et 587 : seul
+      # MAIL_API_KEY (API HTTPS sur le port 443) fonctionne ici.
       - key: MAIL_FROM
         sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      # Repli SMTP : utilisé seulement si MAIL_API_KEY est vide (serveur dédié
+      # ou service Render payant).
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

@@ -46,7 +46,7 @@ RUN apt-get update \
 COPY services/ai/pyproject.toml services/ai/pyproject.toml
 COPY services/ai/app services/ai/app
 RUN python3 -m venv /opt/ai \
- && /opt/ai/bin/pip install --no-cache-dir --upgrade pip \
+     && /opt/ai/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
  && /opt/ai/bin/pip install --no-cache-dir ./services/ai
 
 # API : uniquement les dépendances d'exécution.

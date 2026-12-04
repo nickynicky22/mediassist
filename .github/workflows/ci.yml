@@ -139,4 +139,6 @@ jobs:
       - run: ruff format --check .
       - run: python scripts/validate_corpus.py
       - run: pytest
-      - run: pip install pip-audit && pip-audit
+      # L'image Python du runner embarque un setuptools vulnérable (PYSEC-2026-3447) :
+      # on aligne l'outillage avant d'auditer, au lieu d'ignorer l'avis.
+      - run: python -m pip install --upgrade "setuptools>=84.1.0" pip-audit && pip-audit

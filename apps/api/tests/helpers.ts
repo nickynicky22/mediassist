@@ -115,14 +115,11 @@ export async function createInvitation(code: string, email: string | null = null
 
 export async function registerUser(
   app: Express,
-  options: { email?: string; username?: string; invitationCode?: string } = {},
+  options: { email?: string; username?: string } = {},
 ): Promise<TestSession> {
   const email = options.email ?? `user-${randomUUID()}@example.test`;
-  const invitationCode = options.invitationCode ?? `invitation-${randomUUID()}`;
-  await createInvitation(invitationCode);
 
   const response = await request(app).post("/api/v1/auth/register").send({
-    invitation_code: invitationCode,
     username: options.username ?? "Test User",
     email,
     password: TEST_PASSWORD,
@@ -159,16 +156,21 @@ export async function registerWithConsent(app: Express): Promise<TestSession> {
 }
 
 export async function createDirectUser(input: {
-  slot: number;
   email: string;
+  username?: string;
   role?: UserRole;
   password?: string;
 }): Promise<string> {
   const passwordHash = await hashPassword(input.password ?? TEST_PASSWORD);
   const result = await execute(
-    `INSERT INTO users (slot, username, email, password_hash, role)
-     VALUES (?, ?, ?, ?, ?)`,
-    [input.slot, `User ${input.slot}`, input.email, passwordHash, input.role ?? "patient"],
+    `INSERT INTO users (username, email, password_hash, role, email_verified_at)
+     VALUES (?, ?, ?, ?, UTC_TIMESTAMP())`,
+    [
+      input.username ?? input.email.split("@")[0],
+      input.email,
+      passwordHash,
+      input.role ?? "patient",
+    ],
   );
   return String(result.insertId);
 }

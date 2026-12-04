@@ -1,0 +1,71 @@
+# Règles d'alerte Prometheus pour MediAssist.
+#
+# À charger dans un Prometheus qui scrape :
+#   - http://<api>:3000/api/v1/metrics   (Authorization: Bearer $METRICS_TOKEN)
+#   - le blackbox exporter sur https://<domaine>/api/v1/health
+#
+# Les seuils reprennent docs/25 §8. Aucune alerte ne contient de contenu médical.
+groups:
+  - name: mediassist-disponibilite
+    rules:
+      - alert: MediAssistIndisponible
+        expr: up{job="mediassist-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API MediAssist injoignable"
+          description: "Le scrape échoue depuis 2 minutes. Vérifier le service et la base."
+
+      - alert: MediAssistHealthDegrade
+        expr: probe_success{job="mediassist-health"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Health check en échec"
+          description: "La base ou le service IA est signalé indisponible par /health."
+
+  - name: mediassist-erreurs
+    rules:
+      - alert: MediAssistTaux5xx
+        expr: |
+          sum(rate(mediassist_http_requests_total{status=~"5.."}[15m]))
+            /
+          sum(rate(mediassist_http_requests_total[15m])) > 0.01
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Plus de 1 % de réponses 5xx sur 15 minutes"
+
+      - alert: MediAssistLatenceChat
+        expr: |
+          sum(rate(mediassist_http_request_duration_ms_sum{route=~".*chat.*"}[5m]))
+            /
+          sum(rate(mediassist_http_request_duration_ms_count{route=~".*chat.*"}[5m])) > 2000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latence moyenne du chat au-dessus de 2 s"
+
+  - name: mediassist-abus
+    rules:
+      - alert: MediAssistPicEchecsConnexion
+        expr: |
+          sum(rate(mediassist_http_requests_total{route="/api/v1/auth/login",status="401"}[10m])) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pic d'échecs de connexion (force brute possible)"
+
+      - alert: MediAssist429Anormal
+        expr: |
+          sum(rate(mediassist_http_requests_total{status="429"}[15m])) > 1
+        for: 15m
+        labels:
+          severity: info
+        annotations:
+          summary: "Beaucoup de requêtes limitées : vérifier quotas et IP"

@@ -585,16 +585,14 @@ describe("limites d'abus", () => {
   it("limite les inscriptions et les réinitialisations par IP", async () => {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const response = await request(app).post("/api/v1/auth/register").send({
-        invitation_code: `code-invalide-${attempt}`,
         username: "Abus",
         email: `abus-${attempt}@example.test`,
         password: TEST_PASSWORD,
       });
-      expect(response.status).toBe(409);
+      expect(response.status).toBe(201);
     }
 
     const blockedRegister = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: "code-invalide-final",
       username: "Abus",
       email: "abus-final@example.test",
       password: TEST_PASSWORD,
@@ -615,15 +613,14 @@ describe("limites d'abus", () => {
     expect(blockedReset.status).toBe(429);
   });
 
-  it("refuse un quatrième compte au niveau de la base", async () => {
-    for (const slot of [1, 2, 3]) {
-      await createDirectUser({ slot, email: `slot-${slot}@example.test` });
+  it("accepte un quatrième compte : l'inscription n'est plus plafonnée", async () => {
+    const before = await countRows("users");
+
+    for (let index = 1; index <= 4; index += 1) {
+      await createDirectUser({ email: `ouvert-${index}@example.test` });
     }
 
-    await expect(
-      createDirectUser({ slot: 4, email: "slot-4@example.test" }),
-    ).rejects.toThrow();
-    expect(await countRows("users")).toBe(3);
+    expect(await countRows("users")).toBe(before + 4);
   });
 
   it("traduit une panne de base en 503 sans détail technique", async () => {

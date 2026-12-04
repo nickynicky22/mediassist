@@ -2,6 +2,7 @@ import {
   MEDICAL_DISCLAIMER_TEXT,
   MEDICAL_DISCLAIMER_VERSION,
 } from "../config/documents";
+import { env } from "../config/env";
 import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
@@ -39,6 +40,7 @@ import {
   upsertFeedback,
   type MessageRow,
 } from "../repositories/chat";
+import { findUserById } from "../repositories/users";
 import { buildAiPlan } from "./ai-answer";
 import { hasCurrentConsent } from "./consent-service";
 
@@ -214,6 +216,22 @@ export async function sendMessage(
             previousAssistant,
           );
         }
+      }
+    }
+
+    // En production, une adresse non confirmée ne peut pas consommer le service.
+    const requireVerified = await getConfig<boolean>(
+      "require_verified_email",
+      env.NODE_ENV === "production",
+    );
+    if (requireVerified) {
+      const account = await findUserById(userId);
+      if (!account?.email_verified_at) {
+        throw new AppError(
+          403,
+          "EMAIL_NOT_VERIFIED",
+          "Confirmez votre adresse email pour poser une question. Un lien vous a été envoyé à l'inscription.",
+        );
       }
     }
 

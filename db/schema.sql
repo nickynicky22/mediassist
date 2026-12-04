@@ -17,11 +17,10 @@ SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 -- -----------------------------------------------------------------------------
--- 1. users — 3 comptes maximum, garanti par slot UNIQUE + CHECK
+-- 1. users — inscription libre (le plafond de 3 comptes a été retiré)
 -- -----------------------------------------------------------------------------
 CREATE TABLE users (
   id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  slot              TINYINT UNSIGNED NULL,
   username          VARCHAR(60)  NOT NULL,
   email             VARCHAR(190) NOT NULL,
   password_hash     VARCHAR(255) NOT NULL,
@@ -41,9 +40,23 @@ CREATE TABLE users (
   updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   deleted_at        DATETIME NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_users_email (email),
-  UNIQUE KEY uq_users_slot  (slot),
-  CONSTRAINT chk_users_slot CHECK (slot IS NULL OR slot BETWEEN 1 AND 3)
+  UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- -----------------------------------------------------------------------------
+-- 1.b email_verification_tokens — preuve de possession de l'adresse email
+-- -----------------------------------------------------------------------------
+CREATE TABLE email_verification_tokens (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id    BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used_at    DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_evt_token (token_hash),
+  KEY idx_evt_user (user_id, used_at),
+  CONSTRAINT fk_evt_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- -----------------------------------------------------------------------------

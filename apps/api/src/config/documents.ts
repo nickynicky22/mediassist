@@ -32,7 +32,7 @@ export const DOCUMENTS: Record<DocumentType, DocumentDefinition> = {
     title: "Conditions d'utilisation",
     version: "2026-11-01",
     text:
-      "L'utilisation de MediAssist est réservée aux personnes majeures pendant le pilote. Le service fournit une information générale et ne remplace pas une consultation médicale.",
+      "L'utilisation de MediAssist est réservée aux personnes majeures. Le service fournit une information générale et ne remplace pas une consultation médicale.",
   },
 };
 

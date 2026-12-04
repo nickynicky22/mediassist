@@ -10,6 +10,7 @@ export interface UserLike {
   role: UserRole;
   status: UserStatus;
   created_at: Date | string | null;
+  email_verified_at?: Date | string | null;
   totp_enabled_at?: Date | string | null;
 }
 
@@ -56,6 +57,7 @@ export function serializeUser(user: UserLike): PublicUser {
     role: user.role,
     status: user.status === "active" ? "active" : "suspended",
     created_at: toIso(user.created_at),
+    email_verified_at: toIso(user.email_verified_at ?? null),
     mfa_enabled: Boolean(user.totp_enabled_at),
   };
 }

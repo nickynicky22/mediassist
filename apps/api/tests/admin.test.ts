@@ -46,7 +46,6 @@ describe("administration", () => {
     expect(new Date(invitation.body.expires_at).getTime()).toBeGreaterThan(Date.now());
 
     const registered = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: invitation.body.code,
       username: "Invité",
       email: "invite@example.test",
       password: TEST_PASSWORD,
@@ -61,7 +60,6 @@ describe("administration", () => {
 
     expect(users.status).toBe(200);
     expect(users.body).toHaveLength(2);
-    expect(users.body.map((user: { slot: number }) => user.slot)).toEqual([1, 2]);
     expect(users.body.some((user: { email: string }) => user.email === "invite@example.test")).toBe(
       true,
     );

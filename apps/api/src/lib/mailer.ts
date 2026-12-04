@@ -84,6 +84,32 @@ Ce lien est valable <strong>30 minutes</strong> et ne peut être utilisé qu'une
   );
 }
 
+export async function sendVerificationEmail(
+  to: string,
+  username: string,
+  token: string,
+): Promise<boolean> {
+  const link = `${env.APP_PUBLIC_URL.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
+  const name = escapeHtml(username);
+
+  return send(
+    to,
+    "MediAssist — confirmez votre adresse email",
+    `Bonjour ${username},
+
+Votre compte MediAssist a été créé. Confirmez votre adresse email pour pouvoir poser des questions.
+Ce lien est valable 24 heures et ne peut être utilisé qu'une fois :
+${link}
+
+Si vous n'êtes pas à l'origine de cette inscription, ignorez cet email : aucun compte ne sera utilisé sans cette confirmation.`,
+    `<p>Bonjour ${name},</p>
+<p>Votre compte MediAssist a été créé. Confirmez votre adresse email pour pouvoir poser des questions.</p>
+<p><a href="${escapeHtml(link)}">Confirmer mon adresse email</a></p>
+<p>Ce lien est valable <strong>24 heures</strong> et ne peut être utilisé qu'une fois.</p>
+<p>Si vous n'êtes pas à l'origine de cette inscription, ignorez cet email.</p>`,
+  );
+}
+
 export async function sendInvitationEmail(
   to: string,
   code: string,

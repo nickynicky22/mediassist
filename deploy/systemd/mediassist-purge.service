@@ -1,0 +1,17 @@
+[Unit]
+Description=MediAssist — purge de rétention (jetons, journaux, conversations)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=mediassist
+Group=mediassist
+WorkingDirectory=/opt/mediassist
+Environment=APP_DIR=/opt/mediassist
+# Rétention des conversations en jours. 0 = conservation sans limite.
+Environment=RETENTION_CONVERSATION_DAYS=90
+ExecStart=/usr/bin/env npm run db:purge
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

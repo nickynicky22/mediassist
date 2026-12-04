@@ -13,32 +13,36 @@ import {
 import { audit } from "../lib/audit";
 import { isDuplicateKey, withTransaction } from "../lib/db";
 import { logger } from "../lib/logger";
-import { sendPasswordResetEmail } from "../lib/mailer";
+import { isDisposableEmail } from "../lib/email-policy";
+import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/mailer";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { serializeUser } from "../lib/serializers";
 import type { PublicUser } from "../types";
 import {
   bumpTokenVersion,
+  createEmailVerificationToken,
   createPasswordResetToken,
   createRefreshToken,
-  findInvitationForUpdate,
+  findEmailVerificationForUpdate,
   findPasswordResetForUpdate,
   findRefreshTokenForUpdate,
+  findUnverifiedUserByEmail,
   findUserByEmail,
   findUserById,
   insertUser,
-  markInvitationUsed,
+  markEmailVerificationUsed,
+  markEmailVerified,
   markLoginFailure,
   markLoginSuccess,
   markPasswordResetUsed,
   revokeAllRefreshTokens,
   revokeRefreshToken,
-  selectUsedSlotsForUpdate,
   updateUserProfile,
   type UserRow,
 } from "../repositories/users";
 
 const PASSWORD_RESET_TTL_MINUTES = 30;
+const EMAIL_VERIFICATION_TTL_HOURS = 24;
 
 export interface RequestMeta {
   ip?: string;
@@ -53,7 +57,6 @@ export interface AuthSession {
 }
 
 export interface RegisterInput {
-  invitation_code: string;
   username: string;
   email: string;
   password: string;
@@ -107,31 +110,19 @@ function lockSeconds(user: UserRow): number {
 }
 
 export async function register(input: RegisterInput, meta: RequestMeta): Promise<AuthSession> {
+  if (isDisposableEmail(input.email)) {
+    throw new AppError(
+      422,
+      "VALIDATION_ERROR",
+      "Cette adresse email n'est pas acceptée. Utilisez une adresse que vous consultez réellement.",
+    );
+  }
+
   const passwordHash = await hashPassword(input.password);
   const ipHash = hashIp(meta.ip);
   const userAgent = normalizeUserAgent(meta.userAgent);
 
   const result = await withTransaction(async (connection) => {
-    const invitation = await findInvitationForUpdate(connection, sha256(input.invitation_code));
-    if (!invitation) {
-      throw new AppError(409, "INVITATION_INVALID", "Code d'invitation invalide, utilisé ou expiré.");
-    }
-    if (invitation.email && invitation.email.toLowerCase() !== input.email) {
-      throw new AppError(409, "INVITATION_INVALID", "Ce code d'invitation ne correspond pas à cet email.");
-    }
-
-    const usedSlots = new Set(await selectUsedSlotsForUpdate(connection));
-    let slot: number | null = null;
-    for (const candidate of [1, 2, 3]) {
-      if (!usedSlots.has(candidate)) {
-        slot = candidate;
-        break;
-      }
-    }
-    if (slot === null) {
-      throw new AppError(409, "ACCOUNT_LIMIT_REACHED", "Les trois comptes du pilote existent déjà.");
-    }
-
     const existing = await findUserByEmail(input.email, connection);
     if (existing) {
       throw new AppError(409, "CONFLICT", "Cet email est déjà associé à un compte.");
@@ -140,7 +131,6 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
     let userId: string;
     try {
       userId = await insertUser(connection, {
-        slot,
         username: input.username,
         email: input.email,
         passwordHash,
@@ -149,14 +139,7 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
       if (isDuplicateKey(error, "uq_users_email")) {
         throw new AppError(409, "CONFLICT", "Cet email est déjà associé à un compte.");
       }
-      if (isDuplicateKey(error, "uq_users_slot")) {
-        throw new AppError(409, "ACCOUNT_LIMIT_REACHED", "Les trois comptes du pilote existent déjà.");
-      }
       throw error;
-    }
-
-    if (!(await markInvitationUsed(connection, invitation.id))) {
-      throw new AppError(409, "INVITATION_INVALID", "Ce code d'invitation a déjà été utilisé.");
     }
 
     const user = await findUserById(userId, connection);
@@ -182,10 +165,66 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
     resourceType: "user",
     resourceId: String(result.user.id),
     ipHash,
-    metadata: { slot: result.user.slot },
   });
 
+  // L'échec d'envoi ne bloque pas l'inscription : le compte existe, l'utilisateur
+  // peut demander un nouveau lien depuis l'application.
+  await issueEmailVerification(result.user);
+
   return buildSession(result.user, result.refreshToken);
+}
+
+async function issueEmailVerification(user: UserRow): Promise<boolean> {
+  const token = randomBytes(32).toString("base64url");
+
+  await withTransaction(async (connection) => {
+    await createEmailVerificationToken(connection, {
+      userId: String(user.id),
+      tokenHash: sha256(token),
+      expiresAt: new Date(Date.now() + EMAIL_VERIFICATION_TTL_HOURS * 60 * 60 * 1000),
+    });
+  });
+
+  const emailSent = await sendVerificationEmail(user.email, user.username, token);
+  logger.info({ userId: String(user.id), emailSent }, "email_verification_requested");
+  return emailSent;
+}
+
+/** Consomme un lien de vérification : jeton à usage unique, 24 h de validité. */
+export async function verifyEmail(token: string): Promise<void> {
+  let userId = "";
+
+  await withTransaction(async (connection) => {
+    const stored = await findEmailVerificationForUpdate(connection, sha256(token));
+    if (!stored) {
+      throw new AppError(
+        422,
+        "VALIDATION_ERROR",
+        "Lien de vérification invalide ou expiré. Demandez un nouvel envoi.",
+      );
+    }
+
+    await markEmailVerificationUsed(connection, String(stored.id));
+    userId = String(stored.user_id);
+  });
+
+  await markEmailVerified(userId);
+  await audit({
+    actorId: userId,
+    action: "auth.email_verified",
+    resourceType: "user",
+    resourceId: userId,
+  });
+}
+
+/**
+ * Renvoie un lien de vérification. La réponse est identique que l'adresse existe
+ * ou non : elle ne doit pas révéler quels emails sont inscrits.
+ */
+export async function resendVerification(email: string): Promise<void> {
+  const user = await findUnverifiedUserByEmail(email);
+  if (!user) return;
+  await issueEmailVerification(user);
 }
 
 export async function login(input: LoginInput, meta: RequestMeta): Promise<LoginResult> {

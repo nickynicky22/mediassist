@@ -10,11 +10,9 @@ export const emailSchema = z
 
 export const passwordSchema = z.string().min(12).max(128);
 export const usernameSchema = z.string().trim().min(2).max(60);
-export const invitationCodeSchema = z.string().trim().min(8).max(64);
 export const conversationIdSchema = z.string().regex(/^\d{1,20}$/, "Identifiant invalide.");
 
 export const registerSchema = z.object({
-  invitation_code: invitationCodeSchema,
   username: usernameSchema,
   email: emailSchema,
   password: passwordSchema,
@@ -31,6 +29,10 @@ export const refreshSchema = z.object({
 
 export const forgotPasswordSchema = z.object({
   email: emailSchema,
+});
+
+export const verifyEmailSchema = z.object({
+  token: z.string().min(20).max(512),
 });
 
 export const resetPasswordSchema = z.object({

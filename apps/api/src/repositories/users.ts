@@ -5,7 +5,6 @@ import type { UserRole, UserStatus } from "../types";
 
 export interface UserRow extends RowDataPacket {
   id: string;
-  slot: number | null;
   username: string;
   email: string;
   password_hash: string;
@@ -51,13 +50,16 @@ export interface PasswordResetRow extends RowDataPacket {
   created_at: Date;
 }
 
-export interface SlotRow extends RowDataPacket {
-  slot: number;
+export interface EmailVerificationRow extends RowDataPacket {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  expires_at: Date;
+  used_at: Date | null;
 }
 
 export interface AdminUserRow extends RowDataPacket {
   id: string;
-  slot: number | null;
   username: string;
   email: string;
   role: UserRole;
@@ -97,12 +99,17 @@ export async function findUserByIdForUpdate(
 
 export async function insertUser(
   connection: PoolConnection,
-  input: { slot: number; username: string; email: string; passwordHash: string; role?: UserRole },
+  input: {
+    username: string;
+    email: string;
+    passwordHash: string;
+    role?: UserRole;
+  },
 ): Promise<string> {
   const [result] = await connection.execute<ResultSetHeader>(
-    `INSERT INTO users (slot, username, email, password_hash, role)
-     VALUES (?, ?, ?, ?, ?)`,
-    [input.slot, input.username, input.email, input.passwordHash, input.role ?? "patient"],
+    `INSERT INTO users (username, email, password_hash, role)
+     VALUES (?, ?, ?, ?)`,
+    [input.username, input.email, input.passwordHash, input.role ?? "patient"],
   );
   return String(result.insertId);
 }
@@ -158,10 +165,10 @@ export async function updateUserProfile(
 
 export async function listUsers(limit: number): Promise<AdminUserRow[]> {
   return query<AdminUserRow[]>(
-    `SELECT id, slot, username, email, role, status, created_at, last_login_at, locked_until
+    `SELECT id, username, email, role, status, created_at, last_login_at, locked_until
      FROM users
      WHERE status <> 'deleted'
-     ORDER BY slot IS NULL, slot ASC, id ASC
+     ORDER BY id ASC
      LIMIT ?`,
     [limit],
   );
@@ -210,13 +217,6 @@ export async function insertInvitation(input: {
 export async function deleteUser(userId: string): Promise<boolean> {
   const result = await execute("DELETE FROM users WHERE id = ?", [userId]);
   return result.affectedRows > 0;
-}
-
-export async function selectUsedSlotsForUpdate(connection: PoolConnection): Promise<number[]> {
-  const [rows] = await connection.query<SlotRow[]>(
-    "SELECT slot FROM users WHERE slot IS NOT NULL ORDER BY slot FOR UPDATE",
-  );
-  return rows.map((row) => Number(row.slot));
 }
 
 export async function findInvitationForUpdate(
@@ -333,4 +333,62 @@ export async function markPasswordResetUsed(
     "UPDATE password_reset_tokens SET used_at = UTC_TIMESTAMP() WHERE id = ?",
     [tokenId],
   );
+}
+
+// ---------------------------------------------------------------------------
+// Vérification de l'adresse email
+// ---------------------------------------------------------------------------
+
+export async function createEmailVerificationToken(
+  connection: PoolConnection,
+  input: { userId: string; tokenHash: string; expiresAt: Date },
+): Promise<void> {
+  // Un seul jeton actif par compte : les précédents sont invalidés.
+  await connection.execute(
+    "UPDATE email_verification_tokens SET used_at = UTC_TIMESTAMP() WHERE user_id = ? AND used_at IS NULL",
+    [input.userId],
+  );
+  await connection.execute(
+    "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
+    [input.userId, input.tokenHash, input.expiresAt],
+  );
+}
+
+export async function findEmailVerificationForUpdate(
+  connection: PoolConnection,
+  tokenHash: string,
+): Promise<EmailVerificationRow | null> {
+  const [rows] = await connection.query<EmailVerificationRow[]>(
+    `SELECT id, user_id, token_hash, expires_at, used_at
+     FROM email_verification_tokens
+     WHERE token_hash = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP()
+     LIMIT 1 FOR UPDATE`,
+    [tokenHash],
+  );
+  return rows[0] ?? null;
+}
+
+export async function markEmailVerificationUsed(
+  connection: PoolConnection,
+  tokenId: string,
+): Promise<void> {
+  await connection.execute(
+    "UPDATE email_verification_tokens SET used_at = UTC_TIMESTAMP() WHERE id = ? AND used_at IS NULL",
+    [tokenId],
+  );
+}
+
+export async function markEmailVerified(userId: string): Promise<void> {
+  await execute(
+    "UPDATE users SET email_verified_at = UTC_TIMESTAMP() WHERE id = ? AND email_verified_at IS NULL",
+    [userId],
+  );
+}
+
+export async function findUnverifiedUserByEmail(email: string): Promise<UserRow | null> {
+  const rows = await query<UserRow[]>(
+    "SELECT * FROM users WHERE email = ? AND email_verified_at IS NULL AND status = 'active' LIMIT 1",
+    [email],
+  );
+  return rows[0] ?? null;
 }

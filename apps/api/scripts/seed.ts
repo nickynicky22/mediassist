@@ -9,16 +9,15 @@ import { connect, requireDatabaseUrl } from "./db-connection";
 const DEMO_INVITATION = "MEDIASSIST-DEMO-2026";
 
 interface DemoAccount {
-  slot: number;
   username: string;
   email: string;
   role: "patient" | "admin";
 }
 
 const ACCOUNTS: DemoAccount[] = [
-  { slot: 1, username: "Admin", email: "admin@mediassist.local", role: "admin" },
-  { slot: 2, username: "Awa", email: "patient1@mediassist.local", role: "patient" },
-  { slot: 3, username: "Koffi", email: "patient2@mediassist.local", role: "patient" },
+  { username: "Admin", email: "admin@mediassist.local", role: "admin" },
+  { username: "Awa", email: "patient1@mediassist.local", role: "patient" },
+  { username: "Koffi", email: "patient2@mediassist.local", role: "patient" },
 ];
 
 function sha256(value: string): string {
@@ -41,8 +40,8 @@ async function main(): Promise<void> {
 
     for (const account of ACCOUNTS) {
       const [existing] = await connection.query<RowDataPacket[]>(
-        "SELECT id FROM users WHERE email = ? OR slot = ? LIMIT 1",
-        [account.email, account.slot],
+        "SELECT id FROM users WHERE email = ? LIMIT 1",
+        [account.email],
       );
 
       if (existing.length > 0) {
@@ -53,9 +52,9 @@ async function main(): Promise<void> {
       }
 
       const [result] = await connection.execute<ResultSetHeader>(
-        `INSERT INTO users (slot, username, email, password_hash, role, email_verified_at)
-         VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
-        [account.slot, account.username, account.email, passwordHash, account.role],
+        `INSERT INTO users (username, email, password_hash, role, email_verified_at)
+         VALUES (?, ?, ?, ?, UTC_TIMESTAMP())`,
+        [account.username, account.email, passwordHash, account.role],
       );
       const userId = String(result.insertId);
       userIds.set(account.email, userId);

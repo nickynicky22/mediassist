@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { env } from "./config/env";
 import { AppError } from "./errors";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { metricsMiddleware } from "./lib/metrics";
 import { requestId } from "./middleware/request-id";
 import { requestLogger } from "./middleware/request-logger";
 import { adminRouter } from "./routes/admin";
@@ -13,6 +14,7 @@ import { authRouter } from "./routes/auth";
 import { chatRouter } from "./routes/chat";
 import { consentsRouter } from "./routes/consents";
 import { healthRouter } from "./routes/health";
+import { metricsRouter } from "./routes/metrics";
 import { profileRouter } from "./routes/profile";
 
 const FORBIDDEN_METHODS = new Set(["TRACE", "TRACK", "CONNECT"]);
@@ -112,6 +114,7 @@ export function createApp(): Express {
   app.use(express.json({ limit: "8kb", strict: true, type: "application/json" }));
   app.use(requestId);
   app.use(requestLogger);
+  app.use(metricsMiddleware);
 
   app.use((req, res, next) => {
     // Le front et les fichiers statiques ont leur propre politique de cache.
@@ -125,6 +128,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/v1/health", healthRouter);
+  app.use("/api/v1/metrics", metricsRouter);
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/consents", consentsRouter);
   app.use("/api/v1/chat", chatRouter);

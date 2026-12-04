@@ -35,6 +35,11 @@ const envSchema = z.object({
   INTERNAL_SERVICE_TOKEN: z.string().min(16, "INTERNAL_SERVICE_TOKEN doit contenir au moins 16 caractères"),
   AI_SERVICE_URL: z.string().refine(isUrl, "AI_SERVICE_URL doit être une URL valide"),
   CORS_ORIGIN: z.string().default("*"),
+  // Jeton de scrape des métriques. Sans lui, /api/v1/metrics répond 404.
+  METRICS_TOKEN: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(16, "METRICS_TOKEN doit contenir au moins 16 caractères").optional(),
+  ),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
   APP_PUBLIC_URL: z.string().refine(isUrl, "APP_PUBLIC_URL doit être une URL valide").default("http://localhost:8081"),
   MAIL_FROM: z.string().default("MediAssist <no-reply@mediassist.local>"),

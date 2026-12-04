@@ -7,7 +7,6 @@ import {
   bearer,
   cookieFrom,
   countRows,
-  createInvitation,
   csrfToken,
   registerUser,
   resetDatabase,
@@ -27,12 +26,8 @@ afterAll(async () => {
 });
 
 describe("POST /auth/register", () => {
-  it("crée un compte avec une invitation valide et renvoie une session", async () => {
-    const code = "invitation-register-01";
-    await createInvitation(code);
-
+  it("crée un compte sans invitation et renvoie une session", async () => {
     const response = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: code,
       username: "Awa",
       email: "Awa@Example.test",
       password: TEST_PASSWORD,
@@ -48,38 +43,11 @@ describe("POST /auth/register", () => {
     expect(await countRows("users")).toBe(1);
   });
 
-  it("refuse une invitation déjà utilisée", async () => {
-    const code = "invitation-single-use";
-    await createInvitation(code);
-
-    const first = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: code,
-      username: "Premier",
-      email: "premier@example.test",
-      password: TEST_PASSWORD,
-    });
-    expect(first.status).toBe(201);
-
-    const second = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: code,
-      username: "Second",
-      email: "second@example.test",
-      password: TEST_PASSWORD,
-    });
-
-    expect(second.status).toBe(409);
-    expect(second.body.error.code).toBe("INVITATION_INVALID");
-  });
-
   it("refuse un email déjà utilisé", async () => {
     const first = await registerUser(app, { email: "doublon@example.test" });
     expect(first.user.email).toBe("doublon@example.test");
 
-    const code = "invitation-doublon-02";
-    await createInvitation(code);
-
     const response = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: code,
       username: "Autre",
       email: "doublon@example.test",
       password: TEST_PASSWORD,
@@ -89,24 +57,19 @@ describe("POST /auth/register", () => {
     expect(response.body.error.code).toBe("CONFLICT");
   });
 
-  it("refuse le quatrième compte du pilote", async () => {
-    await registerUser(app, { email: "un@example.test" });
-    await registerUser(app, { email: "deux@example.test" });
-    await registerUser(app, { email: "trois@example.test" });
-
-    const code = "invitation-quatrieme";
-    await createInvitation(code);
+  it("accepte plusieurs inscriptions sans plafond de comptes", async () => {
+    for (const email of ["un@example.test", "deux@example.test", "trois@example.test"]) {
+      await registerUser(app, { email });
+    }
 
     const response = await request(app).post("/api/v1/auth/register").send({
-      invitation_code: code,
       username: "Quatre",
       email: "quatre@example.test",
       password: TEST_PASSWORD,
     });
 
-    expect(response.status).toBe(409);
-    expect(response.body.error.code).toBe("ACCOUNT_LIMIT_REACHED");
-    expect(await countRows("users")).toBe(3);
+    expect(response.status).toBe(201);
+    expect(await countRows("users")).toBe(4);
   });
 });
 

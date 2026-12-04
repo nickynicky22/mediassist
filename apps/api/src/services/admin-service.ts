@@ -27,7 +27,6 @@ import {
 
 export interface AdminUserView {
   id: string;
-  slot: number | null;
   username: string;
   email: string;
   role: string;
@@ -61,7 +60,6 @@ export interface AiConfigView {
 function view(row: AdminUserRow): AdminUserView {
   return {
     id: String(row.id),
-    slot: row.slot,
     username: row.username,
     email: row.email,
     role: row.role,
@@ -282,7 +280,6 @@ export async function usage(date: string | undefined, limit: number) {
     date: day,
     items: rows.map((row) => ({
       user_id: String(row.user_id),
-      slot: row.slot,
       username: row.username,
       email: row.email,
       request_count: Number(row.request_count),

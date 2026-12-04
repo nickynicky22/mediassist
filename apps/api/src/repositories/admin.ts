@@ -15,7 +15,6 @@ export interface MetricsRow extends RowDataPacket {
 
 export interface UsageRow extends RowDataPacket {
   user_id: string;
-  slot: number | null;
   username: string;
   email: string;
   request_count: number;
@@ -63,12 +62,12 @@ export async function getMetrics(): Promise<MetricsRow> {
 
 export async function listUsage(date: string, limit: number): Promise<UsageRow[]> {
   return query<UsageRow[]>(
-    `SELECT u.id AS user_id, u.slot, u.username, u.email,
+    `SELECT u.id AS user_id, u.username, u.email,
             COALESCE(l.request_count, 0) AS request_count
      FROM users u
      LEFT JOIN usage_limits l ON l.user_id = u.id AND l.period_date = ?
      WHERE u.status <> 'deleted'
-     ORDER BY u.slot IS NULL, u.slot ASC, u.id ASC
+     ORDER BY u.id ASC
      LIMIT ?`,
     [date, limit],
   );

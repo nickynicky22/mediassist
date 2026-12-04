@@ -34,6 +34,20 @@ const STATEMENTS: Array<{ label: string; sql: string }> = [
   },
 ];
 
+/**
+ * Rétention des conversations : désactivée par défaut (0). Une valeur positive
+ * supprime les conversations inactives depuis ce nombre de jours, et leurs
+ * messages par cascade.
+ */
+const conversationRetentionDays = Number(process.env.RETENTION_CONVERSATION_DAYS ?? "0");
+if (Number.isInteger(conversationRetentionDays) && conversationRetentionDays > 0) {
+  STATEMENTS.push({
+    label: "conversations",
+    sql: `DELETE FROM conversations
+          WHERE updated_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL ${conversationRetentionDays} DAY)`,
+  });
+}
+
 async function main(): Promise<void> {
   const connection = await connect(requireDatabaseUrl());
 

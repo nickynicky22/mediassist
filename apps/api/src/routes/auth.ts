@@ -17,6 +17,7 @@ import {
   mfaVerifySchema,
   registerSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from "../schemas";
 import {
   forgotPassword,
@@ -25,7 +26,9 @@ import {
   logout,
   refreshSession,
   register,
+  resendVerification,
   resetPassword,
+  verifyEmail,
   type AuthSession,
 } from "../services/auth-service";
 import {
@@ -95,6 +98,20 @@ const resetLimit = rateLimit({
   windowMs: 60 * 60 * 1000,
   key: (req) => `reset:ip:${req.ip ?? "unknown"}`,
   message: "Trop de demandes de réinitialisation. Réessayez plus tard.",
+});
+
+const verifyEmailLimit = rateLimit({
+  limit: 15,
+  windowMs: 15 * 60 * 1000,
+  key: (req) => `verify-email:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de tentatives de vérification. Réessayez dans quelques minutes.",
+});
+
+const resendVerificationLimit = rateLimit({
+  limit: 3,
+  windowMs: 60 * 60 * 1000,
+  key: (req) => `resend-verification:${bodyEmail(req.body)}`,
+  message: "Trop de demandes d'envoi. Réessayez plus tard.",
 });
 
 /** Un code TOTP se devine en quelques essais : la vérification est strictement limitée. */
@@ -187,6 +204,18 @@ authRouter.post("/logout", requireAuth, requireCsrf, async (_req, res) => {
 
   clearRefreshCookie(res);
   res.status(204).end();
+});
+
+authRouter.post("/verify-email", verifyEmailLimit, async (req, res) => {
+  const body = verifyEmailSchema.parse(req.body);
+  await verifyEmail(body.token);
+  res.status(200).json({ status: "verified" });
+});
+
+authRouter.post("/resend-verification", resendVerificationLimit, async (req, res) => {
+  const body = forgotPasswordSchema.parse(req.body);
+  await resendVerification(body.email);
+  res.status(202).json({ status: "accepted" });
 });
 
 authRouter.post("/forgot-password", forgotLimit, async (req, res) => {

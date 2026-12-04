@@ -7,6 +7,9 @@ import "./index.css";
 const root = document.getElementById("root");
 if (!root) throw new Error("Élément racine introuvable.");
 
+// Le splash statique de index.html laisse place au rendu React.
+document.getElementById("boot-splash")?.remove();
+
 createRoot(root).render(
   <StrictMode>
     <ErrorBoundary>

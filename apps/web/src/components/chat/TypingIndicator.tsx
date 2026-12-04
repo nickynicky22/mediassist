@@ -10,8 +10,8 @@ export function TypingIndicator() {
       role="status"
       aria-label="MediAssist prépare une réponse"
     >
-      <BrandMark className="size-9 rounded-xl" />
-      <div className="rounded-2xl rounded-tl-md border border-line bg-surface px-4 py-3 shadow-soft">
+      <BrandMark className="size-9 rounded-md" />
+      <div className="rounded-lg rounded-tl-md border border-line bg-surface px-4 py-3 ">
         <div className="flex items-center gap-1.5">
           {[0, 1, 2].map((index) => (
             <motion.span
@@ -21,7 +21,7 @@ export function TypingIndicator() {
               transition={{ duration: 1.1, repeat: Infinity, delay: index * 0.14 }}
             />
           ))}
-          <span className="ml-1.5 text-[11.5px] font-medium text-muted">
+          <span className="ml-1.5 text-caption font-medium text-muted">
             Réponse prudente en préparation…
           </span>
         </div>

@@ -18,15 +18,51 @@
   --color-info: #1d4e89;
   --color-info-soft: #eaf2fb;
 
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Trois familles, trois rôles : éditorial, interface, données.
+     Fraunces (serif variable, axes opsz + SOFT + WONK) porte les titres :
+     contraste fort, formes un peu étranges, lisibles à 4 rem comme à 1,5 rem.
+     Instrument Sans (grotesque variable) porte l'interface : plus étroite et
+     plus neutre qu'Inter, elle laisse la vedette au serif.
+     JetBrains Mono reste réservé aux chiffres, identifiants et versions. */
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-card: 1rem;
-  --radius-sheet: 1.5rem;
+  /* Quatre rayons, pas un de plus. */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-card: 14px;
+  --radius-sheet: 14px;
 
-  --shadow-soft: 0 4px 16px -2px rgba(37, 55, 70, 0.06);
-  --shadow-float: 0 16px 40px -8px rgba(37, 55, 70, 0.12);
-  --shadow-glow: 0 24px 60px -20px rgba(15, 95, 88, 0.35);
+  /* Échelle typographique : neuf pas, aucun pixel improvisé. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.4rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.65rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.6rem;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.9rem;
+  --text-display: 2rem;
+  --text-display--line-height: 2.4rem;
+  /* Les deux pas d'affichage suivent la largeur : un seul titre, aucune
+     taille intermédiaire improvisée au cas par cas. */
+  --text-hero: clamp(2.25rem, 4.4vw, 3.25rem);
+  --text-hero--line-height: 1.08;
+  --text-mega: clamp(2.75rem, 6.6vw, 4.75rem);
+  --text-mega--line-height: 1.02;
+
+  /* Une ombre, pour les surfaces réellement flottantes (dialogue, menu). */
+  --shadow-overlay: 0 18px 48px -12px rgb(37 55 70 / 0.18);
+  --: 0 0 #0000;
+  --: 0 0 #0000;
+  --: 0 0 #0000;
 }
 
 @layer base {
@@ -55,21 +91,46 @@
   h3,
   h4 {
     @apply font-display;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-optical-sizing: auto;
     text-wrap: balance;
+  }
+
+  /* Fraunces porte un axe optique : les grands titres resserrent leurs
+     empattements, les petits les ouvrent. On ne force rien d'autre. */
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  .ligatures-editorial {
+    font-variant-ligatures: common-ligatures discretionary-ligatures;
+  }
+
+  /* Les chiffres de quota, d'identifiant et de version ne dansent pas. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer components {
+  /* Une carte = un filet de 1 px. Pas d'ombre, pas de soulèvement au survol. */
   .surface {
-    @apply rounded-card border border-line bg-surface shadow-soft;
+    @apply rounded-lg border border-line bg-surface;
   }
 
-  .eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-primary-soft bg-primary-mist px-3 py-1 text-[12px] font-semibold tracking-wide text-primary uppercase;
+  /* Légende éditoriale de section : un filet, un mot, jamais une pastille. */
+  .section-label {
+    @apply flex items-center gap-3 text-caption font-semibold tracking-[0.12em] text-muted uppercase;
+  }
+
+  .section-label::before {
+    content: "";
+    @apply h-px w-6 shrink-0 bg-line;
   }
 
   .prose-answer {
-    @apply text-[15px] leading-7 text-muted;
+    @apply text-base leading-7 text-muted;
   }
 
   .prose-answer strong {
@@ -77,11 +138,20 @@
   }
 }
 
-@utility ambient-glow {
-  background-image:
-    radial-gradient(60% 55% at 8% 0%, rgba(220, 239, 234, 0.9), transparent 70%),
-    radial-gradient(45% 45% at 95% 8%, rgba(153, 242, 231, 0.28), transparent 70%),
-    radial-gradient(50% 50% at 50% 100%, rgba(220, 239, 234, 0.45), transparent 75%);
+/* Entrée de page : un souffle de 6 px, une seule fois, jamais au défilement. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility page-enter {
+  animation: page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @utility scrollbar-none {
@@ -93,6 +163,55 @@
 
 @utility text-balance {
   text-wrap: balance;
+}
+
+::selection {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+
+/* Barres de défilement fines : visibles au survol seulement. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover {
+  scrollbar-color: color-mix(in oklab, var(--color-muted) 35%, transparent) transparent;
+}
+
+/* Impression : une page de lecture, pas une copie de l'interface. */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  header,
+  nav,
+  footer,
+  aside,
+  button {
+    display: none !important;
+  }
+
+  .surface {
+    border-color: #d8d8d8;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -107,5 +226,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Aucun élément ne doit rester invisible : les entrées finissent affichées. */
+  .page-enter {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

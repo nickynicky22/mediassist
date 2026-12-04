@@ -1,9 +1,18 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./src/test/setup.ts"],
+    css: false,
+    /* Les scénarios Playwright de e2e/ ont leur propre lanceur. */
+    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+  },
   build: {
     rollupOptions: {
       output: {

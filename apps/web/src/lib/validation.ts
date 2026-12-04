@@ -25,14 +25,6 @@ export function usernameError(value: string): string | null {
   return null;
 }
 
-export function invitationError(value: string): string | null {
-  const code = value.trim();
-  if (!code) return "Saisissez le code fourni par l'administrateur.";
-  if (code.length < 8) return "Ce code est trop court.";
-  if (code.length > 64) return "Ce code est trop long.";
-  return null;
-}
-
 export function newPasswordError(value: string): string | null {
   if (!value) return "Choisissez un mot de passe.";
   if (value.length < 12) return "12 caractères minimum.";

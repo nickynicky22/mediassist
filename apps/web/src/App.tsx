@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
-import { Brand } from "./components/Brand";
+import { BootScreen } from "./components/BootScreen";
 import { Button } from "./components/ui/Button";
 import { ToastProvider } from "./components/ui/Toast";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -12,33 +12,18 @@ import { ForgotPassword } from "./pages/ForgotPassword";
 import { History } from "./pages/History";
 import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
+import { MentionsLegales } from "./pages/MentionsLegales";
 import { Privacy } from "./pages/Privacy";
 import { Profile } from "./pages/Profile";
 import { Register } from "./pages/Register";
 import { ResetPassword } from "./pages/ResetPassword";
-
-function FullScreenLoader() {
-  return (
-    <div className="grid min-h-dvh place-items-center bg-canvas">
-      <div className="flex flex-col items-center gap-4">
-        <Brand />
-        <div
-          className="h-1 w-24 overflow-hidden rounded-full bg-primary-soft"
-          role="status"
-          aria-label="Chargement"
-        >
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
-        </div>
-      </div>
-    </div>
-  );
-}
+import { VerifyEmail } from "./pages/VerifyEmail";
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <FullScreenLoader />;
+  if (loading) return <BootScreen />;
   if (!user) {
     return (
       <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />
@@ -52,11 +37,18 @@ function NotFound() {
   return (
     <div className="grid min-h-dvh place-items-center bg-canvas px-5">
       <div className="surface max-w-md p-8 text-center">
-        <p className="font-display text-[40px] font-extrabold text-primary-soft">404</p>
-        <h1 className="mt-2 font-display text-[22px] font-bold text-primary-deep">
+        <p className="font-display text-hero font-extrabold text-primary-soft">404</p>
+        <img
+          src="/photos/p5-salle-vide.webp"
+          alt="Salle d'attente vide, une chaise et la lumière d'une fenêtre"
+          width={1200}
+          height={896}
+          className="mt-4 h-32 w-full rounded-md object-cover object-center"
+        />
+        <h1 className="mt-4 font-display text-heading font-bold text-primary-deep">
           Cette page n'existe pas
         </h1>
-        <p className="mt-2 text-[13.5px] leading-6 text-muted">
+        <p className="mt-2 text-body leading-6 text-muted">
           Le lien est peut-être incomplet, ou la page a été déplacée.
         </p>
         <div className="mt-5 flex justify-center gap-2">
@@ -91,6 +83,8 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/mentions-legales" element={<MentionsLegales />} />
 
             <Route
               path="/app"

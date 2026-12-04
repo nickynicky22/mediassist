@@ -1,13 +1,19 @@
+import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
+import { EASE, SPRING } from "../lib/motion";
 import {
   Compass,
   LogOut,
+  MailWarning,
   MessageSquarePlus,
   MessagesSquare,
   ShieldCheck,
   SlidersHorizontal,
   UserRound,
 } from "lucide-react";
+import { api } from "../lib/api";
 import { Brand } from "./Brand";
 import { useAuth } from "../context/AuthContext";
 import { useConversations } from "../context/ConversationsContext";
@@ -42,7 +48,7 @@ function Sidebar() {
   }
 
   return (
-    <aside className="hidden w-[288px] shrink-0 flex-col border-r border-line bg-surface/80 backdrop-blur-xl lg:flex">
+    <aside className="hidden w-[288px] shrink-0 flex-col border-r border-line bg-surface lg:flex">
       <div className="px-5 pt-6 pb-4">
         <Brand to="/app/chat" />
       </div>
@@ -50,7 +56,7 @@ function Sidebar() {
       <div className="px-4">
         <NavLink
           to="/app/chat"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[14px] font-semibold text-white shadow-[0_10px_24px_-14px_rgba(15,95,88,0.9)] transition-colors hover:bg-primary-deep"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 text-body font-semibold text-white transition-colors hover:bg-primary-deep"
         >
           <MessageSquarePlus aria-hidden="true" className="size-4" />
           Nouvelle question
@@ -58,7 +64,7 @@ function Sidebar() {
       </div>
 
       <div className="mt-6 flex min-h-0 flex-1 flex-col">
-        <p className="px-5 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
+        <p className="px-5 pb-2 text-caption font-semibold tracking-[0.14em] text-muted uppercase">
           Conversations récentes
         </p>
         <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto px-2">
@@ -71,14 +77,19 @@ function Sidebar() {
           )}
 
           {!loading && items.length === 0 && (
-            <p className="px-3 py-3 text-[13px] leading-5 text-muted">
+            <p className="px-3 py-3 text-body leading-5 text-muted">
               Vos échanges apparaîtront ici. Posez une première question pour commencer.
             </p>
           )}
 
           <ul className="space-y-0.5">
-            {items.slice(0, 12).map((item) => (
-              <li key={item.id}>
+            {items.slice(0, 12).map((item, index) => (
+              <motion.li
+                key={item.id}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.24, ease: EASE, delay: Math.min(index, 6) * 0.03 }}
+              >
                 <NavLink
                   to={`/app/chat/${item.id}`}
                   className={cn(
@@ -88,12 +99,12 @@ function Sidebar() {
                       : "text-ink/85 hover:bg-canvas",
                   )}
                 >
-                  <span className="line-clamp-1 block text-[13.5px] font-medium">{item.title}</span>
-                  <span className="mt-0.5 block text-[11.5px] text-muted">
+                  <span className="line-clamp-1 block text-body font-medium">{item.title}</span>
+                  <span className="mt-0.5 block text-caption text-muted">
                     {formatDate(item.updated_at)}
                   </span>
                 </NavLink>
-              </li>
+              </motion.li>
             ))}
           </ul>
         </div>
@@ -108,15 +119,24 @@ function Sidebar() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors",
-                    isActive
-                      ? "bg-primary-mist text-primary-deep"
-                      : "text-muted hover:bg-canvas hover:text-ink",
+                    "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors",
+                    isActive ? "text-primary-deep" : "text-muted hover:bg-canvas hover:text-ink",
                   )
                 }
               >
-                <item.icon aria-hidden="true" className="size-4" />
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="sidebar-active"
+                        className="absolute inset-0 rounded-lg bg-primary-mist"
+                        transition={SPRING}
+                      />
+                    )}
+                    <item.icon aria-hidden="true" className="relative size-4" />
+                    <span className="relative">{item.label}</span>
+                  </>
+                )}
               </NavLink>
             </li>
           ))}
@@ -125,29 +145,38 @@ function Sidebar() {
               to="/app/privacy"
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors",
-                  isActive
-                    ? "bg-primary-mist text-primary-deep"
-                    : "text-muted hover:bg-canvas hover:text-ink",
+                  "relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-body font-medium transition-colors",
+                  isActive ? "text-primary-deep" : "text-muted hover:bg-canvas hover:text-ink",
                 )
               }
             >
-              <ShieldCheck aria-hidden="true" className="size-4" />
-              Confidentialité
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active"
+                      className="absolute inset-0 rounded-lg bg-primary-mist"
+                      transition={SPRING}
+                    />
+                  )}
+                  <ShieldCheck aria-hidden="true" className="relative size-4" />
+                  <span className="relative">Confidentialité</span>
+                </>
+              )}
             </NavLink>
           </li>
         </ul>
       </nav>
 
       <div className="border-t border-line p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-canvas px-3 py-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-deep">
+        <div className="flex items-center gap-3 rounded-md bg-canvas px-3 py-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-small font-bold text-primary-deep">
             {initials(user?.username ?? "?")}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-ink">{user?.username}</p>
-            <p className="truncate text-[11px] text-muted">
-              {user?.role === "admin" ? "Administrateur" : "Compte pilote"}
+            <p className="truncate text-body font-semibold text-ink">{user?.username}</p>
+            <p className="truncate text-caption text-muted">
+              {user?.role === "admin" ? "Administrateur" : "Compte patient"}
             </p>
           </div>
           <button
@@ -165,15 +194,57 @@ function Sidebar() {
   );
 }
 
+function UnverifiedBanner() {
+  const { user } = useAuth();
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  if (!user || user.email_verified_at) return null;
+
+  async function resend() {
+    if (!user) return;
+    setState("sending");
+    try {
+      await api.resendVerification(user.email);
+      setState("sent");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-warn-soft px-4 py-2 text-small text-warn">
+      <MailWarning aria-hidden="true" className="size-4 shrink-0" />
+      <p className="min-w-0 flex-1">
+        Adresse email non confirmée pour <span className="font-semibold">{user.email}</span>. Les
+        questions restent bloquées tant qu'elle n'est pas vérifiée.
+      </p>
+      <button
+        type="button"
+        onClick={() => void resend()}
+        disabled={state === "sending" || state === "sent"}
+        className="font-semibold underline underline-offset-4 hover:no-underline disabled:opacity-70"
+      >
+        {state === "sent"
+          ? "Lien envoyé"
+          : state === "sending"
+            ? "Envoi…"
+            : state === "error"
+              ? "Réessayer"
+              : "Renvoyer le lien"}
+      </button>
+    </div>
+  );
+}
+
 function MobileHeader() {
   const { user } = useAuth();
   return (
-    <header className="flex items-center justify-between border-b border-line bg-surface/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+    <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-3 lg:hidden">
       <Brand to="/app/chat" />
       <NavLink
         to="/app/profile"
         aria-label="Mon profil"
-        className="grid size-10 place-items-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-deep"
+        className="grid size-10 place-items-center rounded-full bg-primary-soft text-small font-bold text-primary-deep"
       >
         {initials(user?.username ?? "?")}
       </NavLink>
@@ -188,7 +259,7 @@ function MobileNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className={items.length > 4 ? "grid grid-cols-5" : "grid grid-cols-4"}>
         {items.map((item) => (
@@ -198,7 +269,7 @@ function MobileNav() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
+                  "flex min-h-16 flex-col items-center justify-center gap-1 text-caption font-medium transition-colors",
                   isActive ? "text-primary-deep" : "text-muted hover:text-ink",
                 )
               }
@@ -210,6 +281,29 @@ function MobileNav() {
         ))}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * Changement d'écran : un souffle de 6 px, jamais plus.
+ * Les conversations d'un même fil (`/app/chat/:id`) partagent la même clé :
+ * ouvrir un fil voisin ne remonte pas l'écran ni ne recharge l'historique.
+ */
+function PageFrame({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
+  const group = location.pathname.startsWith("/app/chat") ? "/app/chat" : location.pathname;
+
+  return (
+    <motion.div
+      key={group}
+      className="h-full"
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: EASE }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -225,8 +319,11 @@ function ShellBody() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
+        <UnverifiedBanner />
         <main id="main-content" className="min-h-0 flex-1 overflow-hidden">
-          <Outlet />
+          <PageFrame>
+            <Outlet />
+          </PageFrame>
         </main>
         <MobileNav />
       </div>

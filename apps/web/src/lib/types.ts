@@ -7,6 +7,7 @@ export interface User {
   role: UserRole;
   status: "active" | "suspended";
   created_at: string | null;
+  email_verified_at: string | null;
   mfa_enabled: boolean;
 }
 
@@ -29,7 +30,6 @@ export interface Session {
 
 export interface AdminUser {
   id: string;
-  slot: number | null;
   username: string;
   email: string;
   role: UserRole;
@@ -62,7 +62,6 @@ export interface AdminUsage {
   date: string;
   items: Array<{
     user_id: string;
-    slot: number | null;
     username: string;
     email: string;
     request_count: number;

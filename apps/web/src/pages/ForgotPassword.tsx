@@ -42,7 +42,7 @@ export function ForgotPassword() {
       title="Récupérer l'accès."
       subtitle="Indiquez l'adresse associée à votre compte. La réponse est identique que l'adresse existe ou non."
       footer={
-        <p className="text-center text-[13px] text-muted">
+        <p className="text-center text-body text-muted">
           <Link to="/login" className="font-semibold text-primary-deep hover:underline">
             Revenir à la connexion
           </Link>
@@ -50,17 +50,17 @@ export function ForgotPassword() {
       }
     >
       {sent ? (
-        <div className="rounded-2xl border border-primary-soft bg-primary-mist p-5">
-          <span className="grid size-10 place-items-center rounded-xl bg-surface text-primary-deep shadow-soft">
+        <div className="rounded-lg border border-primary-soft bg-primary-mist p-5">
+          <span className="grid size-10 place-items-center rounded-md bg-surface text-primary-deep ">
             <MailCheck aria-hidden="true" className="size-5" />
           </span>
-          <h2 className="mt-4 font-display text-[18px] font-bold text-primary-deep">
+          <h2 className="mt-4 font-display text-title font-bold text-primary-deep">
             Demande enregistrée
           </h2>
-          <p className="mt-2 text-[13.5px] leading-6 text-muted">
+          <p className="mt-2 text-body leading-6 text-muted">
             Si un compte correspond à cette adresse, un lien de réinitialisation valable 30 minutes
-            a été préparé. L'envoi dépend de la configuration email du pilote : si rien ne arrive,
-            contactez son administrateur.
+            a été préparé. L'envoi dépend de la configuration email du service : si rien n'arrive,
+            contactez l'administrateur.
           </p>
         </div>
       ) : (
@@ -84,7 +84,7 @@ export function ForgotPassword() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] text-danger"
+              className="rounded-md border border-danger/20 bg-danger-soft px-4 py-3 text-body text-danger"
             >
               {error}
             </p>

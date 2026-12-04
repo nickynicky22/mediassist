@@ -258,12 +258,7 @@ export const api = {
   async disableMfa(code: string) {
     return request<void>("/auth/mfa/disable", jsonBody({ code }));
   },
-  async register(input: {
-    invitation_code: string;
-    username: string;
-    email: string;
-    password: string;
-  }) {
+  async register(input: { username: string; email: string; password: string }) {
     const session = await request<Session>("/auth/register", jsonBody(input));
     storeSession(session);
     return session;
@@ -286,6 +281,12 @@ export const api = {
   },
   resetPassword(token: string, newPassword: string) {
     return request<void>("/auth/reset-password", jsonBody({ token, new_password: newPassword }));
+  },
+  verifyEmail(token: string) {
+    return request<{ status: string }>("/auth/verify-email", jsonBody({ token }));
+  },
+  resendVerification(email: string) {
+    return request<{ status: string }>("/auth/resend-verification", jsonBody({ email }));
   },
   consents() {
     return request<Consent[]>("/consents");

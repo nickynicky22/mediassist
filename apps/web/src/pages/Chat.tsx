@@ -1,16 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import {
-  AlertCircle,
-  ArrowRight,
-  BookOpenCheck,
-  MessageSquare,
-  Plus,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { AlertCircle, Plus, RefreshCw } from "lucide-react";
+import { QuotaGauge } from "../components/icons";
 import { AnswerCard } from "../components/chat/AnswerCard";
 import { Composer } from "../components/chat/Composer";
 import { TypingIndicator } from "../components/chat/TypingIndicator";
@@ -61,58 +53,33 @@ function writeQuota(remaining: number): void {
 
 function EmptyState({ username, onAsk }: { username: string; onAsk: (question: string) => void }) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:py-12">
-      <p className="text-[12.5px] font-semibold tracking-wide text-brand uppercase">
-        Bonjour {username}
-      </p>
-      <h1 className="mt-2 font-display text-[30px] leading-[1.15] font-extrabold tracking-tight text-primary-deep sm:text-[36px]">
-        Que souhaitez-vous comprendre ?
-      </h1>
-      <p className="mt-3 max-w-lg text-[14px] leading-6 text-muted">
-        Posez votre question en langage naturel. MediAssist vous donnera des repères généraux,
-        prudents et structurés — sans diagnostic.
+    <div className="mx-auto w-full max-w-2xl px-5 py-12">
+      <p className="text-small text-muted">Bonjour {username}</p>
+      <h1 className="mt-1 text-heading text-primary-deep">Posez votre question</h1>
+      <p className="mt-3 max-w-lg text-body leading-6 text-muted">
+        La réponse cite ses sources et rappelle quand consulter.
       </p>
 
-      <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
-        {SUGGESTIONS.map((question) => (
-          <button
-            key={question}
-            type="button"
-            onClick={() => onAsk(question)}
-            className="group flex min-h-16 items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-float"
-          >
-            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl bg-primary-mist text-primary-deep">
-              <Sparkles aria-hidden="true" className="size-4" />
-            </span>
-            <span className="flex-1 text-[13px] leading-5 font-medium text-ink">{question}</span>
-            <ArrowRight
-              aria-hidden="true"
-              className="mt-1 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-            />
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-8 grid gap-2.5 sm:grid-cols-3">
-        {[
-          [BookOpenCheck, "Réponses structurées"],
-          [ShieldCheck, "Sources vérifiées"],
-          [MessageSquare, "Historique privé"],
-        ].map(([Icon, label]) => {
-          const Component = Icon as typeof ShieldCheck;
-          return (
-            <div
-              key={String(label)}
-              className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-surface/60 px-3 py-2.5"
+      <ul className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-2 text-body">
+        {SUGGESTIONS.map((question, index) => (
+          <li key={question} className="flex items-center gap-2">
+            {index > 0 && (
+              <span aria-hidden="true" className="text-line">
+                ·
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => onAsk(question)}
+              className="text-left text-primary-deep underline decoration-line underline-offset-4 hover:decoration-primary"
             >
-              <Component aria-hidden="true" className="size-3.5 text-brand" />
-              <span className="text-[11.5px] font-medium text-muted">{String(label)}</span>
-            </div>
-          );
-        })}
-      </div>
+              {question}
+            </button>
+          </li>
+        ))}
+      </ul>
 
-      <p className="mt-6 max-w-lg text-[11.5px] leading-5 text-muted">
+      <p className="mt-10 max-w-lg border-t border-line pt-4 text-caption leading-5 text-muted">
         MediAssist ne détecte pas toutes les urgences et ne remplace pas un professionnel de santé.
         En cas de signe grave, contactez les secours de votre pays.
       </p>
@@ -266,17 +233,12 @@ function ChatScreen() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface/80 px-4 py-2.5 backdrop-blur-xl sm:px-6">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5 sm:px-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="truncate font-display text-[14.5px] font-bold text-ink">
-              {title || "Nouvelle question"}
-            </h1>
-            <span className="hidden shrink-0 rounded-full bg-primary-mist px-2 py-0.5 text-[10px] font-semibold text-primary-deep sm:inline">
-              Sans diagnostic
-            </span>
-          </div>
-          <p className="mt-0.5 truncate text-[10.5px] text-muted">
+          <h1 className="truncate text-body font-semibold text-ink">
+            {title || "Nouvelle question"}
+          </h1>
+          <p className="mt-0.5 truncate text-caption text-muted">
             Information encadrée · urgence évaluée par des règles
           </p>
         </div>
@@ -285,10 +247,11 @@ function ChatScreen() {
           {quota !== null && (
             <span
               className={cn(
-                "rounded-full px-2.5 py-1 text-[10.5px] font-semibold",
+                "rounded-full px-2.5 py-1 text-caption font-semibold",
                 quotaReached ? "bg-danger-soft text-danger" : "bg-canvas text-muted",
               )}
             >
+              <QuotaGauge className="mr-1 inline size-3.5 align-[-0.15em]" />
               {quota} restante{quota > 1 ? "s" : ""}
             </span>
           )}
@@ -301,7 +264,7 @@ function ChatScreen() {
             }}
             aria-label="Nouvelle question"
             title="Nouvelle question"
-            className="grid size-10 place-items-center rounded-xl border border-line bg-surface text-muted transition-colors hover:border-primary/30 hover:text-primary-deep"
+            className="grid size-9 place-items-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-primary/40 hover:text-primary-deep"
           >
             <Plus aria-hidden="true" className="size-4" />
           </button>
@@ -316,13 +279,13 @@ function ChatScreen() {
         ) : loadError ? (
           <div className="mx-auto w-full max-w-lg px-5 py-14">
             <div className="surface p-6 text-center">
-              <span className="mx-auto grid size-10 place-items-center rounded-xl bg-danger-soft text-danger">
+              <span className="mx-auto grid size-10 place-items-center rounded-md bg-danger-soft text-danger">
                 <AlertCircle aria-hidden="true" className="size-5" />
               </span>
-              <p className="mt-3 text-[14px] font-semibold text-ink">
+              <p className="mt-3 text-body font-semibold text-ink">
                 Cette conversation est inaccessible
               </p>
-              <p className="mt-1.5 text-[13px] leading-6 text-muted">{loadError}</p>
+              <p className="mt-1.5 text-body leading-6 text-muted">{loadError}</p>
               <div className="mt-4 flex justify-center gap-2">
                 <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
                   Réessayer
@@ -345,14 +308,14 @@ function ChatScreen() {
                   className="flex items-end justify-end gap-2 pl-8"
                 >
                   <div className="flex max-w-[85%] flex-col items-end sm:max-w-[75%]">
-                    <div className="rounded-2xl rounded-br-md bg-primary px-4 py-3 text-[14.5px] leading-6 text-white shadow-soft">
+                    <div className="rounded-lg rounded-br-sm bg-primary px-4 py-3 text-body leading-6 text-white">
                       {message.content}
                     </div>
-                    <span className="mt-1 mr-1 text-[10px] text-muted">
+                    <span className="mt-1 mr-1 text-caption text-muted">
                       {message.id.startsWith("temp-") ? "Envoi…" : formatTime(message.created_at)}
                     </span>
                   </div>
-                  <span className="mb-4 grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-[10.5px] font-bold text-primary-deep">
+                  <span className="mb-4 grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-caption font-bold text-primary-deep">
                     {initials(user?.username ?? "?")}
                   </span>
                 </motion.div>
@@ -383,11 +346,11 @@ function ChatScreen() {
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
           <div
             role="alert"
-            className="mb-2 flex flex-col gap-2 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="mb-2 flex flex-col gap-2 rounded-md border border-danger/20 bg-danger-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-start gap-2">
               <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger" />
-              <p className="text-[12.5px] leading-5 text-danger">{sendError}</p>
+              <p className="text-small leading-5 text-danger">{sendError}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2 pl-6 sm:pl-0">
               <Button
@@ -405,7 +368,7 @@ function ChatScreen() {
               <button
                 type="button"
                 onClick={() => setSendError(null)}
-                className="text-[12px] font-medium text-danger/80 hover:underline"
+                className="text-small font-medium text-danger/80 hover:underline"
               >
                 Fermer
               </button>
@@ -416,10 +379,20 @@ function ChatScreen() {
 
       {quotaReached && (
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          <p className="mb-2 rounded-xl bg-warn-soft px-4 py-2.5 text-[12px] leading-5 text-warn">
-            Votre quota quotidien est atteint. Il se réinitialise à 00:00 UTC. En cas de signe
-            grave, contactez les secours sans attendre.
-          </p>
+          <div className="mb-2 flex items-start gap-3 rounded-md bg-warn-soft p-3">
+            <img
+              src="/illustrations/quota.jpg"
+              alt=""
+              aria-hidden="true"
+              width={1024}
+              height={1024}
+              className="size-14 shrink-0 rounded-md object-cover mix-blend-multiply"
+            />
+            <p className="py-1 text-small leading-5 text-warn">
+              Votre quota quotidien est atteint. Il se réinitialise à 00:00 UTC. En cas de signe
+              grave, contactez les secours sans attendre.
+            </p>
+          </div>
         </div>
       )}
 

@@ -7,7 +7,7 @@ import {
 import { cn } from "../../lib/cn";
 
 const fieldClass =
-  "w-full rounded-xl border border-line bg-surface text-[15px] text-ink placeholder:text-muted/60 transition-all duration-200 focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none disabled:cursor-not-allowed disabled:bg-canvas";
+  "w-full rounded-md border border-line bg-surface text-base text-ink placeholder:text-muted/60 transition-all duration-200 focus:border-brand focus:ring-4 focus:ring-brand/10 focus:outline-none disabled:cursor-not-allowed disabled:bg-canvas";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -23,7 +23,7 @@ export function TextField({ label, error, hint, icon, id, className, ...props }:
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={fieldId} className="block text-[13px] font-semibold text-ink">
+      <label htmlFor={fieldId} className="block text-body font-semibold text-ink">
         {label}
       </label>
       <div className="relative">
@@ -51,11 +51,11 @@ export function TextField({ label, error, hint, icon, id, className, ...props }:
         />
       </div>
       {error ? (
-        <p id={`${fieldId}-error`} role="alert" className="text-[12.5px] font-medium text-danger">
+        <p id={`${fieldId}-error`} role="alert" className="text-small font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${fieldId}-hint`} className="text-[12.5px] text-muted">
+        <p id={`${fieldId}-hint`} className="text-small text-muted">
           {hint}
         </p>
       ) : null}
@@ -76,7 +76,7 @@ export function TextAreaField({ label, error, hint, id, className, ...props }: T
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor={fieldId} className="block text-[13px] font-semibold text-ink">
+      <label htmlFor={fieldId} className="block text-body font-semibold text-ink">
         {label}
       </label>
       <textarea
@@ -92,11 +92,11 @@ export function TextAreaField({ label, error, hint, id, className, ...props }: T
         {...props}
       />
       {error ? (
-        <p id={`${fieldId}-error`} role="alert" className="text-[12.5px] font-medium text-danger">
+        <p id={`${fieldId}-error`} role="alert" className="text-small font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${fieldId}-hint`} className="text-[12.5px] text-muted">
+        <p id={`${fieldId}-hint`} className="text-small text-muted">
           {hint}
         </p>
       ) : null}

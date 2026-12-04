@@ -1,5 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { TriangleAlert } from "lucide-react";
 import { Brand } from "./Brand";
 import { Button } from "./ui/Button";
 
@@ -36,13 +35,18 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="flex justify-center">
             <Brand />
           </div>
-          <span className="mx-auto mt-6 grid size-12 place-items-center rounded-2xl bg-danger-soft text-danger">
-            <TriangleAlert aria-hidden="true" className="size-5" />
-          </span>
-          <h1 className="mt-4 font-display text-[20px] font-bold text-primary-deep">
+          <img
+            src="/illustrations/error-500.jpg"
+            alt=""
+            aria-hidden="true"
+            width={1024}
+            height={1024}
+            className="mt-6 h-32 w-full rounded-md object-cover object-center mix-blend-multiply"
+          />
+          <h1 className="mt-4 font-display text-title font-bold text-primary-deep">
             L'affichage s'est interrompu
           </h1>
-          <p className="mt-2 text-[13.5px] leading-6 text-muted">
+          <p className="mt-2 text-body leading-6 text-muted">
             Une erreur inattendue a empêché cette page de s'afficher. Vos conversations ne sont pas
             perdues : rechargez la page pour reprendre.
           </p>
@@ -50,13 +54,13 @@ export class ErrorBoundary extends Component<Props, State> {
             <Button onClick={() => window.location.reload()}>Recharger la page</Button>
             <a
               href="/"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold text-ink hover:border-primary/40 hover:bg-primary-mist"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-4 text-body font-semibold text-ink hover:border-primary/40 hover:bg-primary-mist"
             >
               Revenir à l'accueil
             </a>
           </div>
-          <p className="mt-5 text-[11.5px] leading-5 text-muted">
-            Si le problème persiste, signalez-le à l'administrateur du pilote en précisant l'heure.
+          <p className="mt-5 text-caption leading-5 text-muted">
+            Si le problème persiste, signalez-le à l'administrateur en précisant l'heure.
           </p>
         </div>
       </div>

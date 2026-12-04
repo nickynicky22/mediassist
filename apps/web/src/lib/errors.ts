@@ -8,10 +8,6 @@ export function errorMessage(error: unknown): string {
   switch (error.code) {
     case "INVALID_CREDENTIALS":
       return "Email ou mot de passe incorrect.";
-    case "INVITATION_INVALID":
-      return "Ce code d'invitation est invalide, déjà utilisé ou expiré.";
-    case "ACCOUNT_LIMIT_REACHED":
-      return "Les trois comptes du pilote sont déjà créés.";
     case "CONFLICT":
       return "Cette adresse email est déjà associée à un compte.";
     case "QUOTA_EXCEEDED":

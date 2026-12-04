@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AtSign, Eye, EyeOff, KeyRound, LockKeyhole, UserRound } from "lucide-react";
+import { AtSign, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
@@ -11,7 +11,6 @@ import {
   emailError,
   focusFirstInvalid,
   hasErrors,
-  invitationError,
   newPasswordError,
   usernameError,
   type FieldErrors,
@@ -21,7 +20,6 @@ export function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  const [invitation, setInvitation] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +38,6 @@ export function Register() {
     setError(null);
 
     const nextErrors: FieldErrors = {
-      invitation: invitationError(invitation),
       username: usernameError(username),
       email: emailError(email),
       password: newPasswordError(password),
@@ -55,7 +52,6 @@ export function Register() {
     setLoading(true);
     try {
       await register({
-        invitation_code: invitation.trim(),
         username: username.trim(),
         email: email.trim(),
         password,
@@ -70,10 +66,10 @@ export function Register() {
 
   return (
     <AuthLayout
-      title="Rejoindre le pilote."
-      subtitle="L'accès est fermé et se fait sur invitation. Trois comptes sont disponibles au total."
+      title="Créer votre compte."
+      subtitle="L'inscription est libre. Chaque compte dispose du même quota quotidien de questions."
       footer={
-        <p className="text-center text-[13px] text-muted">
+        <p className="text-center text-body text-muted">
           Déjà un compte ?{" "}
           <Link to="/login" className="font-semibold text-primary-deep hover:underline">
             Se connecter
@@ -82,22 +78,6 @@ export function Register() {
       }
     >
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <TextField
-          label="Code d'invitation"
-          name="invitation"
-          autoComplete="off"
-          placeholder="MEDIASSIST-…"
-          value={invitation}
-          onChange={(event) => {
-            setInvitation(event.target.value);
-            clearError("invitation");
-          }}
-          icon={<KeyRound aria-hidden="true" className="size-4" />}
-          hint="Fourni par l'administrateur du pilote. Usage unique, valable 7 jours."
-          error={errors.invitation}
-          required
-        />
-
         <TextField
           label="Nom ou pseudonyme"
           name="username"
@@ -152,7 +132,7 @@ export function Register() {
           <button
             type="button"
             onClick={() => setVisible((current) => !current)}
-            className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-primary-deep"
+            className="mt-1.5 inline-flex items-center gap-1.5 text-small font-medium text-muted hover:text-primary-deep"
           >
             {visible ? (
               <EyeOff aria-hidden="true" className="size-3.5" />
@@ -182,7 +162,7 @@ export function Register() {
         {error && (
           <p
             role="alert"
-            className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+            className="rounded-md border border-danger/20 bg-danger-soft px-4 py-3 text-body leading-5 text-danger"
           >
             {error}
           </p>
@@ -193,7 +173,7 @@ export function Register() {
         </Button>
       </form>
 
-      <p className="mt-5 rounded-xl bg-canvas px-4 py-3 text-[11.5px] leading-5 text-muted">
+      <p className="mt-5 rounded-md bg-canvas px-4 py-3 text-caption leading-5 text-muted">
         Après la création, vous devrez lire et accepter l'avertissement médical avant de poser votre
         première question.
       </p>

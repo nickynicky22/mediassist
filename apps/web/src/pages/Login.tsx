@@ -81,10 +81,10 @@ export function Login() {
       title="Heureux de vous revoir."
       subtitle="Connectez-vous pour retrouver vos conversations et poursuivre là où vous vous êtes arrêté."
       footer={
-        <p className="text-center text-[13px] text-muted">
+        <p className="text-center text-body text-muted">
           Pas encore de compte ?{" "}
           <Link to="/register" className="font-semibold text-primary-deep hover:underline">
-            Utiliser une invitation
+            Créer un compte
           </Link>
         </p>
       }
@@ -92,7 +92,7 @@ export function Login() {
       {resetDone && (
         <div
           role="status"
-          className="mb-5 flex items-start gap-2.5 rounded-xl border border-primary-soft bg-primary-mist px-4 py-3 text-[13px] text-primary-deep"
+          className="mb-5 flex items-start gap-2.5 rounded-md border border-primary-soft bg-primary-mist px-4 py-3 text-body text-primary-deep"
         >
           <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.
@@ -101,7 +101,7 @@ export function Login() {
 
       {mfaRequired ? (
         <form onSubmit={onVerify} className="space-y-4" noValidate>
-          <p className="rounded-xl border border-line bg-canvas px-4 py-3 text-[13px] leading-5 text-muted">
+          <p className="rounded-md border border-line bg-canvas px-4 py-3 text-body leading-5 text-muted">
             Ce compte est protégé par la double authentification. Saisissez le code à 6 chiffres de
             votre application, ou un code de secours.
           </p>
@@ -122,7 +122,7 @@ export function Login() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+              className="rounded-md border border-danger/20 bg-danger-soft px-4 py-3 text-body leading-5 text-danger"
             >
               {error}
             </p>
@@ -183,7 +183,7 @@ export function Login() {
               <button
                 type="button"
                 onClick={() => setVisible((current) => !current)}
-                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted hover:text-primary-deep"
+                className="inline-flex items-center gap-1.5 text-small font-medium text-muted hover:text-primary-deep"
               >
                 {visible ? (
                   <EyeOff aria-hidden="true" className="size-3.5" />
@@ -194,7 +194,7 @@ export function Login() {
               </button>
               <Link
                 to="/forgot-password"
-                className="text-[12px] font-medium text-primary hover:underline"
+                className="text-small font-medium text-primary hover:underline"
               >
                 Mot de passe oublié ?
               </Link>
@@ -204,7 +204,7 @@ export function Login() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] leading-5 text-danger"
+              className="rounded-md border border-danger/20 bg-danger-soft px-4 py-3 text-body leading-5 text-danger"
             >
               {error}
             </p>
@@ -216,7 +216,7 @@ export function Login() {
         </form>
       )}
 
-      <p className="mt-5 text-center text-[11.5px] leading-5 text-muted">
+      <p className="mt-5 text-center text-caption leading-5 text-muted">
         Après 5 échecs, le compte est verrouillé pendant 15 minutes.
       </p>
     </AuthLayout>

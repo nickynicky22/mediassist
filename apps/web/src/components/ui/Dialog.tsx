@@ -51,7 +51,7 @@ export function Dialog({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -63,7 +63,7 @@ export function Dialog({
             aria-modal="true"
             aria-labelledby="dialog-title"
             aria-describedby={description ? "dialog-description" : undefined}
-            className="w-full max-w-md rounded-t-sheet border border-line bg-surface p-6 shadow-float sm:rounded-sheet"
+            className="w-full max-w-md rounded-t-sheet border border-line bg-surface p-6  sm:rounded-sheet"
             initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}

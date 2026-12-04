@@ -213,33 +213,33 @@ export function Profile() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">
+        <p className="text-caption font-semibold tracking-[0.14em] text-brand uppercase">
           Mon espace
         </p>
-        <h1 className="mt-1.5 font-display text-[28px] leading-tight font-extrabold tracking-tight text-primary-deep">
+        <h1 className="mt-1.5 font-display text-heading leading-tight font-extrabold tracking-tight text-primary-deep">
           Profil et données
         </h1>
-        <p className="mt-2 max-w-xl text-[13.5px] leading-6 text-muted">
+        <p className="mt-2 max-w-xl text-body leading-6 text-muted">
           Gérez votre compte, votre sécurité et vos droits. MediAssist ne collecte que ce qui est
-          nécessaire au fonctionnement du pilote.
+          nécessaire au fonctionnement du service.
         </p>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-4">
             <section className="surface p-5 sm:p-6">
               <div className="flex items-start gap-4">
-                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-soft text-[16px] font-bold text-primary-deep">
+                <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-primary-soft text-base font-bold text-primary-deep">
                   {initials(user.username)}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-[18px] font-bold text-ink">{user.username}</h2>
-                    <span className="rounded-full bg-primary-mist px-2 py-0.5 text-[10px] font-semibold text-primary-deep">
-                      {user.role === "admin" ? "Administrateur" : "Compte pilote"}
+                    <h2 className="font-display text-title font-bold text-ink">{user.username}</h2>
+                    <span className="rounded-full bg-primary-mist px-2 py-0.5 text-caption font-semibold text-primary-deep">
+                      {user.role === "admin" ? "Administrateur" : "Compte patient"}
                     </span>
                   </div>
-                  <p className="mt-1 truncate text-[12.5px] text-muted">{user.email}</p>
-                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+                  <p className="mt-1 truncate text-small text-muted">{user.email}</p>
+                  <p className="mt-1.5 flex items-center gap-1.5 text-caption text-muted">
                     <span className="size-1.5 rounded-full bg-brand" />
                     Compte actif · membre depuis {formatDate(user.created_at)}
                   </p>
@@ -290,14 +290,12 @@ export function Profile() {
 
             <section className="surface p-5 sm:p-6">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-xl bg-primary-mist text-primary-deep">
+                <span className="grid size-9 place-items-center rounded-md bg-primary-mist text-primary-deep">
                   <ShieldCheck aria-hidden="true" className="size-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-[16px] font-bold text-ink">
-                    Sécurité du compte
-                  </h2>
-                  <p className="text-[11.5px] text-muted">
+                  <h2 className="font-display text-base font-bold text-ink">Sécurité du compte</h2>
+                  <p className="text-caption text-muted">
                     Changer le mot de passe révoque toutes les sessions.
                   </p>
                 </div>
@@ -353,7 +351,7 @@ export function Profile() {
                 </div>
 
                 {passwordError && (
-                  <p role="alert" className="text-[12.5px] font-medium text-danger">
+                  <p role="alert" className="text-small font-medium text-danger">
                     {passwordError}
                   </p>
                 )}
@@ -366,30 +364,30 @@ export function Profile() {
 
             <section className="surface p-5 sm:p-6">
               <div className="flex items-center gap-2.5">
-                <span className="grid size-9 place-items-center rounded-xl bg-primary-mist text-primary-deep">
+                <span className="grid size-9 place-items-center rounded-md bg-primary-mist text-primary-deep">
                   <ShieldCheck aria-hidden="true" className="size-4" />
                 </span>
                 <div>
-                  <h2 className="font-display text-[16px] font-bold text-ink">
+                  <h2 className="font-display text-base font-bold text-ink">
                     Double authentification
                   </h2>
-                  <p className="text-[11.5px] text-muted">
+                  <p className="text-caption text-muted">
                     Un code temporaire en plus du mot de passe, même si celui-ci est volé.
                   </p>
                 </div>
               </div>
 
               {recoveryCodes && (
-                <div className="mt-4 rounded-xl border border-warning/30 bg-canvas p-4">
-                  <p className="text-[12.5px] font-semibold text-ink">
+                <div className="mt-4 rounded-md border border-warning/30 bg-canvas p-4">
+                  <p className="text-small font-semibold text-ink">
                     Codes de secours — à conserver maintenant, ils ne seront plus affichés.
                   </p>
-                  <ul className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-[12px] text-primary-deep">
+                  <ul className="mt-2 grid grid-cols-2 gap-1.5 font-mono text-small text-primary-deep">
                     {recoveryCodes.map((code) => (
                       <li key={code}>{code}</li>
                     ))}
                   </ul>
-                  <p className="mt-2 text-[11px] leading-4 text-muted">
+                  <p className="mt-2 text-caption leading-4 text-muted">
                     Chaque code ne fonctionne qu'une seule fois, à la place du code à 6 chiffres.
                   </p>
                 </div>
@@ -397,7 +395,7 @@ export function Profile() {
 
               {user.mfa_enabled ? (
                 <div className="mt-4 space-y-3">
-                  <p className="flex items-center gap-1.5 text-[12.5px] font-medium text-primary-deep">
+                  <p className="flex items-center gap-1.5 text-small font-medium text-primary-deep">
                     <Check aria-hidden="true" className="size-4" /> Active sur ce compte
                   </p>
                   <TextField
@@ -423,16 +421,16 @@ export function Profile() {
                 </div>
               ) : mfaSetup ? (
                 <div className="mt-4 space-y-3">
-                  <p className="text-[12.5px] leading-5 text-muted">
+                  <p className="text-small leading-5 text-muted">
                     Ajoutez ce secret dans votre application d'authentification, puis saisissez le
                     code affiché.
                   </p>
-                  <code className="block rounded-lg bg-canvas px-3 py-2 font-mono text-[12px] break-all text-primary-deep">
+                  <code className="block rounded-lg bg-canvas px-3 py-2 font-mono text-small break-all text-primary-deep">
                     {mfaSetup.secret}
                   </code>
                   <a
                     href={mfaSetup.otpauth_url}
-                    className="inline-flex text-[12px] font-medium text-primary hover:underline"
+                    className="inline-flex text-small font-medium text-primary hover:underline"
                   >
                     Ouvrir directement dans l'application
                   </a>
@@ -463,7 +461,7 @@ export function Profile() {
                     Activer la double authentification
                   </Button>
                   {mfaError && (
-                    <p role="alert" className="text-[12.5px] font-medium text-danger">
+                    <p role="alert" className="text-small font-medium text-danger">
                       {mfaError}
                     </p>
                   )}
@@ -474,41 +472,41 @@ export function Profile() {
 
           <div className="space-y-4">
             <section className="surface p-5">
-              <h2 className="font-display text-[15px] font-bold text-ink">Votre activité</h2>
+              <h2 className="font-display text-base font-bold text-ink">Votre activité</h2>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-xl bg-canvas p-3.5">
-                  <p className="font-display text-[24px] font-extrabold text-primary-deep">
+                <div className="rounded-md bg-canvas p-3.5">
+                  <p className="font-display text-heading font-extrabold text-primary-deep">
                     {stats.conversations}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">Conversation(s)</p>
+                  <p className="mt-0.5 text-caption text-muted">Conversation(s)</p>
                 </div>
-                <div className="rounded-xl bg-canvas p-3.5">
-                  <p className="font-display text-[24px] font-extrabold text-primary-deep">
+                <div className="rounded-md bg-canvas p-3.5">
+                  <p className="font-display text-heading font-extrabold text-primary-deep">
                     {stats.messages}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">Message(s)</p>
+                  <p className="mt-0.5 text-caption text-muted">Message(s)</p>
                 </div>
               </div>
-              <p className="mt-3 text-[11px] leading-4 text-muted">
+              <p className="mt-3 text-caption leading-4 text-muted">
                 Ces compteurs décrivent votre usage de l'application, pas votre état de santé.
               </p>
             </section>
 
             <section className="surface p-5">
-              <h2 className="font-display text-[15px] font-bold text-ink">Vos données</h2>
+              <h2 className="font-display text-base font-bold text-ink">Vos données</h2>
               <div className="mt-3 space-y-2">
                 <button
                   type="button"
                   onClick={() => void exportData()}
                   disabled={exporting}
-                  className="flex min-h-11 w-full items-center gap-2.5 rounded-xl border border-line px-3.5 text-left text-[12.5px] font-medium text-ink transition-colors hover:border-primary/30 hover:bg-primary-mist disabled:opacity-60"
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-md border border-line px-3.5 text-left text-small font-medium text-ink transition-colors hover:border-primary/30 hover:bg-primary-mist disabled:opacity-60"
                 >
                   <Download aria-hidden="true" className="size-4 text-primary" />
                   {exporting ? "Préparation…" : "Exporter mes données (JSON)"}
                 </button>
                 <Link
                   to="/app/privacy"
-                  className="flex min-h-11 items-center gap-2.5 rounded-xl border border-line px-3.5 text-[12.5px] font-medium text-ink transition-colors hover:border-primary/30 hover:bg-primary-mist"
+                  className="flex min-h-11 items-center gap-2.5 rounded-md border border-line px-3.5 text-small font-medium text-ink transition-colors hover:border-primary/30 hover:bg-primary-mist"
                 >
                   <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
                   Confidentialité et documents
@@ -518,14 +516,26 @@ export function Profile() {
             </section>
 
             <section className="rounded-card border border-danger/20 bg-surface p-5">
-              <h2 className="flex items-center gap-2 font-display text-[15px] font-bold text-danger">
-                <AlertTriangle aria-hidden="true" className="size-4" />
-                Supprimer mon compte
-              </h2>
-              <p className="mt-2 text-[12px] leading-5 text-muted">
-                Les conversations, messages et consentements sont supprimés. Cette action est
-                définitive et ne peut pas être annulée.
-              </p>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="flex items-center gap-2 font-display text-base font-bold text-danger">
+                    <AlertTriangle aria-hidden="true" className="size-4" />
+                    Supprimer mon compte
+                  </h2>
+                  <p className="mt-2 text-small leading-5 text-muted">
+                    Les conversations, messages et consentements sont supprimés. Cette action est
+                    définitive et ne peut pas être annulée.
+                  </p>
+                </div>
+                <img
+                  src="/illustrations/empty-account.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  width={1024}
+                  height={1024}
+                  className="size-20 shrink-0 rounded-md object-cover mix-blend-multiply"
+                />
+              </div>
               <Button
                 variant="danger"
                 size="sm"
@@ -547,7 +557,7 @@ export function Profile() {
               onClick={() => {
                 void logout().then(() => navigate("/", { replace: true }));
               }}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[13px] font-semibold text-muted transition-colors hover:border-danger/30 hover:text-danger"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-line bg-surface text-body font-semibold text-muted transition-colors hover:border-danger/30 hover:text-danger"
             >
               <LogOut aria-hidden="true" className="size-4" />
               Se déconnecter
@@ -591,14 +601,14 @@ export function Profile() {
             error={deleteErrors.delete_confirmation}
           />
           {deleteError && (
-            <p role="alert" className="text-[12.5px] font-medium text-danger">
+            <p role="alert" className="text-small font-medium text-danger">
               {deleteError}
             </p>
           )}
-          <p className="flex items-start gap-1.5 rounded-lg bg-canvas p-2.5 text-[11px] leading-4 text-muted">
+          <p className="flex items-start gap-1.5 rounded-lg bg-canvas p-2.5 text-caption leading-4 text-muted">
             <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
             La suppression est immédiate en base. Les sauvegardes suivent la procédure de purge du
-            pilote.
+            service.
           </p>
         </div>
       </Dialog>

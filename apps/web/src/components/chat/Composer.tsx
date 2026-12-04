@@ -44,11 +44,11 @@ export function Composer({
   }
 
   return (
-    <div className="border-t border-line bg-canvas/80 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:px-5">
+    <div className="border-t border-line bg-canvas px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5">
       <div className="mx-auto w-full max-w-3xl">
         <div
           className={cn(
-            "rounded-2xl border bg-surface p-2 shadow-soft transition-all duration-200 focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-brand/10",
+            "rounded-lg border bg-surface p-2  transition-all duration-200 focus-within:border-brand/60 focus-within:ring-4 focus-within:ring-brand/10",
             quotaReached ? "border-line opacity-80" : "border-line",
           )}
         >
@@ -69,10 +69,10 @@ export function Composer({
                 ? "Quota atteint — réessayez après 00:00 UTC."
                 : "Posez votre question sur la santé…"
             }
-            className="max-h-40 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-[15px] leading-6 text-ink placeholder:text-muted/60 focus:outline-none disabled:cursor-not-allowed"
+            className="max-h-40 min-h-11 w-full resize-none bg-transparent px-2.5 py-2.5 text-base leading-6 text-ink placeholder:text-muted/60 focus:outline-none disabled:cursor-not-allowed"
           />
           <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
-            <div className="flex min-w-0 items-center gap-1.5 text-[10.5px] leading-4 text-muted">
+            <div className="flex min-w-0 items-center gap-1.5 text-caption leading-4 text-muted">
               <Info aria-hidden="true" className="size-3 shrink-0" />
               <span className="truncate">
                 {value.length > 1600
@@ -85,7 +85,7 @@ export function Composer({
               onClick={onSubmit}
               disabled={!canSend}
               aria-label="Envoyer la question"
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-white transition-all duration-200 hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+              className="grid size-10 shrink-0 place-items-center rounded-md bg-primary text-white transition-all duration-200 hover:bg-primary-deep disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
             >
               {sending ? (
                 <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -97,11 +97,11 @@ export function Composer({
         </div>
 
         <div className="mt-2 flex flex-col items-center justify-between gap-1 px-1 sm:flex-row">
-          <p className="flex items-center gap-1.5 text-[10.5px] leading-4 text-muted">
+          <p className="flex items-center gap-1.5 text-caption leading-4 text-muted">
             <LockKeyhole aria-hidden="true" className="size-3" />
             MediAssist informe et oriente. Il ne remplace pas un professionnel de santé.
           </p>
-          <p className="hidden text-[10.5px] text-muted sm:block">
+          <p className="hidden text-caption text-muted sm:block">
             Entrée pour envoyer · Maj + Entrée pour une ligne
           </p>
         </div>

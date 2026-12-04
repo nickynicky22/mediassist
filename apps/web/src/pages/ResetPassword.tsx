@@ -55,7 +55,7 @@ export function ResetPassword() {
       title="Choisir un nouveau mot de passe."
       subtitle="Le lien de réinitialisation est à usage unique et expire après 30 minutes."
       footer={
-        <p className="text-center text-[13px] text-muted">
+        <p className="text-center text-body text-muted">
           <Link to="/login" className="font-semibold text-primary-deep hover:underline">
             Revenir à la connexion
           </Link>
@@ -63,7 +63,7 @@ export function ResetPassword() {
       }
     >
       {!token ? (
-        <div className="rounded-2xl border border-warn/20 bg-warn-soft p-5 text-[13.5px] leading-6 text-warn">
+        <div className="rounded-lg border border-warn/20 bg-warn-soft p-5 text-body leading-6 text-warn">
           Ce lien ne contient pas de jeton valide. Demandez une nouvelle réinitialisation.
           <Link to="/forgot-password" className="mt-3 block font-semibold underline">
             Demander un nouveau lien
@@ -106,7 +106,7 @@ export function ResetPassword() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] text-danger"
+              className="rounded-md border border-danger/20 bg-danger-soft px-4 py-3 text-body text-danger"
             >
               {error}
             </p>

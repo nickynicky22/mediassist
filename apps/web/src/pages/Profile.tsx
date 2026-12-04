@@ -220,8 +220,7 @@ export function Profile() {
           Profil et données
         </h1>
         <p className="mt-2 max-w-xl text-body leading-6 text-muted">
-          Gérez votre compte, votre sécurité et vos droits. MediAssist ne collecte que ce qui est
-          nécessaire au fonctionnement du service.
+          Votre compte, votre sécurité, vos droits.
         </p>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">

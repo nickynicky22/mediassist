@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { MessageSquare, Search, Trash2 } from "lucide-react";
 import { HistoryClock } from "../components/icons";
 import { Stagger, StaggerItem } from "../components/motion/Reveal";
-import { Button } from "../components/ui/Button";
 import { Dialog } from "../components/ui/Dialog";
 import { useToast } from "../components/ui/Toast";
 import { useConversations } from "../context/ConversationsContext";
@@ -50,8 +49,7 @@ export function History() {
               Historique
             </h1>
             <p className="mt-2 max-w-lg text-body leading-6 text-muted">
-              Retrouvez vos conversations. Elles restent accessibles uniquement depuis votre compte
-              et peuvent être supprimées définitivement.
+              Accessibles depuis votre compte seulement, et supprimables définitivement.
             </p>
           </div>
           <Link
@@ -113,11 +111,6 @@ export function History() {
                   ? "Essayez un autre titre, ou effacez la recherche."
                   : "Votre première question créera une conversation, puis elle apparaîtra ici."}
               </p>
-              {!query && (
-                <Link to="/app/chat" className="mt-4 inline-block">
-                  <Button>Poser une question</Button>
-                </Link>
-              )}
             </div>
           ) : (
             <Stagger as="ul" className="space-y-2.5">

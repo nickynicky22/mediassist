@@ -186,14 +186,6 @@ export function Explore() {
             ))}
           </div>
         )}
-
-        <div className="mt-8 rounded-lg border border-line bg-surface/60 p-5">
-          <p className="text-small font-semibold text-ink">Un principe simple</p>
-          <p className="mt-1 text-small leading-5 text-muted">
-            Explorer ne classe pas les maladies et ne propose pas de diagnostic automatique. Les
-            réponses dépendent du corpus validé disponible et restent informatives.
-          </p>
-        </div>
       </div>
     </div>
   );

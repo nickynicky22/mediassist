@@ -272,8 +272,7 @@ export function Admin() {
             Pilotage de la plateforme
           </h1>
           <p className="mt-1.5 max-w-2xl text-body leading-6 text-muted">
-            Comptes, consommation et configuration de l'assistant. Aucun contenu médical des
-            conversations n'est exposé ici.
+            Comptes et consommation. Aucun contenu médical n'est exposé.
           </p>
         </header>
 
@@ -314,11 +313,7 @@ export function Admin() {
         <div className="mt-5 space-y-5">
           {tab === "overview" && (
             <>
-              <Section
-                title="Indicateurs"
-                description="Vue agrégée, sans contenu des messages."
-                icon={Activity}
-              >
+              <Section title="Indicateurs" description="Aucun contenu de message." icon={Activity}>
                 {metrics ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     <MetricCard
@@ -345,7 +340,7 @@ export function Admin() {
 
               <Section
                 title={`Consommation du ${usage?.date ?? "jour"}`}
-                description="Nombre de questions posées par compte, sur le quota quotidien."
+                description="Questions posées aujourd'hui, par compte."
                 icon={Users}
               >
                 {usage ? (
@@ -383,7 +378,7 @@ export function Admin() {
           {tab === "users" && (
             <Section
               title="Comptes"
-              description="Suspendre un compte révoque immédiatement ses sessions. Le contenu médical reste inaccessible à l'administration."
+              description="La suspension révoque les sessions. Le contenu médical reste inaccessible."
               icon={UserCog}
             >
               {users ? (
@@ -448,7 +443,7 @@ export function Admin() {
           {tab === "ai" && (
             <Section
               title="Assistant et quotas"
-              description="Le mode simulé ne contacte aucun fournisseur. Le mode réel exige une clé et un corpus approuvé."
+              description="Le mode réel exige une clé et un corpus approuvé."
               icon={KeyRound}
             >
               <AiPanel />

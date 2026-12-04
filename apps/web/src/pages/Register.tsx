@@ -67,7 +67,7 @@ export function Register() {
   return (
     <AuthLayout
       title="Créer votre compte."
-      subtitle="L'inscription est libre. Chaque compte dispose du même quota quotidien de questions."
+      subtitle="Gratuit, avec le même quota quotidien pour tous."
       footer={
         <p className="text-center text-body text-muted">
           Déjà un compte ?{" "}
@@ -172,11 +172,6 @@ export function Register() {
           Créer mon compte
         </Button>
       </form>
-
-      <p className="mt-5 rounded-md bg-canvas px-4 py-3 text-caption leading-5 text-muted">
-        Après la création, vous devrez lire et accepter l'avertissement médical avant de poser votre
-        première question.
-      </p>
     </AuthLayout>
   );
 }

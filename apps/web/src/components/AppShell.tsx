@@ -175,9 +175,7 @@ function Sidebar() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-body font-semibold text-ink">{user?.username}</p>
-            <p className="truncate text-caption text-muted">
-              {user?.role === "admin" ? "Administrateur" : "Compte patient"}
-            </p>
+            {user?.role === "admin" && <p className="text-caption text-muted">Administrateur</p>}
           </div>
           <button
             type="button"

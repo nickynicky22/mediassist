@@ -78,11 +78,6 @@ function EmptyState({ username, onAsk }: { username: string; onAsk: (question: s
           </li>
         ))}
       </ul>
-
-      <p className="mt-10 max-w-lg border-t border-line pt-4 text-caption leading-5 text-muted">
-        MediAssist ne détecte pas toutes les urgences et ne remplace pas un professionnel de santé.
-        En cas de signe grave, contactez les secours de votre pays.
-      </p>
     </div>
   );
 }
@@ -238,9 +233,6 @@ function ChatScreen() {
           <h1 className="truncate text-body font-semibold text-ink">
             {title || "Nouvelle question"}
           </h1>
-          <p className="mt-0.5 truncate text-caption text-muted">
-            Information encadrée · urgence évaluée par des règles
-          </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

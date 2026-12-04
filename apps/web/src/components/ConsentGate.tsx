@@ -101,9 +101,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
           Prenez connaissance du cadre.
         </h1>
         <p className="mt-3 max-w-xl text-body leading-7 text-muted">
-          MediAssist est un outil d'information et d'orientation. Il ne pose pas de diagnostic, ne
-          prescrit rien et ne remplace pas une consultation. Votre acceptation est horodatée et
-          versionnée.
+          Outil d'information : ni diagnostic, ni prescription. Votre acceptation est horodatée.
         </p>
 
         <Stagger className="mt-6 space-y-3">

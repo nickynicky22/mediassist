@@ -40,7 +40,7 @@ export function ForgotPassword() {
   return (
     <AuthLayout
       title="Récupérer l'accès."
-      subtitle="Indiquez l'adresse associée à votre compte. La réponse est identique que l'adresse existe ou non."
+      subtitle="La réponse est identique que l'adresse existe ou non."
       footer={
         <p className="text-center text-body text-muted">
           <Link to="/login" className="font-semibold text-primary-deep hover:underline">

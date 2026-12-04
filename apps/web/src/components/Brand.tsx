@@ -66,23 +66,13 @@ export function Brand({
     >
       <BrandMark className={inverse ? "bg-white/10 text-white" : undefined} />
       {!compact && (
-        <span className="flex flex-col justify-center leading-none">
-          <span
-            className={cn(
-              "font-display text-title font-medium tracking-[-0.03em]",
-              inverse ? "text-white" : "text-primary-deep",
-            )}
-          >
-            MediAssist
-          </span>
-          <span
-            className={cn(
-              "mt-1 text-caption font-medium tracking-[0.14em] uppercase",
-              inverse ? "text-white/60" : "text-muted",
-            )}
-          >
-            Information santé
-          </span>
+        <span
+          className={cn(
+            "font-display text-title font-medium tracking-[-0.03em]",
+            inverse ? "text-white" : "text-primary-deep",
+          )}
+        >
+          MediAssist
         </span>
       )}
     </Link>

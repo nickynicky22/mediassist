@@ -79,7 +79,7 @@ export function Login() {
   return (
     <AuthLayout
       title="Heureux de vous revoir."
-      subtitle="Connectez-vous pour retrouver vos conversations et poursuivre là où vous vous êtes arrêté."
+      subtitle="Retrouvez vos conversations."
       footer={
         <p className="text-center text-body text-muted">
           Pas encore de compte ?{" "}

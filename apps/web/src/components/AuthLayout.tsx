@@ -51,10 +51,6 @@ export function AuthLayout({
             <h2 className="text-display leading-tight">
               Un espace pour comprendre, pas pour deviner.
             </h2>
-            <p className="mt-4 text-body leading-6 text-white/80">
-              MediAssist structure l'information, cite uniquement des sources validées et rappelle
-              quand consulter. Il ne pose aucun diagnostic.
-            </p>
           </div>
 
           <p className="max-w-sm text-caption leading-5 text-white/60">

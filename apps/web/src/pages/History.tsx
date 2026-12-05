@@ -48,9 +48,6 @@ export function History() {
               <HistoryClock className="size-5 text-muted" />
               Historique
             </h1>
-            <p className="mt-2 max-w-lg text-body leading-6 text-muted">
-              Accessibles depuis votre compte seulement, et supprimables définitivement.
-            </p>
           </div>
           <Link
             to="/app/chat"

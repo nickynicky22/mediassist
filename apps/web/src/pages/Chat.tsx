@@ -20,9 +20,8 @@ import { cn } from "../lib/cn";
 
 const SUGGESTIONS = [
   "Qu'est-ce que le paludisme ?",
-  "Comment reconnaître les symptômes de la déshydratation ?",
   "Comment prévenir l'hypertension ?",
-  "Pourquoi est-il important de dormir suffisamment ?",
+  "Pourquoi le sommeil est-il important ?",
 ];
 
 const QUOTA_KEY = "mediassist.quota";
@@ -56,7 +55,7 @@ function EmptyState({ username, onAsk }: { username: string; onAsk: (question: s
     <div className="mx-auto w-full max-w-2xl px-5 py-12">
       <p className="text-small text-muted">Bonjour {username}</p>
       <h1 className="mt-1 text-heading text-primary-deep">Posez votre question</h1>
-      <p className="mt-3 max-w-lg text-body leading-6 text-muted">
+      <p className="mt-2 max-w-lg text-body leading-6 text-muted">
         La réponse cite ses sources et rappelle quand consulter.
       </p>
 

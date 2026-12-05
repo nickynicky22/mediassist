@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -16,7 +16,6 @@ import { Dialog } from "../components/ui/Dialog";
 import { TextField } from "../components/ui/Field";
 import { useToast } from "../components/ui/Toast";
 import { useAuth } from "../context/AuthContext";
-import { useConversations } from "../context/ConversationsContext";
 import { api, clearSession } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import type { MfaSetup } from "../lib/types";
@@ -33,7 +32,6 @@ import {
 
 export function Profile() {
   const { user, setUser, refreshUser, logout } = useAuth();
-  const { items } = useConversations();
   const navigate = useNavigate();
   const { notify } = useToast();
 
@@ -62,11 +60,6 @@ export function Profile() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteErrors, setDeleteErrors] = useState<FieldErrors>({});
   const [deleting, setDeleting] = useState(false);
-
-  const stats = useMemo(() => {
-    const messages = items.reduce((total, item) => total + item.message_count, 0);
-    return { conversations: items.length, messages };
-  }, [items]);
 
   async function saveUsername(event: FormEvent) {
     event.preventDefault();
@@ -213,15 +206,9 @@ export function Profile() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-4xl px-5 py-7 sm:px-8 sm:py-10">
-        <p className="text-caption font-semibold tracking-[0.14em] text-brand uppercase">
-          Mon espace
-        </p>
-        <h1 className="mt-1.5 font-display text-heading leading-tight font-extrabold tracking-tight text-primary-deep">
+        <h1 className="font-display text-heading leading-tight font-extrabold tracking-tight text-primary-deep">
           Profil et données
         </h1>
-        <p className="mt-2 max-w-xl text-body leading-6 text-muted">
-          Votre compte, votre sécurité, vos droits.
-        </p>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-4">
@@ -471,27 +458,6 @@ export function Profile() {
 
           <div className="space-y-4">
             <section className="surface p-5">
-              <h2 className="font-display text-base font-bold text-ink">Votre activité</h2>
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-md bg-canvas p-3.5">
-                  <p className="font-display text-heading font-extrabold text-primary-deep">
-                    {stats.conversations}
-                  </p>
-                  <p className="mt-0.5 text-caption text-muted">Conversation(s)</p>
-                </div>
-                <div className="rounded-md bg-canvas p-3.5">
-                  <p className="font-display text-heading font-extrabold text-primary-deep">
-                    {stats.messages}
-                  </p>
-                  <p className="mt-0.5 text-caption text-muted">Message(s)</p>
-                </div>
-              </div>
-              <p className="mt-3 text-caption leading-4 text-muted">
-                Ces compteurs décrivent votre usage de l'application, pas votre état de santé.
-              </p>
-            </section>
-
-            <section className="surface p-5">
               <h2 className="font-display text-base font-bold text-ink">Vos données</h2>
               <div className="mt-3 space-y-2">
                 <button
@@ -515,26 +481,13 @@ export function Profile() {
             </section>
 
             <section className="rounded-card border border-danger/20 bg-surface p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="flex items-center gap-2 font-display text-base font-bold text-danger">
-                    <AlertTriangle aria-hidden="true" className="size-4" />
-                    Supprimer mon compte
-                  </h2>
-                  <p className="mt-2 text-small leading-5 text-muted">
-                    Les conversations, messages et consentements sont supprimés. Cette action est
-                    définitive et ne peut pas être annulée.
-                  </p>
-                </div>
-                <img
-                  src="/illustrations/empty-account.jpg"
-                  alt=""
-                  aria-hidden="true"
-                  width={1024}
-                  height={1024}
-                  className="size-20 shrink-0 rounded-md object-cover mix-blend-multiply"
-                />
-              </div>
+              <h2 className="flex items-center gap-2 font-display text-base font-bold text-danger">
+                <AlertTriangle aria-hidden="true" className="size-4" />
+                Supprimer mon compte
+              </h2>
+              <p className="mt-2 text-small leading-5 text-muted">
+                Conversations, messages et consentements sont effacés définitivement.
+              </p>
               <Button
                 variant="danger"
                 size="sm"
@@ -604,11 +557,6 @@ export function Profile() {
               {deleteError}
             </p>
           )}
-          <p className="flex items-start gap-1.5 rounded-lg bg-canvas p-2.5 text-caption leading-4 text-muted">
-            <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-            La suppression est immédiate en base. Les sauvegardes suivent la procédure de purge du
-            service.
-          </p>
         </div>
       </Dialog>
     </div>

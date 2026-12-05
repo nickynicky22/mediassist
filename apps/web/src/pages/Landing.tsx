@@ -7,24 +7,16 @@ import { buttonClass } from "../components/ui/Button";
 
 const steps = [
   {
-    title: "Votre question est enregistrée",
-    text: "Rattachée à votre compte et à cette conversation seule.",
+    title: "La question passe les garde-fous",
+    text: "Urgence, consentement et quota sont vérifiés avant toute réponse.",
   },
   {
-    title: "Les règles d'urgence passent d'abord",
-    text: "Des règles déterministes repèrent les signaux qui imposent une orientation immédiate.",
+    title: "La réponse cite des sources approuvées",
+    text: "Un résumé et trois sections au maximum, sans source inventée.",
   },
   {
-    title: "Le consentement et le quota sont vérifiés",
-    text: "Une question refusée ne consomme rien.",
-  },
-  {
-    title: "La réponse est rédigée en sections",
-    text: "Un résumé, trois sections au maximum, un format fixé par le serveur.",
-  },
-  {
-    title: "Les sources sont filtrées",
-    text: "Seules les sources approuvées s'affichent ; sinon, la réponse le dit.",
+    title: "Quand consulter est toujours rappelé",
+    text: "Aucun diagnostic, aucune prescription : un avis professionnel reste la règle.",
   },
 ];
 
@@ -101,8 +93,8 @@ export function Landing() {
               </StaggerItem>
 
               <StaggerItem as="p" className="mt-6 max-w-md text-base leading-7 text-white/70">
-                Il répond en citant ses sources et rappelle quand consulter. Aucune promesse de
-                guérison, aucun avis personnalisé.
+                Il répond en citant ses sources et rappelle quand consulter. Aucun diagnostic,
+                aucune prescription.
               </StaggerItem>
 
               <StaggerItem className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -137,10 +129,6 @@ export function Landing() {
                   className="w-full rounded-sm bg-white"
                 />
               </div>
-              <figcaption className="mt-3 text-caption text-white/50">
-                Réponse réelle de l'API, mode simulé : aucune donnée de santé envoyée à un modèle
-                externe.
-              </figcaption>
             </Reveal>
           </div>
         </section>
@@ -151,9 +139,6 @@ export function Landing() {
             <div className="lg:col-span-4">
               <p className="section-label">Fonctionnement</p>
               <h2 className="mt-4 text-display text-primary-deep">Comment il répond</h2>
-              <p className="mt-4 max-w-sm text-body leading-6 text-muted">
-                Cinq étapes, dans cet ordre, à chaque question.
-              </p>
             </div>
 
             <ol className="lg:col-span-8">
@@ -204,12 +189,9 @@ export function Landing() {
         {/* 4 — Un seul appel à l'action. */}
         <section className="mx-auto w-full max-w-6xl px-5 py-14 lg:px-8 lg:py-20">
           <div className="flex flex-col gap-6 border-t border-line pt-10 sm:flex-row sm:items-center sm:justify-between">
-            <div className="max-w-lg">
-              <h2 className="text-display text-primary-deep">Posez votre première question.</h2>
-              <p className="mt-3 text-body leading-6 text-muted">
-                L'inscription prend quelques secondes.
-              </p>
-            </div>
+            <h2 className="max-w-lg text-display text-primary-deep">
+              Posez votre première question.
+            </h2>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link to="/register" className={buttonClass("primary", "lg")}>
                 Créer mon compte
@@ -234,9 +216,6 @@ export function Landing() {
           >
             <Link to="/mentions-legales" className="text-muted hover:text-primary-deep">
               Mentions légales
-            </Link>
-            <Link to="/login" className="text-muted hover:text-primary-deep">
-              Mon espace
             </Link>
             <p className="text-caption text-muted">
               Urgence vitale : contactez les secours de votre pays.

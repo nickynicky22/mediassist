@@ -118,9 +118,8 @@ export function Explore() {
         <h1 className="mt-1.5 font-display text-heading leading-tight font-extrabold tracking-tight text-primary-deep">
           Choisir un sujet, poser une question.
         </h1>
-        <p className="mt-2 max-w-2xl text-body leading-6 text-muted">
-          Ces entrées ne sont pas des fiches de diagnostic. Elles ouvrent l'assistant avec une
-          question pré-remplie, à laquelle vous pouvez ajouter votre propre contexte.
+        <p className="mt-2 max-w-xl text-body leading-6 text-muted">
+          Un thème ouvre l'assistant avec une question pré-remplie, que vous complétez librement.
         </p>
 
         <div className="relative mt-6 max-w-md">
@@ -164,24 +163,21 @@ export function Explore() {
                 onClick={() =>
                   navigate(`/app/chat?prompt=${encodeURIComponent(category.question)}`)
                 }
-                className="group flex h-full flex-col rounded-card border border-line bg-surface p-5 text-left  transition-all duration-200 hover:border-primary/30"
+                title={category.description}
+                className="group flex items-center gap-3 rounded-card border border-line bg-surface p-4 text-left transition-all duration-200 hover:border-primary/30"
               >
-                <span className={`grid size-10 place-items-center rounded-md ${category.tint}`}>
-                  <category.icon aria-hidden="true" className="size-5" />
+                <span
+                  className={`grid size-9 shrink-0 place-items-center rounded-md ${category.tint}`}
+                >
+                  <category.icon aria-hidden="true" className="size-4" />
                 </span>
-                <span className="mt-4 font-display text-base font-bold text-ink">
+                <span className="min-w-0 flex-1 font-display text-small font-bold text-ink">
                   {category.title}
                 </span>
-                <span className="mt-1.5 flex-1 text-small leading-5 text-muted">
-                  {category.description}
-                </span>
-                <span className="mt-3 flex items-center gap-1.5 text-caption font-semibold text-primary">
-                  Poser une question
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                  />
-                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                />
               </button>
             ))}
           </div>

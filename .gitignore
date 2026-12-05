@@ -66,3 +66,6 @@ apps/api/tmp/
 
 # secrets locaux (jamais commités)
 .secrets.local
+
+# documents internes, non publiés
+.internal/

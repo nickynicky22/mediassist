@@ -343,11 +343,9 @@ export async function createEmailVerificationToken(
   connection: PoolConnection,
   input: { userId: string; tokenHash: string; expiresAt: Date },
 ): Promise<void> {
-  // Un seul jeton actif par compte : les précédents sont invalidés.
-  await connection.execute(
-    "UPDATE email_verification_tokens SET used_at = UTC_TIMESTAMP() WHERE user_id = ? AND used_at IS NULL",
-    [input.userId],
-  );
+  // Les liens déjà envoyés restent valables jusqu'à leur expiration : un
+  // renvoi ne doit pas invalider l'email que l'utilisateur vient d'ouvrir.
+  // Chaque jeton reste à usage unique (consommé à la confirmation).
   await connection.execute(
     "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES (?, ?, ?)",
     [input.userId, input.tokenHash, input.expiresAt],

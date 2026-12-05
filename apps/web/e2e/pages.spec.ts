@@ -10,7 +10,9 @@ test.describe("Pages secondaires", () => {
 
   test("un lien de vérification invalide est expliqué", async ({ page }) => {
     await page.goto("/verify-email?token=jeton-invalide-0123456789");
-    await expect(page.getByRole("heading").first()).toBeVisible();
+    // La confirmation est un clic explicite : un préchargement du lien ne
+    // consomme pas le jeton.
+    await page.getByRole("button", { name: "Confirmer mon adresse email" }).click();
     await expect(page.getByText(/lien|expir|invalide/i).first()).toBeVisible();
   });
 

@@ -19,6 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import { useConversations } from "../context/ConversationsContext";
 import { ConversationsProvider } from "../context/ConversationsContext";
 import { cn } from "../lib/cn";
+import { errorMessage } from "../lib/errors";
 import { formatDate, initials } from "../lib/format";
 
 const navItems = [
@@ -195,17 +196,22 @@ function Sidebar() {
 function UnverifiedBanner() {
   const { user } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState<string | null>(null);
 
   if (!user || user.email_verified_at) return null;
 
   async function resend() {
     if (!user) return;
     setState("sending");
+    setError(null);
     try {
       await api.resendVerification(user.email);
       setState("sent");
-    } catch {
+    } catch (caught) {
+      // Sans transport configuré, l'API répond 503 : on l'annonce au lieu de
+      // laisser croire qu'un lien est parti.
       setState("error");
+      setError(errorMessage(caught));
     }
   }
 
@@ -230,6 +236,11 @@ function UnverifiedBanner() {
               ? "Réessayer"
               : "Renvoyer le lien"}
       </button>
+      {state === "error" && error && (
+        <p role="alert" className="basis-full leading-5">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

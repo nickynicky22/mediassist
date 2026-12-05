@@ -75,6 +75,17 @@ describe("POST /auth/register", () => {
   });
 });
 
+describe("POST /auth/resend-verification", () => {
+  it("répond 503 quand aucun transport email n'est configuré", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/resend-verification")
+      .send({ email: "inconnu@example.test" });
+
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe("MAIL_UNAVAILABLE");
+  });
+});
+
 describe("POST /auth/login", () => {
   it("connecte un compte et permet de lire /auth/me", async () => {
     const session = await registerUser(app, { email: "login@example.test" });

@@ -1,4 +1,4 @@
-import { Router, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { AppError } from "../errors";
 import {
   clearRefreshCookie,
@@ -7,6 +7,7 @@ import {
   setCsrfCookie,
   setRefreshCookie,
 } from "../lib/cookies";
+import { isMailConfigured } from "../lib/mailer";
 import { getAuth, requireAuth } from "../middleware/auth";
 import { ensureCsrfToken, issueCsrfToken, requireCsrf } from "../middleware/csrf";
 import { rateLimit } from "../middleware/rate-limit";
@@ -120,6 +121,26 @@ const resendVerificationLimit = rateLimit({
   message: "Trop de demandes d'envoi. Réessayez plus tard.",
 });
 
+/**
+ * Sans transport configuré, aucun renvoi ne peut aboutir : répondre `202`
+ * laisserait croire qu'un email est parti. Le défaut est global au serveur (il
+ * ne révèle pas l'existence d'un compte) et le limiteur n'est pas consommé.
+ */
+function requireMailTransport(_req: Request, _res: Response, next: NextFunction): void {
+  if (isMailConfigured()) {
+    next();
+    return;
+  }
+
+  next(
+    new AppError(
+      503,
+      "MAIL_UNAVAILABLE",
+      "L'envoi d'email n'est pas configuré sur le serveur. Réessayez plus tard.",
+    ),
+  );
+}
+
 /** Un code TOTP se devine en quelques essais : la vérification est strictement limitée. */
 const mfaLimit = rateLimit({
   limit: 10,
@@ -219,11 +240,16 @@ authRouter.post("/verify-email", verifyEmailLimit, async (req, res) => {
   res.status(200).json({ status: "verified" });
 });
 
-authRouter.post("/resend-verification", resendVerificationLimit, async (req, res) => {
-  const body = forgotPasswordSchema.parse(req.body);
-  await resendVerification(body.email);
-  res.status(202).json({ status: "accepted" });
-});
+authRouter.post(
+  "/resend-verification",
+  requireMailTransport,
+  resendVerificationLimit,
+  async (req, res) => {
+    const body = forgotPasswordSchema.parse(req.body);
+    await resendVerification(body.email);
+    res.status(202).json({ status: "accepted" });
+  },
+);
 
 authRouter.post("/forgot-password", forgotLimit, async (req, res) => {
   const body = forgotPasswordSchema.parse(req.body);

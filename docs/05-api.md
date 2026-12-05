@@ -68,7 +68,7 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 | POST | `/auth/forgot-password` | `email` | `202` (toujours la même réponse) |
 | POST | `/auth/reset-password` | `token`, `new_password` | `204` |
 | POST | `/auth/verify-email` | `token` | `200 { status: "verified" }` |
-| POST | `/auth/resend-verification` | `email` | `202` (toujours la même réponse) |
+| POST | `/auth/resend-verification` | `email` | `202` (même réponse quelle que soit l'adresse) ; `503` si aucun transport d'email n'est configuré |
 | POST | `/auth/mfa/setup` \| `/enable` \| `/disable` \| `/verify` | `code`, `challenge_token` | TOTP : secret, codes de secours, session |
 | GET | `/auth/me` | — | `200` + utilisateur |
 | GET | `/metrics` | jeton `METRICS_TOKEN` | `200` texte Prometheus, `404` si désactivé |

@@ -279,7 +279,9 @@ paths:
     post:
       tags: [Authentification]
       summary: Renvoyer le lien de vérification
-      description: La réponse est identique que l'adresse existe ou non.
+      description: >-
+        La réponse est identique que l'adresse existe ou non. Sans transport
+        d'email configuré, la réponse est `503` : aucun lien ne peut partir.
       security: []
       requestBody:
         required: true
@@ -302,6 +304,11 @@ paths:
                   status: { type: string, enum: [accepted] }
         "429":
           $ref: "#/components/responses/TooManyRequests"
+        "503":
+          description: Aucun transport d'email configuré
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /auth/mfa/verify:
     post:

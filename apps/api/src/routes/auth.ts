@@ -7,7 +7,7 @@ import {
   setCsrfCookie,
   setRefreshCookie,
 } from "../lib/cookies";
-import { isMailConfigured } from "../lib/mailer";
+import { canSendMail } from "../lib/mailer";
 import { getAuth, requireAuth } from "../middleware/auth";
 import { ensureCsrfToken, issueCsrfToken, requireCsrf } from "../middleware/csrf";
 import { rateLimit } from "../middleware/rate-limit";
@@ -127,7 +127,7 @@ const resendVerificationLimit = rateLimit({
  * ne révèle pas l'existence d'un compte) et le limiteur n'est pas consommé.
  */
 function requireMailTransport(_req: Request, _res: Response, next: NextFunction): void {
-  if (isMailConfigured()) {
+  if (canSendMail()) {
     next();
     return;
   }
@@ -246,8 +246,10 @@ authRouter.post(
   resendVerificationLimit,
   async (req, res) => {
     const body = forgotPasswordSchema.parse(req.body);
-    await resendVerification(body.email);
-    res.status(202).json({ status: "accepted" });
+    const emailSent = await resendVerification(body.email);
+    // La réponse reste identique pour une adresse inconnue (pas d'énumération),
+    // mais le frontend sait si le message est réellement parti.
+    res.status(202).json({ status: "accepted", email_sent: emailSent });
   },
 );
 

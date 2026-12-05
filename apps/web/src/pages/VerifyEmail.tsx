@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, MailCheck, TriangleAlert } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { ApiError, api } from "../lib/api";
@@ -13,7 +13,11 @@ type State = "pending" | "checking" | "verified" | "invalid";
  */
 export function VerifyEmail() {
   const [params] = useSearchParams();
-  const token = params.get("token");
+  const location = useLocation();
+  // Le jeton vit dans le fragment depuis les nouveaux emails : il n'est jamais
+  // envoyé au serveur ni journalisé. L'ancien paramètre reste accepté.
+  const hashToken = new URLSearchParams(location.hash.replace(/^#/, "")).get("token");
+  const token = params.get("token") ?? hashToken;
   const pending = params.get("pending") === "1";
   // L'API signale `email_verification_sent=false` : l'inscription redirige ici
   // pour le dire, au lieu de laisser croire qu'un email est arrivé.

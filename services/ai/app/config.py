@@ -45,3 +45,13 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+# Un jeton d'exemple est public : en production, le service refuse de démarrer
+# plutôt que d'accepter un appel signé avec une valeur connue.
+if settings.app_env == "production" and (
+    settings.internal_service_token == "change-me-internal-token"
+    or len(settings.internal_service_token) < 16
+):
+    raise RuntimeError(
+        "INTERNAL_SERVICE_TOKEN doit être un secret aléatoire d'au moins 16 caractères."
+    )

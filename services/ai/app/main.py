@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 
+from app.config import settings
 from app.routes.answer import router as answer_router
 from app.routes.health import router as health_router
+
+# En production, la documentation interactive et le schéma OpenAPI sont fermés :
+# aucun détail d'implémentation ne doit être servi, même sur le réseau interne.
+_public_docs = settings.app_env != "production"
 
 app = FastAPI(
     title="MediAssist AI",
@@ -10,6 +15,9 @@ app = FastAPI(
         "Service interne de MediAssist : retrieval documentaire, construction du prompt, "
         "appel du fournisseur et contrôle de sortie. Ne jamais exposer publiquement."
     ),
+    docs_url="/docs" if _public_docs else None,
+    redoc_url="/redoc" if _public_docs else None,
+    openapi_url="/openapi.json" if _public_docs else None,
 )
 
 app.include_router(health_router)

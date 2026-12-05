@@ -41,11 +41,17 @@ const envSchema = z.object({
     z.string().min(16, "METRICS_TOKEN doit contenir au moins 16 caractères").optional(),
   ),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
-  APP_PUBLIC_URL: z.string().refine(isUrl, "APP_PUBLIC_URL doit être une URL valide").default("http://localhost:8081"),
+  APP_PUBLIC_URL: z.string().refine(isUrl, "APP_PUBLIC_URL doit être une URL valide").default("http://localhost:5173"),
   MAIL_FROM: z.string().default("MediAssist <no-reply@mediassist.local>"),
   // Envoi par API HTTPS (Resend) : indispensable sur Render gratuit, qui bloque
   // le trafic sortant vers les ports SMTP 25, 465 et 587.
   MAIL_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  // Boîte d'envoi locale, explicitement activée en développement
+  // (`EMAIL_OUTBOX_DIR=tmp/outbox`) : jamais active par défaut.
+  EMAIL_OUTBOX_DIR: z.preprocess(
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
@@ -74,16 +80,30 @@ const envSchema = z.object({
     .transform((value) => (value === "false" ? false : value === "true" ? true : Number(value))),
 });
 
+/** Valeur d'exemple d'un fichier `.env.*.example`, jamais acceptable en réel. */
+const PLACEHOLDER_PATTERN = /change-me|changeme|remplacer|placeholder/i;
+
+function rejectPlaceholder(value: string | undefined, name: string, ctx: z.RefinementCtx): void {
+  if (!value || !PLACEHOLDER_PATTERN.test(value)) return;
+  ctx.addIssue({
+    code: "custom",
+    path: [name],
+    message: `${name} reprend une valeur d'exemple : générez un secret aléatoire.`,
+  });
+}
+
 const parsed = envSchema
   .superRefine((value, ctx) => {
-    if (value.NODE_ENV !== "production") return;
+    // Le staging reçoit de vraies données : il applique les mêmes règles que la
+    // production. Seuls le développement et les tests restent souples.
+    if (value.NODE_ENV !== "production" && value.NODE_ENV !== "staging") return;
 
     if (value.CORS_ORIGIN.trim() === "*") {
       ctx.addIssue({
         code: "custom",
         path: ["CORS_ORIGIN"],
         message:
-          "CORS_ORIGIN=* est interdit en production : indiquez l'origine exacte du frontend.",
+          "CORS_ORIGIN=* est interdit en staging et en production : indiquez l'origine exacte du frontend.",
       });
     } else {
       for (const origin of value.CORS_ORIGIN.split(",")) {
@@ -92,7 +112,7 @@ const parsed = envSchema
           ctx.addIssue({
             code: "custom",
             path: ["CORS_ORIGIN"],
-            message: `Origine non HTTPS refusée en production : ${trimmed}`,
+            message: `Origine non HTTPS refusée en staging et en production : ${trimmed}`,
           });
         }
       }
@@ -102,7 +122,7 @@ const parsed = envSchema
       ctx.addIssue({
         code: "custom",
         path: ["APP_PUBLIC_URL"],
-        message: "APP_PUBLIC_URL doit être en HTTPS en production.",
+        message: "APP_PUBLIC_URL doit être en HTTPS en staging et en production.",
       });
     }
 
@@ -121,6 +141,13 @@ const parsed = envSchema
         message: "JWT_REFRESH_SECRET doit différer de JWT_SECRET en production.",
       });
     }
+
+    // Un secret d'exemple est public : quiconque lit le dépôt pourrait signer
+    // un jeton ou déchiffrer les contenus au repos.
+    rejectPlaceholder(value.JWT_SECRET, "JWT_SECRET", ctx);
+    rejectPlaceholder(value.JWT_REFRESH_SECRET, "JWT_REFRESH_SECRET", ctx);
+    rejectPlaceholder(value.INTERNAL_SERVICE_TOKEN, "INTERNAL_SERVICE_TOKEN", ctx);
+    rejectPlaceholder(value.CONTENT_ENCRYPTION_KEY, "CONTENT_ENCRYPTION_KEY", ctx);
   })
   .safeParse(process.env);
 

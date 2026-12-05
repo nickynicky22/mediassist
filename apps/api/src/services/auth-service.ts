@@ -232,10 +232,12 @@ export async function verifyEmail(token: string): Promise<void> {
  * Renvoie un lien de vérification. La réponse est identique que l'adresse existe
  * ou non : elle ne doit pas révéler quels emails sont inscrits.
  */
-export async function resendVerification(email: string): Promise<void> {
+export async function resendVerification(email: string): Promise<boolean> {
   const user = await findUnverifiedUserByEmail(email);
-  if (!user) return;
-  await issueEmailVerification(user);
+  if (!user) return false;
+  // Le résultat permet à l'API de dire si un email est réellement parti, au
+  // lieu d'annoncer un envoi que le fournisseur a refusé.
+  return issueEmailVerification(user);
 }
 
 export async function login(input: LoginInput, meta: RequestMeta): Promise<LoginResult> {

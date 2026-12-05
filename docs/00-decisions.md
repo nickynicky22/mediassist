@@ -214,7 +214,7 @@ seule injection permettait de rejouer la session pendant 30 jours.
 
 **Décision.**
 
-- Le refresh token est déposé dans un cookie `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`,
+- Le refresh token est déposé dans un cookie `HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`,
   `Secure` en production. Il n'apparaît plus dans le corps des réponses.
 - L'access token reste en mémoire JavaScript (15 minutes) et n'est jamais persisté.
 - Protection CSRF par double envoi : cookie lisible `mediassist_csrf` + en-tête `X-CSRF-Token` sur
@@ -223,5 +223,5 @@ seule injection permettait de rejouer la session pendant 30 jours.
   frontend, et le frontend et l'API doivent rester sur le même site (sous-domaines acceptés).
 
 **Conséquence.** Une faille XSS ne donne plus un refresh token réutilisable. En contrepartie, le
-déploiement doit servir le frontend et l'API sur le même site, sinon les cookies `SameSite=Lax` ne
+déploiement doit servir le frontend et l'API sur le même site, sinon les cookies `SameSite=Strict` ne
 seront pas envoyés.

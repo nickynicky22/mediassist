@@ -63,6 +63,12 @@ COPY db db
 COPY deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
+# Aucun processus ne tourne en root : l'API et le service IA ne font que lire
+# leurs fichiers et écouter sur des ports non privilégiés.
+RUN useradd --create-home --uid 10001 app \
+ && chown -R app:app /app /opt/ai
+USER app
+
 # Render impose le port via $PORT (10000 par défaut).
 EXPOSE 10000
 CMD ["/usr/local/bin/entrypoint.sh"]

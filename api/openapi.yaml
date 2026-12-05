@@ -280,8 +280,10 @@ paths:
       tags: [Authentification]
       summary: Renvoyer le lien de vérification
       description: >-
-        La réponse est identique que l'adresse existe ou non. Sans transport
-        d'email configuré, la réponse est `503` : aucun lien ne peut partir.
+        La réponse est identique que l'adresse existe ou non. `email_sent`
+        indique si le fournisseur a réellement accepté le message. Sans
+        transport d'email configuré, la réponse est `503` : aucun lien ne peut
+        partir.
       security: []
       requestBody:
         required: true
@@ -299,9 +301,10 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [status]
+                required: [status, email_sent]
                 properties:
                   status: { type: string, enum: [accepted] }
+                  email_sent: { type: boolean }
         "429":
           $ref: "#/components/responses/TooManyRequests"
         "503":

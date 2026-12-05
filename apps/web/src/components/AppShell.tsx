@@ -205,7 +205,16 @@ function UnverifiedBanner() {
     setState("sending");
     setError(null);
     try {
-      await api.resendVerification(user.email);
+      const result = await api.resendVerification(user.email);
+      if (!result.email_sent) {
+        // L'API dit qu'aucun message n'est parti : ne pas afficher
+        // « Lien envoyé », sinon l'utilisateur attend un email qui n'existe pas.
+        setState("error");
+        setError(
+          "L'email n'a pas pu être envoyé : l'envoi est mal configuré sur le serveur (clé d'API ou expéditeur refusé). Prévenez l'administrateur du service.",
+        );
+        return;
+      }
       setState("sent");
     } catch (caught) {
       // Sans transport configuré, l'API répond 503 : on l'annonce au lieu de
@@ -219,8 +228,8 @@ function UnverifiedBanner() {
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-warn-soft px-4 py-2 text-small text-warn">
       <MailWarning aria-hidden="true" className="size-4 shrink-0" />
       <p className="min-w-0 flex-1">
-        Adresse email non confirmée pour <span className="font-semibold">{user.email}</span>. Les
-        questions restent bloquées tant qu'elle n'est pas vérifiée.
+        Adresse email non confirmée pour <span className="font-semibold">{user.email}</span>. Elle
+        protège la récupération du compte et les notifications.
       </p>
       <button
         type="button"

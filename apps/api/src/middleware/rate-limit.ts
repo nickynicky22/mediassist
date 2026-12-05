@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Request, RequestHandler, Response } from "express";
 import type { RowDataPacket } from "mysql2/promise";
 import { AppError } from "../errors";
@@ -24,11 +25,22 @@ interface Decision {
 
 let requestsSinceCleanup = 0;
 
+/** `rate_limits.rate_key` fait 191 caractères : une clé trop longue (adresse
+ * email non validée) faisait échouer l'INSERT, donc répondre 500. Les clés
+ * longues sont hachées : longueur bornée, aucun compteur partagé à tort. */
+const MAX_KEY_LENGTH = 191;
+
+function boundedKey(raw: string): string {
+  if (raw.length <= MAX_KEY_LENGTH) return raw;
+  return `h:${createHash("sha256").update(raw, "utf8").digest("hex")}`;
+}
+
 /**
  * Compteur atomique partagé par toutes les instances : le compteur survit au
  * redémarrage et reste correct derrière plusieurs processus (BUG-10).
  */
-async function consume(key: string, limit: number, windowMs: number): Promise<Decision> {
+async function consume(rawKey: string, limit: number, windowMs: number): Promise<Decision> {
+  const key = boundedKey(rawKey);
   const boundary = new Date(Date.now() - windowMs);
 
   await execute(

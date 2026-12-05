@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { Button } from "../components/ui/Button";
@@ -16,8 +16,11 @@ import {
 
 export function ResetPassword() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const token = searchParams.get("token") ?? "";
+  // Jeton dans le fragment (jamais journalisé) ; l'ancien paramètre reste lu.
+  const hashToken = new URLSearchParams(location.hash.replace(/^#/, "")).get("token");
+  const token = searchParams.get("token") ?? hashToken ?? "";
 
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");

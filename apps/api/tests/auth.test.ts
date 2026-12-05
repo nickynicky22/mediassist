@@ -86,6 +86,24 @@ describe("POST /auth/resend-verification", () => {
   });
 });
 
+describe("adresses email anormalement longues", () => {
+  it("répond 422 sans erreur interne dans les limites de débit", async () => {
+    const email = `${"a".repeat(300)}@example.test`;
+
+    const forgot = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email });
+    expect(forgot.status).toBe(422);
+    expect(forgot.body.error.code).toBe("VALIDATION_ERROR");
+
+    const login = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email, password: TEST_PASSWORD });
+    expect(login.status).toBe(422);
+    expect(login.body.error.code).toBe("VALIDATION_ERROR");
+  });
+});
+
 describe("POST /auth/login", () => {
   it("connecte un compte et permet de lire /auth/me", async () => {
     const session = await registerUser(app, { email: "login@example.test" });

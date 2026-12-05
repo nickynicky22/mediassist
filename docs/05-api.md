@@ -77,7 +77,7 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 
 - Access token : 15 minutes, renvoyé dans le corps et conservé en mémoire par le frontend.
 - Refresh token : 30 jours, rotation à chaque usage, hash en base, **jamais dans le corps** : il vit
-  dans le cookie `mediassist_refresh` (`HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth`, `Secure` en
+  dans le cookie `mediassist_refresh` (`HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`, `Secure` en
   production).
 - Protection CSRF par double envoi : le cookie lisible `mediassist_csrf` doit correspondre à
   l'en-tête `X-CSRF-Token` sur `/auth/refresh` et `/auth/logout`. Une origine étrangère est refusée
@@ -97,8 +97,8 @@ Content-Type: application/json
 ```
 
 ```http
-Set-Cookie: mediassist_refresh=...; HttpOnly; SameSite=Lax; Path=/api/v1/auth
-Set-Cookie: mediassist_csrf=...; SameSite=Lax; Path=/
+Set-Cookie: mediassist_refresh=...; HttpOnly; SameSite=Strict; Path=/api/v1/auth
+Set-Cookie: mediassist_csrf=...; SameSite=Strict; Path=/
 ```
 
 ```json

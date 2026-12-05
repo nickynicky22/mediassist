@@ -6,6 +6,7 @@ import { env } from "../config/env";
 import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
+import { canSendMail } from "../lib/mailer";
 import { decryptText } from "../lib/crypto";
 import type { AiRequestMessage } from "../lib/ai-client";
 import { renderAnswer, simulatedAnswer, urgentAnswer } from "../lib/chat-simulator";
@@ -224,7 +225,11 @@ export async function sendMessage(
       "require_verified_email",
       env.NODE_ENV === "production",
     );
-    if (requireVerified) {
+    // Sans transport email, exiger la confirmation reviendrait à bloquer tous
+    // les comptes sans recours possible : le service reste utilisable avec le
+    // mot de passe, le consentement et le quota. La règle s'applique dès que
+    // l'envoi est configuré.
+    if (requireVerified && canSendMail()) {
       const account = await findUserById(userId);
       if (!account?.email_verified_at) {
         throw new AppError(

@@ -1,3 +1,6 @@
+import { randomBytes } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "../config/env";
 import { logger } from "./logger";
@@ -10,6 +13,16 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const MAIL_TIMEOUT_MS = 10_000;
 
 let transporter: Transporter | null = null;
+
+/**
+ * En développement, `EMAIL_OUTBOX_DIR` active une boîte d'envoi locale (ignorée
+ * par git, permissions 600) : le lien reste utilisable sur la machine, et le
+ * jeton ne passe ni par la console ni par un service externe. L'option est
+ * explicite pour ne pas changer le comportement des tests et de la CI.
+ */
+function outboxEnabled(): boolean {
+  return env.NODE_ENV === "development" && Boolean(env.EMAIL_OUTBOX_DIR);
+}
 
 type Mail = {
   to: string;
@@ -38,6 +51,11 @@ function getTransporter(): Transporter | null {
 
 export function isMailConfigured(): boolean {
   return Boolean(env.MAIL_API_KEY || env.SMTP_HOST);
+}
+
+/** Un message peut-il partir ? En développement, la boîte locale compte. */
+export function canSendMail(): boolean {
+  return isMailConfigured() || outboxEnabled();
 }
 
 function escapeHtml(value: string): string {
@@ -97,6 +115,22 @@ async function sendViaSmtp(mail: Mail, transport: Transporter): Promise<boolean>
   }
 }
 
+async function writeToOutbox(mail: Mail): Promise<boolean> {
+  try {
+    const directory = join(process.cwd(), env.EMAIL_OUTBOX_DIR ?? "tmp/outbox");
+    await mkdir(directory, { recursive: true });
+    const file = join(directory, `${Date.now()}-${randomBytes(4).toString("hex")}.txt`);
+    await writeFile(file, `To: ${mail.to}\nSubject: ${mail.subject}\n\n${mail.text}\n`, {
+      mode: 0o600,
+    });
+    logger.warn({ file }, "mail_written_to_outbox");
+    return true;
+  } catch (error) {
+    logger.error({ err: error }, "mail_outbox_failed");
+    return false;
+  }
+}
+
 async function send(mail: Mail): Promise<boolean> {
   if (env.MAIL_API_KEY) {
     return sendViaApi(mail, env.MAIL_API_KEY);
@@ -104,6 +138,9 @@ async function send(mail: Mail): Promise<boolean> {
 
   const transport = getTransporter();
   if (!transport) {
+    if (outboxEnabled()) {
+      return writeToOutbox(mail);
+    }
     logger.warn("mail_not_configured");
     return false;
   }
@@ -116,7 +153,9 @@ export async function sendPasswordResetEmail(
   username: string,
   token: string,
 ): Promise<boolean> {
-  const link = `${env.APP_PUBLIC_URL.replace(/\/$/, "")}/reset-password?token=${encodeURIComponent(token)}`;
+  // Le jeton vit dans le fragment : le navigateur ne l'envoie jamais au
+  // serveur, donc il n'apparaît ni dans les journaux d'accès ni dans le Referer.
+  const link = `${env.APP_PUBLIC_URL.replace(/\/$/, "")}/reset-password#token=${encodeURIComponent(token)}`;
   const name = escapeHtml(username);
 
   return send({
@@ -142,7 +181,7 @@ export async function sendVerificationEmail(
   username: string,
   token: string,
 ): Promise<boolean> {
-  const link = `${env.APP_PUBLIC_URL.replace(/\/$/, "")}/verify-email?token=${encodeURIComponent(token)}`;
+  const link = `${env.APP_PUBLIC_URL.replace(/\/$/, "")}/verify-email#token=${encodeURIComponent(token)}`;
   const name = escapeHtml(username);
 
   return send({

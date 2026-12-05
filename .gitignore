@@ -61,5 +61,8 @@ Thumbs.db
 # sortie de compilation des scripts (migrations)
 apps/api/dist-scripts
 
+# boîte d'envoi locale des emails de développement (contient des jetons)
+apps/api/tmp/
+
 # secrets locaux (jamais commités)
 .secrets.local

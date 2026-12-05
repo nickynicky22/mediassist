@@ -36,6 +36,8 @@ export function signAccessToken(user: AccessTokenUser): string {
 export function verifyAccessToken(token: string): VerifiedAccessToken | null {
   try {
     const payload = jwt.verify(token, env.JWT_SECRET, {
+      // Un seul algorithme accepté : un jeton à clé asymétrique ou `none` est rejeté.
+      algorithms: ["HS256"],
       issuer: JWT_ISSUER,
       audience: JWT_AUDIENCE,
     }) as JwtPayload;
@@ -68,6 +70,7 @@ export function signMfaChallenge(user: MfaChallengeUser): string {
 export function verifyMfaChallenge(token: string): { sub: string; tokenVersion: number } | null {
   try {
     const payload = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
       issuer: JWT_ISSUER,
       audience: JWT_AUDIENCE,
     }) as JwtPayload;

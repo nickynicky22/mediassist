@@ -25,23 +25,26 @@ www.{$APP_DOMAIN} {
 		}
 	}
 
-	header {
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
-		X-Content-Type-Options "nosniff"
-		X-Frame-Options "DENY"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
-		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-		-Server
-	}
+	# HSTS pour tout le site, y compris les réponses de l'API.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
-	# API : même origine, donc aucun CORS nécessaire côté navigateur
+	# API : même origine, donc aucun CORS nécessaire côté navigateur. Caddy
+	# conserve ses propres en-têtes (CSP stricte, no-store, no-referrer).
 	handle /api/* {
 		reverse_proxy api:3000
 	}
 
-	# Fichiers statiques + repli SPA
+	# Fichiers statiques + repli SPA : seuls ces fichiers reçoivent la CSP du
+	# frontend et la politique de référence.
 	handle {
+		header {
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			Referrer-Policy "no-referrer"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+			-Server
+		}
 		root * /srv/web
 		try_files {path} /index.html
 		file_server

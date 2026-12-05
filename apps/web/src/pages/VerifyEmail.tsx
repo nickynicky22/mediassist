@@ -88,7 +88,7 @@ export function VerifyEmail() {
           </p>
         )}
 
-        {state === "invalid" && pending && deliveryFailed && (
+        {state === "pending" && deliveryFailed && (
           <p
             role="alert"
             className="flex items-start gap-2 rounded-md bg-warn-soft p-3 text-small leading-5 text-warn"

@@ -172,12 +172,15 @@ async function writeToOutbox(mail: Mail): Promise<boolean> {
 }
 
 async function send(mail: Mail): Promise<boolean> {
-  if (env.MAIL_API_KEY) {
-    return sendViaApi(mail, env.MAIL_API_KEY);
-  }
-
+  // Brevo est le transport HTTPS sans domaine propre : il peut envoyer à
+  // n'importe quelle adresse. Resend (sans domaine vérifié) est limité à
+  // l'adresse du compte ; on le garde en repli pour les envois au propriétaire.
   if (env.BREVO_API_KEY) {
     return sendViaBrevo(mail, env.BREVO_API_KEY);
+  }
+
+  if (env.MAIL_API_KEY) {
+    return sendViaApi(mail, env.MAIL_API_KEY);
   }
 
   const transport = getTransporter();

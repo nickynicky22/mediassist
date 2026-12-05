@@ -259,7 +259,10 @@ export const api = {
     return request<void>("/auth/mfa/disable", jsonBody({ code }));
   },
   async register(input: { username: string; email: string; password: string }) {
-    const session = await request<Session>("/auth/register", jsonBody(input));
+    const session = await request<Session & { email_verification_sent: boolean }>(
+      "/auth/register",
+      jsonBody(input),
+    );
     storeSession(session);
     return session;
   },

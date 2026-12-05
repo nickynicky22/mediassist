@@ -109,7 +109,17 @@ function lockSeconds(user: UserRow): number {
   return Math.max(1, Math.ceil((new Date(user.locked_until).getTime() - Date.now()) / 1000));
 }
 
-export async function register(input: RegisterInput, meta: RequestMeta): Promise<AuthSession> {
+export interface RegisterResult {
+  session: AuthSession;
+  // false quand aucun transport email n'est configuré ou que l'envoi a échoué :
+  // le frontend prévient l'utilisateur au lieu de l'inviter à consulter sa boîte.
+  emailSent: boolean;
+}
+
+export async function register(
+  input: RegisterInput,
+  meta: RequestMeta,
+): Promise<RegisterResult> {
   if (isDisposableEmail(input.email)) {
     throw new AppError(
       422,
@@ -168,10 +178,11 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
   });
 
   // L'échec d'envoi ne bloque pas l'inscription : le compte existe, l'utilisateur
-  // peut demander un nouveau lien depuis l'application.
-  await issueEmailVerification(result.user);
+  // peut demander un nouveau lien depuis l'application. Le résultat remonte l'échec
+  // pour que l'inscription le signale elle-même.
+  const emailSent = await issueEmailVerification(result.user);
 
-  return buildSession(result.user, result.refreshToken);
+  return { session: buildSession(result.user, result.refreshToken), emailSent };
 }
 
 async function issueEmailVerification(user: UserRow): Promise<boolean> {

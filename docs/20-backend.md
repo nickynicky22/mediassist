@@ -168,7 +168,10 @@ deux transports utilisent `MAIL_FROM` et `APP_PUBLIC_URL`. L'API HTTPS est le se
 possible sur un service Render gratuit, qui bloque les ports SMTP 25, 465 et 587. Sans
 `MAIL_API_KEY` ni `SMTP_HOST`, aucun email n'est envoyé : le service journalise
 `mail_not_configured` sans adresse ni jeton. Les échecs sont journalisés sans contenu sensible
-(statut HTTP ou erreur réseau) et ne bloquent pas la réponse HTTP.
+(statut HTTP ou erreur réseau) et ne bloquent pas la réponse HTTP. `POST /auth/register` renvoie
+`email_verification_sent` : quand il vaut `false`, l'inscription réussit mais le frontend redirige
+vers l'écran de vérification avec un avertissement explicite, au lieu d'inviter à consulter une
+boîte email qui ne recevra rien.
 
 ## 8. Validation, erreurs et limites de débit
 

@@ -50,7 +50,12 @@ function bodyEmail(body: unknown): string {
  * Le refresh token ne quitte jamais le cookie HttpOnly : le corps de la réponse
  * ne contient que le jeton d'accès, conservé en mémoire par le frontend.
  */
-function sendSession(res: Response, session: AuthSession, status = 200): void {
+function sendSession(
+  res: Response,
+  session: AuthSession,
+  status = 200,
+  extra: Record<string, unknown> = {},
+): void {
   setRefreshCookie(res, session.refresh_token);
   setCsrfCookie(res, issueCsrfToken());
 
@@ -58,6 +63,7 @@ function sendSession(res: Response, session: AuthSession, status = 200): void {
     access_token: session.access_token,
     expires_in: session.expires_in,
     user: session.user,
+    ...extra,
   });
 }
 
@@ -128,11 +134,12 @@ authRouter.get("/csrf", (req, res) => {
 
 authRouter.post("/register", registerLimit, async (req, res) => {
   const body = registerSchema.parse(req.body);
-  const session = await register(body, {
+  const { session, emailSent } = await register(body, {
     ip: req.ip,
     userAgent: req.header("user-agent"),
   });
-  sendSession(res, session, 201);
+  // L'inscription réussit même sans email : le drapeau permet au frontend de le dire.
+  sendSession(res, session, 201, { email_verification_sent: emailSent });
 });
 
 authRouter.post("/login", loginIpLimit, loginAccountLimit, async (req, res) => {

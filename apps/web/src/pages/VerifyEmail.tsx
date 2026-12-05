@@ -15,6 +15,9 @@ export function VerifyEmail() {
   const [params] = useSearchParams();
   const token = params.get("token");
   const pending = params.get("pending") === "1";
+  // L'API signale `email_verification_sent=false` : l'inscription redirige ici
+  // pour le dire, au lieu de laisser croire qu'un email est arrivé.
+  const deliveryFailed = params.get("delivery") === "failed";
   const [state, setState] = useState<State>(token ? "checking" : pending ? "pending" : "invalid");
   const [message, setMessage] = useState<string | null>(null);
   const started = useRef(false);
@@ -42,7 +45,9 @@ export function VerifyEmail() {
       : state === "invalid"
         ? "Lien inutilisable."
         : pending
-          ? "Vérifiez votre boîte email."
+          ? deliveryFailed
+            ? "Email non envoyé."
+            : "Vérifiez votre boîte email."
           : "Vérification en cours…";
 
   const subtitle =
@@ -51,7 +56,9 @@ export function VerifyEmail() {
       : state === "invalid"
         ? (message ?? "Ce lien est incomplet, déjà utilisé ou expiré.")
         : pending
-          ? "Un lien de confirmation vient de vous être envoyé. Il reste valable 24 heures."
+          ? deliveryFailed
+            ? "Votre compte est créé, mais l'email de confirmation n'a pas pu être envoyé."
+            : "Un lien de confirmation vient de vous être envoyé. Il reste valable 24 heures."
           : "Nous vérifions le lien reçu par email.";
 
   return (
@@ -69,6 +76,17 @@ export function VerifyEmail() {
           <p className="flex items-start gap-2 rounded-md bg-primary-mist p-3 text-small leading-5 text-primary-deep">
             <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             Aucune autre action n'est nécessaire.
+          </p>
+        )}
+
+        {state === "pending" && deliveryFailed && (
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-md bg-warn-soft p-3 text-small leading-5 text-warn"
+          >
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            Aucun email ne peut partir pour le moment : l'envoi n'est pas configuré sur le serveur.
+            Ouvrez l'application, puis utilisez « Renvoyer le lien » dès que l'envoi fonctionne.
           </p>
         )}
 
@@ -94,6 +112,10 @@ export function VerifyEmail() {
           {state === "verified" ? (
             <Link to="/app/chat" className={buttonClass("primary", "md")}>
               Poser une question
+            </Link>
+          ) : state === "pending" ? (
+            <Link to="/app/chat" className={buttonClass("primary", "md")}>
+              Ouvrir l'application
             </Link>
           ) : (
             <Link to="/login" className={buttonClass("outline", "md")}>

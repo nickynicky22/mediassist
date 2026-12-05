@@ -51,12 +51,16 @@ export function Register() {
 
     setLoading(true);
     try {
-      await register({
+      const { emailVerificationSent } = await register({
         username: username.trim(),
         email: email.trim(),
         password,
       });
-      navigate("/app/chat", { replace: true });
+      // Sans envoi possible, l'écran de vérification le dit : le compte existe,
+      // mais aucun email n'attend dans la boîte.
+      navigate(emailVerificationSent ? "/app/chat" : "/verify-email?pending=1&delivery=failed", {
+        replace: true,
+      });
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {

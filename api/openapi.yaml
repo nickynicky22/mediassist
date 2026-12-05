@@ -74,7 +74,7 @@ paths:
   /auth/register:
     post:
       tags: [Authentification]
-      summary: Créer un compte avec un code d'invitation
+      summary: Créer un compte
       security: []
       requestBody:
         required: true
@@ -82,18 +82,26 @@ paths:
           application/json:
             schema:
               type: object
-              required: [invitation_code, username, email, password]
+              required: [username, email, password]
               properties:
-                invitation_code: { type: string, minLength: 8, maxLength: 64 }
                 username: { type: string, minLength: 2, maxLength: 60 }
                 email: { type: string, format: email, maxLength: 190 }
                 password: { type: string, minLength: 12, maxLength: 128 }
       responses:
         "201":
-          description: Compte créé
+          description: |-
+            Compte créé. `email_verification_sent` vaut `false` quand aucun transport email
+            n'est configuré ou que l'envoi a échoué : le compte existe, mais l'adresse reste
+            à confirmer.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/AuthSession" }
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/AuthSession" }
+                  - type: object
+                    required: [email_verification_sent]
+                    properties:
+                      email_verification_sent: { type: boolean }
         "409":
           description: Limite de 3 comptes atteinte ou invitation invalide
           content:

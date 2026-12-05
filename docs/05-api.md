@@ -61,7 +61,7 @@ Spécification machine : `api/openapi.yaml` (OpenAPI 3.1).
 | Méthode | Route | Corps | Réponse |
 |---|---|---|---|
 | GET | `/auth/csrf` | — | `200` + jeton CSRF (cookie `mediassist_csrf`) |
-| POST | `/auth/register` | `invitation_code`, `username`, `email`, `password` | `201` + jeton d'accès + cookie de session |
+| POST | `/auth/register` | `username`, `email`, `password` | `201` + jeton d'accès + cookie de session + `email_verification_sent` |
 | POST | `/auth/login` | `email`, `password` | `200` + jeton d'accès + cookie de session |
 | POST | `/auth/refresh` | cookie `mediassist_refresh` + `X-CSRF-Token` | `200` + nouveau jeton d'accès |
 | POST | `/auth/logout` | cookie de session + `X-CSRF-Token` | `204` |

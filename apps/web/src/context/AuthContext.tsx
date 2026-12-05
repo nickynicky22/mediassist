@@ -15,7 +15,11 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<boolean>;
   verifyMfa: (code: string) => Promise<void>;
-  register: (input: { username: string; email: string; password: string }) => Promise<void>;
+  register: (input: {
+    username: string;
+    email: string;
+    password: string;
+  }) => Promise<{ emailVerificationSent: boolean }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   setUser: (user: User | null) => void;
@@ -74,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (input: { username: string; email: string; password: string }) => {
       const session = await api.register(input);
       setUser(session.user);
+      return { emailVerificationSent: session.email_verification_sent };
     },
     [],
   );

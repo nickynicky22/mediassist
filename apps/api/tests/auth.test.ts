@@ -40,6 +40,8 @@ describe("POST /auth/register", () => {
     expect(response.body.expires_in).toBe(900);
     expect(response.body.user.email).toBe("awa@example.test");
     expect(response.body.user.role).toBe("patient");
+    // Aucun transport email en test : l'inscription doit le dire au frontend.
+    expect(response.body.email_verification_sent).toBe(false);
     expect(await countRows("users")).toBe(1);
   });
 

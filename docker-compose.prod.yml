@@ -96,7 +96,9 @@ services:
     restart: unless-stopped
     environment:
       APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN manquant}
-      ACME_EMAIL: ${ACME_EMAIL:-}
+      # Caddy refuse de démarrer si l'adresse ACME est vide : composer
+      # s'arrête tôt avec un message clair plutôt qu'au démarrage de Caddy.
+      ACME_EMAIL: ${ACME_EMAIL:?définir ACME_EMAIL (adresse du compte ACME)}
     ports:
       - "80:80"
       - "443:443"

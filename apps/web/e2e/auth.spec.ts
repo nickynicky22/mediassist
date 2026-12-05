@@ -12,6 +12,14 @@ test.describe("Comptes", () => {
     await page.getByLabel("Confirmer le mot de passe").fill(TEST_PASSWORD);
     await page.getByRole("button", { name: "Créer mon compte" }).click();
 
+    // Sans transport email, l'inscription ouvre l'écran d'avertissement
+    // (`/verify-email?pending=1&delivery=failed`) ; on entre alors dans
+    // l'application pour tester le portail de consentement.
+    await expect(page).toHaveURL(/\/(app\/chat|verify-email)/);
+    if (new URL(page.url()).pathname === "/verify-email") {
+      await page.getByRole("link", { name: "Ouvrir l'application" }).click();
+    }
+
     await expect(page).toHaveURL(/\/app\/chat/);
     await expect(
       page.getByRole("heading", { name: "Prenez connaissance du cadre." }),

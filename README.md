@@ -113,7 +113,7 @@ MediAssist/
 ├── apps/api/                      API Express + TypeScript (M1 livré)
 │   ├── src/                       config, lib, middleware, repositories, services, routes
 │   ├── scripts/                   migrations, seed, base de test
-│   └── tests/                     86 tests Jest + Supertest
+│   └── tests/                     87 tests Jest + Supertest
 ├── apps/web/                      frontend web responsive (React + Vite)
 │   └── src/                       pages, composants, contexte, client API, validation
 ├── db/migrations/                 migrations incrémentales
@@ -175,7 +175,7 @@ npm run db:migrate    # schéma initial + migrations
 npm run db:seed       # trois comptes de démonstration, invitation et conversation
 npm run dev           # API sur http://127.0.0.1:3000/api/v1/health
 npm run dev:web       # frontend sur http://127.0.0.1:5173 (proxy /api vers l'API)
-npm test              # 86 tests sur la base mediassist_test
+npm test              # 87 tests sur la base mediassist_test
 ```
 
 Le seed affiche une fois le mot de passe des comptes de démonstration. `npm run db:test:setup`

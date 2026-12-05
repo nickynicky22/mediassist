@@ -203,7 +203,7 @@ multi-instances.
 
 ## 10. Tests et CI
 
-`npm test` exécute 86 tests sur une base MySQL dédiée :
+`npm test` exécute 87 tests sur une base MySQL dédiée :
 
 - 18 tests de règles d'urgence (10 urgences du jeu d'or + 5 négations + 1 non-régression + 2 niveaux) ;
 - 11 tests d'authentification (invitation, 4ᵉ compte, verrouillage, rotation, révocation, reset) ;
@@ -240,6 +240,6 @@ npm run db:migrate       # schéma + migrations
 npm run db:seed          # comptes et données de démonstration
 npm run db:test:setup    # base mediassist_test
 npm run db:purge         # purge de rétention
-npm test                 # 86 tests
+npm test                 # 87 tests
 npm run dev              # API sur 127.0.0.1:3000
 ```

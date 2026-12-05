@@ -48,7 +48,7 @@ Playwright dédié avec `reducedMotion: "reduce"`).
 ```bash
 npm run typecheck -w @mediassist/web
 npm test -w @mediassist/web          # 18 tests unitaires
-npm run test:e2e -w @mediassist/web  # 12 scénarios, dont « mouvement réduit »
+npm run test:e2e -w @mediassist/web  # 13 scénarios, dont « mouvement réduit »
 ```
 
 En cas de doute visuel : `prefers-reduced-motion` se simule dans l'onglet

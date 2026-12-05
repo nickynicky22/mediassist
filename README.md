@@ -61,20 +61,21 @@ Le frontend appelle l'API via `/api` (proxy Vite en développement). Le service 
 Les valeurs ne sont jamais commitées. Copier les fichiers d'exemple et renseigner les
 secrets dans l'environnement local ou chez l'hébergeur.
 
-| Variable                      | Rôle                                             |
-| ----------------------------- | ------------------------------------------------ |
-| `DATABASE_URL`                | Connexion MySQL (API)                            |
-| `DATABASE_SSL`                | TLS vers une base distante                       |
-| `JWT_SECRET`                  | Signature des jetons d'accès                     |
-| `JWT_REFRESH_SECRET`          | Signature des jetons de rafraîchissement         |
-| `CONTENT_ENCRYPTION_KEY`      | Chiffrement du contenu des messages              |
-| `INTERNAL_SERVICE_TOKEN`      | Appels API vers le service IA                    |
-| `AI_SERVICE_URL`              | Adresse privée du service IA                     |
-| `APP_PUBLIC_URL`              | URL publique du frontend (liens des emails)      |
-| `CORS_ORIGIN`                 | Origine exacte autorisée en production           |
-| `MAIL_API_KEY`                | Envoi d'emails par API HTTPS                     |
-| `MAIL_FROM`                   | Expéditeur des emails                            |
-| `SMTP_HOST` … `SMTP_PASSWORD` | Repli SMTP (serveur dédié, hors service gratuit) |
+| Variable                      | Rôle                                               |
+| ----------------------------- | -------------------------------------------------- |
+| `DATABASE_URL`                | Connexion MySQL (API)                              |
+| `DATABASE_SSL`                | TLS vers une base distante                         |
+| `JWT_SECRET`                  | Signature des jetons d'accès                       |
+| `JWT_REFRESH_SECRET`          | Signature des jetons de rafraîchissement           |
+| `CONTENT_ENCRYPTION_KEY`      | Chiffrement du contenu des messages                |
+| `INTERNAL_SERVICE_TOKEN`      | Appels API vers le service IA                      |
+| `AI_SERVICE_URL`              | Adresse privée du service IA                       |
+| `APP_PUBLIC_URL`              | URL publique du frontend (liens des emails)        |
+| `CORS_ORIGIN`                 | Origine exacte autorisée en production             |
+| `MAIL_API_KEY`                | Envoi d'emails par API HTTPS (Resend)              |
+| `BREVO_API_KEY`               | Envoi d'emails par API HTTPS (Brevo, sans domaine) |
+| `MAIL_FROM`                   | Expéditeur des emails                              |
+| `SMTP_HOST` … `SMTP_PASSWORD` | Repli SMTP (serveur dédié, hors service gratuit)   |
 
 Sans transport d'email configuré, l'inscription reste possible et l'écran de
 vérification l'indique. En développement, `EMAIL_OUTBOX_DIR` écrit les messages dans une

@@ -49,6 +49,12 @@ const envSchema = z.object({
     (value) => (value === "" ? undefined : value),
     z.string().min(1).optional(),
   ),
+  // Envoi par API HTTPS (Brevo) : alternative gratuite sans domaine propre,
+  // qui accepte un expéditeur vérifié et envoie à n'importe quel destinataire.
+  BREVO_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
   // Boîte d'envoi locale, explicitement activée en développement
   // (`EMAIL_OUTBOX_DIR=tmp/outbox`) : jamais active par défaut.
   EMAIL_OUTBOX_DIR: z.preprocess(

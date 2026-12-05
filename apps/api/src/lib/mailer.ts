@@ -10,6 +10,7 @@ import { logger } from "./logger";
 // c'est le transport préféré dès que MAIL_API_KEY est défini. SMTP reste le
 // repli (serveur dédié, ou service Render payant).
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
+const BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const MAIL_TIMEOUT_MS = 10_000;
 
 let transporter: Transporter | null = null;
@@ -50,7 +51,7 @@ function getTransporter(): Transporter | null {
 }
 
 export function isMailConfigured(): boolean {
-  return Boolean(env.MAIL_API_KEY || env.SMTP_HOST);
+  return Boolean(env.MAIL_API_KEY || env.BREVO_API_KEY || env.SMTP_HOST);
 }
 
 /** Un message peut-il partir ? En développement, la boîte locale compte. */
@@ -98,6 +99,45 @@ async function sendViaApi(mail: Mail, apiKey: string): Promise<boolean> {
   }
 }
 
+function parseMailFrom(): { name: string; email: string } {
+  const match = env.MAIL_FROM.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (match) {
+    return { name: match[1] || "MediAssist", email: match[2] ?? env.MAIL_FROM.trim() };
+  }
+  return { name: "MediAssist", email: env.MAIL_FROM.trim() };
+}
+
+async function sendViaBrevo(mail: Mail, apiKey: string): Promise<boolean> {
+  try {
+    const sender = parseMailFrom();
+    const response = await fetch(BREVO_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: mail.to }],
+        subject: mail.subject,
+        htmlContent: mail.html,
+        textContent: mail.text,
+      }),
+      signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      logger.error({ status: response.status }, "mail_send_failed");
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    logger.error({ err: error }, "mail_send_failed");
+    return false;
+  }
+}
+
 async function sendViaSmtp(mail: Mail, transport: Transporter): Promise<boolean> {
   try {
     await transport.sendMail({
@@ -134,6 +174,10 @@ async function writeToOutbox(mail: Mail): Promise<boolean> {
 async function send(mail: Mail): Promise<boolean> {
   if (env.MAIL_API_KEY) {
     return sendViaApi(mail, env.MAIL_API_KEY);
+  }
+
+  if (env.BREVO_API_KEY) {
+    return sendViaBrevo(mail, env.BREVO_API_KEY);
   }
 
   const transport = getTransporter();

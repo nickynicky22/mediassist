@@ -45,6 +45,17 @@ EMERGENCY_SECTIONS = [
     ),
 ]
 
+# Ajouté par le serveur à toute réponse du modèle : l'avertissement ne dépend
+# jamais de la bonne volonté du modèle, et ne peut pas être omis ou noyé.
+DISCLAIMER_SECTION = AnswerSection(
+    title="À titre indicatif",
+    content=(
+        "Cette réponse est une information générale, pas un avis médical : elle ne permet pas de "
+        "poser un diagnostic ni de choisir un traitement. Consulter un médecin reste important, "
+        "surtout si les signes persistent, s'aggravent ou vous inquiètent."
+    ),
+)
+
 URGENT_SECTIONS = [
     AnswerSection(
         title="Que faire",
@@ -162,8 +173,12 @@ def _call_provider(
             if not citations:
                 flags.append("no_citation")
 
+            # Le prompt limite le modèle à 3 sections : l'avertissement tient
+            # dans la 4e, plafond respecté par le schéma côté Express.
+            sections = [*model_answer.sections, DISCLAIMER_SECTION]
+
             return _ProviderCall(
-                sections=model_answer.sections,
+                sections=sections,
                 summary=model_answer.summary,
                 citations=citations,
                 model=result.model,
@@ -172,7 +187,7 @@ def _call_provider(
                 flags=flags,
                 answer=AnswerPayload(
                     summary=model_answer.summary,
-                    sections=model_answer.sections,
+                    sections=sections,
                     sources=sources,
                 ),
             )

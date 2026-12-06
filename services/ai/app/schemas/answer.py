@@ -43,7 +43,9 @@ class ModelAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     summary: str = Field(min_length=1, max_length=300)
-    sections: list[AnswerSection] = Field(min_length=1, max_length=4)
+    # 3 sections pour le modèle : la 4e est réservée à l'avertissement ajouté
+    # par le serveur (plafond de 4 sections côté Express).
+    sections: list[AnswerSection] = Field(min_length=1, max_length=3)
     cited_sources: list[str] = Field(default_factory=list, max_length=5)
 
 

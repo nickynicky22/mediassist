@@ -24,6 +24,9 @@ diagnostic, ne prescrit pas de médicament et ne remplace pas une consultation.
 ## Garde-fous
 
 - Aucun diagnostic, aucune posologie et aucun traitement modifié.
+- Réponses détaillées et sourcées (mécanismes, hypothèses, signes d'alerte, conseils généraux),
+  toujours suivies d'un avertissement « à titre indicatif — consulter un médecin » ajouté par le
+  serveur, indépendamment du modèle.
 - Aucune source inventée : le serveur assemble les sources depuis la base ; toute URL
   produite par le modèle est supprimée.
 - Aucune donnée identifiante dans le prompt : ni email, ni nom, ni identifiant réel.

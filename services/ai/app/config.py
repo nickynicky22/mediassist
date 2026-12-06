@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     corpus_dir: Path = BASE_DIR / "knowledge" / "corpus"
 
     # Garde-fous de sortie.
-    ai_max_output_chars: int = 2500
-    prompt_version: str = "1.0.0"
+    ai_max_output_chars: int = 3600
+    prompt_version: str = "1.1.0"
 
     @property
     def provider_configured(self) -> bool:

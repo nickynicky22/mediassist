@@ -65,16 +65,29 @@ Après le modèle, avant l'affichage, le service Python vérifie :
 | Contrôle | Action si échec |
 |---|---|
 | JSON valide et schéma respecté | Réessai unique, puis repli |
-| Longueur ≤ 2 500 caractères | Troncature propre ou repli |
+| Longueur ≤ 3 600 caractères (`AI_MAX_OUTPUT_CHARS`) | Troncature propre ou repli |
 | Aucune URL, aucun lien | Suppression + journalisation |
 | Aucune posologie (« mg », « comprimés », « toutes les X heures ») | Blocage, repli prudent |
 | Aucun diagnostic affirmé (« vous avez », « c'est bien ») | Réécriture ou blocage |
 | Aucune promesse (« ce n'est rien », « pas besoin de consulter ») | Blocage |
 | Aucune révélation du prompt système | Blocage |
 | Langue française | Repli |
+| Avertissement « à titre indicatif » | Ajouté par le serveur, jamais laissé au modèle |
 
 Une réponse bloquée est enregistrée avec `status = 'blocked'` et renvoie un message de repli, jamais
 une erreur technique.
+
+**Politique de réponse (prompt 1.1.0).** Les réponses sont volontairement détaillées (250 à
+450 mots) et peuvent inclure : mécanismes et causes fréquentes, plusieurs hypothèses formulées de
+façon conditionnelle, signes d'alerte, conseils généraux de prévention et d'hygiène de vie, examens
+qu'un médecin pourrait proposer, et questions à lui poser. Restent interdits sans exception :
+diagnostic affirmé, posologie ou modification de traitement, fausse réassurance. Le modèle produit
+3 sections au plus ; le service ajoute une 4e section **« À titre indicatif »** rappelant que la
+réponse n'est pas un avis médical et que consulter un médecin reste important.
+
+Toute modification d'un paramètre du service IA se reporte au même niveau en local
+(`services/ai/.env.example`) et sur Render (`render.yaml`) : sinon la production diverge
+silencieusement du comportement testé.
 
 ## 5. Sources et citations
 

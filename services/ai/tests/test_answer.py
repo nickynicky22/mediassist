@@ -137,6 +137,25 @@ def test_reponse_reussie_avec_sources_verifiees(
     assert fake.calls == 1
 
 
+def test_ajoute_toujours_l_avertissement_indicatif(
+    client: TestClient, isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_corpus(isolated_settings)
+    fake = FakeProvider([valid_output()])
+    monkeypatch.setattr(answer_service, "get_provider", lambda _settings: fake)
+    monkeypatch.setattr(settings, "ai_provider", "openai_compatible")
+    monkeypatch.setattr(settings, "ai_provider_api_key", "secret-key")
+    monkeypatch.setattr(settings, "ai_model", "model-x")
+
+    response = client.post("/internal/v1/answer", json=body(), headers=HEADERS)
+
+    payload = response.json()
+    assert payload["status"] == "success"
+    last = payload["answer"]["sections"][-1]
+    assert last["title"] == "À titre indicatif"
+    assert "Consulter un médecin reste important" in last["content"]
+
+
 def test_blocage_de_sortie_renvoie_un_repli(
     client: TestClient, isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

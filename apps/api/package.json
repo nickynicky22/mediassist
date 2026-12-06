@@ -11,6 +11,7 @@
     "db:test:setup": "tsx scripts/setup-test-db.ts",
     "db:purge": "tsx scripts/purge.ts",
     "db:verify-email": "tsx scripts/verify-email.ts",
+    "db:resend-verification": "tsx scripts/resend-verification.ts",
     "check:openapi": "node scripts/check-openapi.mjs",
     "db:encrypt": "tsx scripts/encrypt-at-rest.ts",
     "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.scripts.json",

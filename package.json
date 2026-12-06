@@ -26,7 +26,8 @@
     "db:migrate": "npm run db:migrate -w @mediassist/api",
     "db:seed": "npm run db:seed -w @mediassist/api",
     "db:test:setup": "npm run db:test:setup -w @mediassist/api",
-    "db:purge": "npm run db:purge -w @mediassist/api"
+    "db:purge": "npm run db:purge -w @mediassist/api",
+    "db:resend-verification": "npm run db:resend-verification -w @mediassist/api --"
   },
   "devDependencies": {
     "prettier": "^3.6.0"

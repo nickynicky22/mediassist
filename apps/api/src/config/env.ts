@@ -5,9 +5,11 @@ const isUrl = (value: string): boolean => URL.canParse(value);
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
-  // Une variable PORT vide (injectée par certains terminaux) doit valoir « non définie ».
+  // Une variable PORT vide ou à 0 (injectée par certains terminaux et outils)
+  // doit valoir « non définie » : sinon le serveur comme les scripts refusent
+  // de démarrer alors que l'application n'a pas besoin de ce port.
   PORT: z.preprocess(
-    (value) => (value === "" ? undefined : value),
+    (value) => (value === "" || value === "0" ? undefined : value),
     z.coerce.number().int().min(1).max(65535).default(3000),
   ),
   DATABASE_URL: z.preprocess(

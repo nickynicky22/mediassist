@@ -383,6 +383,30 @@ export async function markEmailVerified(userId: string): Promise<void> {
   );
 }
 
+export interface UnverifiedUserRow extends RowDataPacket {
+  id: string;
+  email: string;
+  created_at: Date;
+}
+
+/**
+ * Comptes jamais confirmés, du plus ancien au plus récent : sert au rattrapage
+ * des inscriptions dont l'email de vérification n'est jamais parti.
+ */
+export async function listUnverifiedUsers(limit: number, before?: Date): Promise<UnverifiedUserRow[]> {
+  const rows = await query<UnverifiedUserRow[]>(
+    `SELECT id, email, created_at
+       FROM users
+      WHERE email_verified_at IS NULL
+        AND status = 'active'
+        ${before ? "AND created_at <= ?" : ""}
+      ORDER BY created_at ASC
+      LIMIT ?`,
+    before ? [before, limit] : [limit],
+  );
+  return rows;
+}
+
 export async function findUnverifiedUserByEmail(email: string): Promise<UserRow | null> {
   const rows = await query<UserRow[]>(
     "SELECT * FROM users WHERE email = ? AND email_verified_at IS NULL AND status = 'active' LIMIT 1",

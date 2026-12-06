@@ -6,16 +6,18 @@ const sections: Array<{ title: string; paragraphs: string[] }> = [
   {
     title: "Éditeur",
     paragraphs: [
-      "MediAssist est édité par [À COMPLÉTER : raison sociale, forme juridique, numéro d'immatriculation, adresse du siège].",
-      "Responsable de la publication : [À COMPLÉTER : nom, qualité]. Contact : [À COMPLÉTER : adresse email de contact].",
-      "Ces informations doivent être renseignées avant toute diffusion publique : la loi ivoirienne n° 2013-450 et les obligations d'identification des services en ligne s'appliquent à l'éditeur, pas à l'hébergeur.",
+      "MediAssist est un projet personnel, édité à titre non professionnel par une personne physique, pour tester et faire découvrir un service d'information en santé.",
+      "Ce projet n'est pas exploité par une société : il n'y a ni raison sociale, ni numéro d'immatriculation (RCCM ou SIRET), ni siège social, ni capital social à mentionner. Ces informations ne sont donc pas publiées ici, et leur absence n'est pas une omission.",
+      "Contact de l'éditeur : [adresse email de contact].",
     ],
   },
   {
-    title: "Hébergement",
+    title: "Hébergement et prestataires techniques",
     paragraphs: [
-      "Hébergement : [À COMPLÉTER : nom du prestataire, adresse, pays d'hébergement de la base et de l'application].",
-      "Les journaux techniques de la plateforme sont conservés sans contenu médical, conformément à la page « Confidentialité et documents ».",
+      "Application et serveur : Render Services, Inc. (États-Unis), instance hébergée en Europe, région de Francfort.",
+      "Base de données : TiDB Cloud, édité par PingCAP (États-Unis).",
+      "Envoi des emails de compte (vérification d'adresse, réinitialisation de mot de passe) : Brevo, édité par Sendinblue SAS, 7 rue de Madrid, 75008 Paris, France.",
+      "Les journaux techniques sont conservés sans contenu médical, conformément à la page « Confidentialité et documents ».",
     ],
   },
   {
@@ -28,23 +30,25 @@ const sections: Array<{ title: string; paragraphs: string[] }> = [
   {
     title: "Données personnelles",
     paragraphs: [
-      "Le détail des données collectées, des finalités, des durées de conservation et des droits est décrit dans l'application, page « Confidentialité et documents », accessible à tout compte connecté.",
+      "Le détail des données collectées, des finalités, des durées de conservation et des droits est décrit page « Confidentialité et documents », accessible à tout compte connecté.",
       "Aucun nom complet, aucune donnée bancaire, aucun identifiant de santé national et aucun dossier médical ne sont demandés.",
-      "Contact pour exercer vos droits : [À COMPLÉTER : adresse email dédiée aux demandes de données personnelles].",
+      "Pour exercer vos droits (accès, rectification, suppression, export) : [adresse email de contact].",
+      "Ce traitement est décrit conformément à la loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel.",
     ],
   },
   {
-    title: "Sources et propriété intellectuelle",
+    title: "Sources et propriété",
     paragraphs: [
-      "Les fiches du corpus sont des reformulations de publications officielles (OMS, OMS Afrique, portails gouvernementaux), avec attribution et mention de la source d'origine dans chaque réponse.",
-      "Le code, l'identité visuelle et les textes propres à MediAssist sont protégés. [À COMPLÉTER : régime de licence retenu pour le code et les contenus].",
+      "Les fiches du corpus sont des reformulations de publications officielles (OMS, OMS Afrique, portails gouvernementaux), avec attribution de la source d'origine dans chaque réponse.",
+      "Le code, l'identité visuelle et les textes propres à MediAssist appartiennent à l'éditeur ; les contenus repris du corpus restent soumis aux droits de leurs sources.",
+      "Le service est mis à disposition gratuitement et sans engagement de disponibilité.",
     ],
   },
   {
     title: "Responsabilité",
     paragraphs: [
       "L'éditeur ne peut garantir l'exhaustivité ni l'actualité permanente des informations diffusées, ni la détection de toutes les situations d'urgence. L'utilisateur reste responsable de la décision de consulter un professionnel de santé.",
-      "Ces mentions ne constituent pas un avis juridique : elles doivent être validées par un juriste avant publication.",
+      "Projet personnel et non professionnel : il peut être interrompu, modifié ou fermé à tout moment, sans préavis.",
     ],
   },
 ];
@@ -70,8 +74,7 @@ export function MentionsLegales() {
         <h1 className="mt-4 text-hero text-primary-deep">Mentions légales</h1>
         <p className="mt-4 max-w-2xl text-body leading-6 text-muted">
           Ce document identifie l'éditeur du service et rappelle le cadre d'utilisation de
-          MediAssist. Les champs marqués « à compléter » doivent être renseignés par le responsable
-          du projet avant l'ouverture au public.
+          MediAssist, un projet personnel à but non commercial.
         </p>
 
         <div className="mt-10 space-y-8">
@@ -88,8 +91,9 @@ export function MentionsLegales() {
         </div>
 
         <p className="mt-10 border-t border-line pt-5 text-caption leading-5 text-muted">
-          Document à faire relire par un juriste et à tenir à jour à chaque changement d'éditeur,
-          d'hébergeur ou de finalité de traitement.
+          Dernière mise à jour : décembre 2026. À actualiser en cas de changement d'éditeur,
+          d'hébergeur ou de finalité de traitement — notamment si le projet devient professionnel
+          (société, monétisation, ouverture commerciale).
         </p>
       </main>
     </div>

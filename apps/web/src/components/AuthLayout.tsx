@@ -36,7 +36,7 @@ export function AuthLayout({
             className="inline-flex items-center gap-2.5 rounded-md text-white"
           >
             <img
-              src="/brand/logo-mono-white.svg"
+              src="/brand/logo-mark-white.png"
               alt=""
               width={64}
               height={64}

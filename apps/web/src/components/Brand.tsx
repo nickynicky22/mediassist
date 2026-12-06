@@ -2,47 +2,42 @@ import { Link } from "react-router-dom";
 import { cn } from "../lib/cn";
 
 /**
- * Symbole maison : une bulle de parole dont le trait est un pouls.
- * La bulle reste lisible à 16 px ; le pouls ne sert qu'aux grandes tailles,
- * c'est pourquoi l'icône d'application reprend la version pleine.
+ * Logo MediAssist : monogramme « M » dont la barre centrale est un tracé de pouls.
+ * Source : image fournie en 1024 px, détourée en deux variantes seulement
+ * (encre pour les fonds clairs, blanc pour les fonds sombres). Les icônes
+ * d'application (favicon, PWA) sont dérivées de la même image, voir /public/brand.
  */
-const BUBBLE_PATH =
-  "M20 12 H44 A12 12 0 0 1 56 24 V34 A12 12 0 0 1 44 46 H32 L20 55 V46 A12 12 0 0 1 8 34 V24 A12 12 0 0 1 20 12 Z";
-const PULSE_PATH = "M17 31 H24 L28 23 L34 39 L38 31 H47";
+const MARK_INK = "/brand/logo-mark.png";
+const MARK_WHITE = "/brand/logo-mark-white.png";
 
-export function BrandSymbol({ className }: { className?: string }) {
+export function BrandSymbol({
+  className,
+  tone = "ink",
+}: {
+  className?: string;
+  tone?: "ink" | "inverse";
+}) {
   return (
-    <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
-      <path
-        d={BUBBLE_PATH}
-        stroke="currentColor"
-        strokeWidth="6"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      <path
-        d={PULSE_PATH}
-        stroke="currentColor"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <img
+      src={tone === "inverse" ? MARK_WHITE : MARK_INK}
+      alt=""
+      aria-hidden="true"
+      width={512}
+      height={512}
+      decoding="async"
+      className={cn("shrink-0 object-contain", className)}
+    />
   );
 }
 
-export function BrandMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-md bg-primary-deep text-white",
-        className,
-      )}
-    >
-      <BrandSymbol className="size-7" />
-    </span>
-  );
+export function BrandMark({
+  className,
+  tone = "ink",
+}: {
+  className?: string;
+  tone?: "ink" | "inverse";
+}) {
+  return <BrandSymbol tone={tone} className={cn("size-9", className)} />;
 }
 
 export function Brand({
@@ -64,7 +59,7 @@ export function Brand({
       className={cn("inline-flex items-center gap-2.5 rounded-md", className)}
       aria-label="MediAssist, accueil"
     >
-      <BrandMark className={inverse ? "bg-white/10 text-white" : undefined} />
+      <BrandMark tone={inverse ? "inverse" : "ink"} />
       {!compact && (
         <span
           className={cn(

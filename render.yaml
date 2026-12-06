@@ -37,6 +37,10 @@ services:
       # Le service IA tourne dans le même conteneur, sur la boucle locale.
       - key: AI_SERVICE_URL
         value: http://127.0.0.1:8000
+      # Plafond de sortie du service IA (prompt 1.1.0) : doit rester identique
+      # au .env local (services/ai/.env.example).
+      - key: AI_MAX_OUTPUT_CHARS
+        value: "3600"
       - key: DATABASE_SSL
         value: "true"
       - key: DATABASE_URL
@@ -61,6 +65,11 @@ services:
       - key: MAIL_FROM
         sync: false
       - key: MAIL_API_KEY
+        sync: false
+      # Variante Brevo (API v3 en HTTPS, gratuite) : utilisée en priorité dès
+      # que la clé est définie. MAIL_FROM doit alors être l'expéditeur vérifié
+      # dans Brevo, sinon l'API refuse l'envoi (400).
+      - key: BREVO_API_KEY
         sync: false
       # Repli SMTP : utilisé seulement si MAIL_API_KEY est vide (serveur dédié
       # ou service Render payant).

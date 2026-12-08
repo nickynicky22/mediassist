@@ -41,6 +41,16 @@ services:
       # base hébergée (voir getConfig dans apps/api/src/lib/app-config.ts).
       - key: AI_MODE
         value: real
+      # Fournisseur IA, identique au .env local (services/ai/.env.example).
+      # La clé se saisit dans le tableau de bord (sync: false), jamais ici.
+      - key: AI_PROVIDER
+        value: openai_compatible
+      - key: AI_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_PROVIDER_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_PROVIDER_API_KEY
+        sync: false
       # Plafond de sortie du service IA (prompt 1.1.0) : doit rester identique
       # au .env local (services/ai/.env.example).
       - key: AI_MAX_OUTPUT_CHARS

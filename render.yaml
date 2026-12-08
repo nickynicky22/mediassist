@@ -37,6 +37,10 @@ services:
       # Le service IA tourne dans le même conteneur, sur la boucle locale.
       - key: AI_SERVICE_URL
         value: http://127.0.0.1:8000
+      # Chat en mode réel : force app_config.ai_mode sans accès direct à la
+      # base hébergée (voir getConfig dans apps/api/src/lib/app-config.ts).
+      - key: AI_MODE
+        value: real
       # Plafond de sortie du service IA (prompt 1.1.0) : doit rester identique
       # au .env local (services/ai/.env.example).
       - key: AI_MAX_OUTPUT_CHARS

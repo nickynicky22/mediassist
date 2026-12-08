@@ -104,6 +104,16 @@ export function AnswerCard({
             ))}
           </div>
 
+          {sources.length === 0 && (
+            <div className="mt-4 flex items-start gap-2 rounded-md bg-warn-soft/60 px-3 py-2.5">
+              <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-warn" />
+              <p className="text-caption leading-4 text-warn">
+                Aucune source vérifiée pour cette réponse : elle ne s'appuie pas sur une fiche
+                validée du corpus. Vérifiez l'information auprès d'un professionnel de santé.
+              </p>
+            </div>
+          )}
+
           {sources.length > 0 && (
             <div className="mt-5 border-t border-line pt-4">
               <p className="flex items-center gap-1.5 text-caption font-semibold tracking-[0.12em] text-muted uppercase">

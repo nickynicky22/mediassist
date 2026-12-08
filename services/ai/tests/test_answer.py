@@ -214,6 +214,49 @@ def test_urgence_ne_fait_pas_appel_au_fournisseur(
     assert fake.calls == 0
 
 
+def test_mode_general_appelle_le_fournisseur_sans_corpus(
+    client: TestClient, isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Aucun corpus : le mode réel bascule en connaissances générales, sans citation.
+    fake = FakeProvider([valid_output([])])
+    monkeypatch.setattr(answer_service, "get_provider", lambda _settings: fake)
+
+    response = client.post("/internal/v1/answer", json=body(), headers=HEADERS)
+
+    payload = response.json()
+    assert payload["status"] == "success"
+    assert payload["answer"]["sources"] == []
+    assert "general_knowledge" in payload["safety"]["flags"]
+    assert payload["answer"]["sections"][-1]["title"] == "À titre indicatif"
+    assert fake.calls == 1
+
+
+def test_mode_general_bloque_une_posologie(
+    client: TestClient, isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    blocking = json.dumps(
+        {
+            "summary": "Traitement de la douleur",
+            "sections": [
+                {
+                    "title": "Dose",
+                    "content": "Prenez 500 mg de paracetamol toutes les 6 heures.",
+                }
+            ],
+            "cited_sources": [],
+        }
+    )
+    fake = FakeProvider([blocking])
+    monkeypatch.setattr(answer_service, "get_provider", lambda _settings: fake)
+
+    response = client.post("/internal/v1/answer", json=body(), headers=HEADERS)
+
+    payload = response.json()
+    assert payload["status"] == "blocked"
+    assert payload["safety"]["output_blocked"] is True
+    assert "posology" in payload["safety"]["flags"]
+
+
 def test_erreur_fournisseur_devient_un_repli(
     client: TestClient, isolated_settings: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

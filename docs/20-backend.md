@@ -98,8 +98,17 @@ Aucun fournisseur, aucune source inventée. Le contrat de réponse est celui du 
 Python, avec `X-Internal-Token`, un timeout de 20 s et un `user_pseudo_id` HMAC tronqué (jamais
 l'email). Le service fait le retrieval sur le corpus approuvé, construit le prompt, appelle le
 fournisseur configurable et applique le contrôle de sortie. Express ne conserve que les `source_id`
-présents dans `sources` avec `validation_status = 'approved'` ; une source inconnue est ignorée et
-une réponse sans source vérifiée n'est jamais affichée. L'urgence reste celle des règles : le service
+présents dans `sources` avec `validation_status = 'approved'` ; si le modèle s'appuie sur une source
+que la base ne valide pas, la réponse n'est pas affichée et le chat bascule sur le repli.
+
+Quand aucune fiche du corpus ne dépasse le seuil de pertinence, le service interroge le modèle en
+**mode connaissances générales** (`prompt.GENERAL_SYSTEM_PROMPT`) : même garde-fou de sortie, aucun
+identifiant de source, drapeau `general_knowledge` ; Express ajoute alors `no_verified_source` et
+n'affiche aucune source. C'est ce qui permet de répondre à un sujet absent du corpus (par exemple le
+cancer de la prostate) dès qu'un fournisseur est configuré. Sans fournisseur, le service renvoie
+`insufficient_sources` et le repli prudent.
+
+L'urgence reste celle des règles : le service
 IA ne peut pas la réduire. Toute panne (service injoignable, timeout, réponse invalide, sortie
 bloquée) bascule sur la réponse prudente locale avec `ai_called: false` et `model: fallback`, sans
 erreur 500.

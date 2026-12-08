@@ -141,10 +141,16 @@ def _call_provider(
     question: str,
     passages: list[Passage],
     urgency: str,
+    *,
+    general: bool = False,
 ) -> _ProviderCall | None:
-    system_prompt = prompt.SYSTEM_PROMPT
-    user_prompt = prompt.build_user_prompt(question, passages, urgency)
-    allowed_labels = {passage.citation_label for passage in passages}
+    system_prompt = prompt.GENERAL_SYSTEM_PROMPT if general else prompt.SYSTEM_PROMPT
+    user_prompt = (
+        prompt.build_general_user_prompt(question, urgency)
+        if general
+        else prompt.build_user_prompt(question, passages, urgency)
+    )
+    allowed_labels = set() if general else {passage.citation_label for passage in passages}
 
     for attempt in range(2):
         try:
@@ -163,13 +169,18 @@ def _call_provider(
         )
         if guarded.ok and guarded.answer is not None:
             model_answer = guarded.answer
+            if general:
+                # Aucune fiche : le modèle ne peut citer aucun identifiant vérifiable.
+                model_answer = model_answer.model_copy(update={"cited_sources": []})
             citations = list(model_answer.cited_sources)
             sources = [
                 AnswerSource(source_id=passage.source_id, citation_label=passage.citation_label)
                 for passage in passages
                 if passage.citation_label in citations
             ]
-            flags = [*guarded.flags]
+            flags = [flag for flag in guarded.flags if not (general and flag == "unknown_citation")]
+            if general:
+                flags.append("general_knowledge")
             if not citations:
                 flags.append("no_citation")
 
@@ -227,17 +238,48 @@ def build_answer(request: AnswerRequest) -> AnswerResponse:
         min_score=settings.ai_min_score,
         directory=settings.corpus_dir,
     )
+    provider = get_provider(settings)
+
     if not passages:
+        # Aucune fiche ne couvre le sujet : en mode réel, on interroge le modèle en
+        # « connaissances générales », sans citation, mais avec les mêmes garde-fous.
+        if provider is None:
+            return _response(
+                "insufficient_sources",
+                urgency,
+                summary="Information générale",
+                sections=FALLBACK_SECTIONS,
+                flags=["no_source_above_threshold", *request.pre_safety.flags],
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+
+        call = _call_provider(provider, question, [], urgency, general=True)
+        if call is None:
+            return _response(
+                "provider_unavailable",
+                urgency,
+                summary="Information générale",
+                sections=FALLBACK_SECTIONS,
+                flags=["provider_error", *request.pre_safety.flags],
+                model=settings.ai_model or "rules",
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+
+        blocked = "output_blocked" in call.flags
         return _response(
-            "insufficient_sources",
+            "blocked" if blocked else "success",
             urgency,
-            summary="Information générale",
-            sections=FALLBACK_SECTIONS,
-            flags=["no_source_above_threshold", *request.pre_safety.flags],
+            summary=call.summary,
+            sections=call.sections,
+            sources=call.answer.sources,
+            flags=[*call.flags, *request.pre_safety.flags],
+            blocked=blocked,
+            model=call.model,
+            tokens_in=call.tokens_in,
+            tokens_out=call.tokens_out,
             latency_ms=int((time.monotonic() - started) * 1000),
         )
 
-    provider = get_provider(settings)
     if provider is None:
         return _response(
             "provider_unavailable",
@@ -247,7 +289,6 @@ def build_answer(request: AnswerRequest) -> AnswerResponse:
             flags=["provider_not_configured", *request.pre_safety.flags],
             latency_ms=int((time.monotonic() - started) * 1000),
         )
-
     call = _call_provider(provider, question, passages, urgency)
     if call is None:
         return _response(

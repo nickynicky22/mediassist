@@ -126,3 +126,43 @@ dans la fiche puis le dossier régénéré.
 - Couper le fournisseur : `AI_PROVIDER=disabled` dans `services/ai/.env`, puis redémarrer le service.
 - Retirer une fiche : passer son `validation_status` à `retired`, ou déplacer le fichier hors du
   dossier, puis redémarrer le service IA.
+
+## 8. Mode simulé : réponses locales et garde-fous
+
+Quand `ai_mode` vaut `"simulated"` (valeur par défaut), l'API Express n'appelle aucun fournisseur
+IA. Depuis cette version, elle ne renvoie plus un texte figé identique à chaque question : elle
+répond à partir du même corpus approuvé.
+
+| Élément | Comportement |
+| --- | --- |
+| Source des réponses | `apps/api/src/lib/local-knowledge.ts` lit les fiches `approved` du dossier `services/ai/app/knowledge/corpus` (variable `CORPUS_DIR` possible, sinon résolution depuis la racine du dépôt) |
+| Sélection | Déterministe : couverture du titre et de la catégorie (forte), intertitres et texte plafonnés (faible), égalité tranchée par `source_id` |
+| Correction | Deux mots équivalent si leurs cinq premières lettres coïncident (« prévention » / « prévenir ») |
+| Citations | `source_id` de la fiche, vérifié en base (`sources.validation_status = 'approved'`) avant enregistrement dans `message_sources` |
+| Hors corpus | Message de repli, jamais de contenu inventé |
+| Traçabilité | `messages.model = 'corpus-local'`, `prompt_version = 'corpus-1.0.0'`, drapeaux du garde-fou dans `messages.safety_flags` |
+
+Le chemin local applique les **mêmes motifs bloquants** que le service IA
+(`services/ai/app/services/safety.py`), repris dans `apps/api/src/lib/safety-guard.ts` :
+posologie chiffrée (`20 mg`, « toutes les 6 heures », « 3 fois par jour »), diagnostic affirmé
+(« vous avez… »), fausse rassurance (« ce n'est rien »), fuite de prompt. Une section fautive est
+retirée et le drapeau correspondant (`posology`, etc.) est enregistré ; si plus aucune section ne
+subsiste, la réponse entière est refusée (`output_blocked`) et le chat bascule sur son message de
+repli.
+
+**Conséquence assumée** : la fiche 9 (Diarrhée : zinc) contient la recommandation OMS
+« 20 mg par jour pendant 10 à 14 jours ». Le mode simulé ne l'affiche donc jamais : la section est
+filtrée. C'est le prix du zéro-posologie ; en mode réel, le même contenu aurait également été
+bloqué par le garde-fou du service IA.
+
+Vérifications :
+
+```bash
+cd apps/api
+npx tsc --noEmit
+npx jest tests/local-knowledge.test.ts --runInBand
+```
+
+Les tests couvrent la sélection de fiche, le repli hors corpus et le garde-fou : une section
+contenant « 20 mg » est retirée, une réponse entièrement posologique est refusée, et aucune réponse
+tirée du corpus ne contient de posologie.

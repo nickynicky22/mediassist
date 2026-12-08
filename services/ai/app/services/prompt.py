@@ -65,6 +65,34 @@ Règles de format :
 - Aucun champ supplémentaire, aucune URL, aucun HTML."""
 
 
+GENERAL_SYSTEM_PROMPT = SYSTEM_PROMPT.replace(
+    """SOURCES
+- Appuie chaque affirmation importante sur les sources du bloc SOURCES, citées [S1], [S2], etc.
+- Ne cite que les identifiants fournis. Ne produis jamais d'URL, de nom d'étude ni de référence
+  bibliographique, et ne prétends jamais avoir consulté une source qui ne t'a pas été fournie.
+- Si les sources ne couvrent qu'une partie de la question, réponds sur cette partie et dis
+  clairement ce qui n'est pas couvert.""",
+    """SOURCES
+- Aucune fiche de référence ne couvre cette question : réponds à partir de connaissances
+  générales de santé, en restant prudent et en signalant ce qui dépend d'un examen clinique.
+- Tu peux nommer une institution de référence (OMS, HAS, Institut national du cancer, ANSM)
+  uniquement si tu es certain de son rôle, mais ne produis jamais d'URL, de nom d'étude ni de
+  référence bibliographique, et ne prétends jamais avoir consulté un document.
+- Si la question sort du champ de la santé, dis-le brièvement et propose de l'aide sur ce champ.""",
+)
+
+
+def build_general_user_prompt(question: str, urgency: str) -> str:
+    """Prompt du mode général : aucune fiche ne couvre la question."""
+    return (
+        f"CONTEXTE\nniveau d'urgence fourni par les règles : {urgency}\n\n"
+        "SOURCES\naucune fiche de référence disponible pour cette question\n\n"
+        "<question_utilisateur>\n"
+        f"{question.strip()[:1500]}\n"
+        "</question_utilisateur>"
+    )
+
+
 def build_user_prompt(question: str, passages: list[Passage], urgency: str) -> str:
     sources = "\n\n".join(
         f"[{passage.citation_label}] {passage.title} — {passage.publisher}\n{passage.text}"

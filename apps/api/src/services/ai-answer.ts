@@ -60,7 +60,11 @@ export async function buildAiPlan(input: BuildAiPlanInput): Promise<AiPlan | nul
   const data = outcome.data;
   const citations: AiCitation[] = [];
 
-  if (data.status === "success") {
+  // Réponse de « connaissances générales » : aucune fiche ne couvrait la question,
+  // donc aucune citation vérifiable n'est exigée (le service a déjà filtré la sortie).
+  const general = data.safety.flags.includes("general_knowledge");
+
+  if (data.status === "success" && !general) {
     const rows = await findApprovedSourcesByIds(
       data.answer.sources.map((source) => String(source.source_id)),
     );
@@ -74,9 +78,14 @@ export async function buildAiPlan(input: BuildAiPlanInput): Promise<AiPlan | nul
       citations.push({ sourceId: id, label: source.citation_label });
     }
 
-    // Une réponse médicale sans source vérifiée n'est jamais affichée.
-    if (citations.length === 0) return null;
+    // Le modèle s'appuie sur une source que la base ne valide pas : rien ne s'affiche.
+    if (citations.length === 0 && data.answer.sources.length > 0) return null;
   }
+
+  // Une réponse sans source vérifiée reste affichable : le modèle a répondu sur
+  // ses connaissances générales. L'absence de source est signalée explicitement.
+  const flags = [...data.safety.flags, ...(data.safety.output_blocked ? ["output_blocked"] : [])];
+  if (data.status === "success" && citations.length === 0) flags.push("no_verified_source");
 
   return {
     answer: {
@@ -88,7 +97,7 @@ export async function buildAiPlan(input: BuildAiPlanInput): Promise<AiPlan | nul
     tokensIn: data.usage.tokens_in,
     tokensOut: data.usage.tokens_out,
     latencyMs: data.usage.latency_ms,
-    flags: [...data.safety.flags, ...(data.safety.output_blocked ? ["output_blocked"] : [])],
+    flags,
     status: data.status === "blocked" ? "blocked" : "ok",
     aiCalled: data.status === "success",
     aiStatus: data.status,

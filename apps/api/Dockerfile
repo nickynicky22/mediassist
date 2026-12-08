@@ -29,6 +29,8 @@ RUN npm ci --omit=dev --workspace @mediassist/api --include-workspace-root \
  && npm cache clean --force
 
 COPY --from=build /app/apps/api/dist apps/api/dist
+# Corpus des fiches approuvées : réponses du mode simulé (aucun appel IA).
+COPY services/ai/app/knowledge/corpus services/ai/app/knowledge/corpus
 
 USER node
 EXPOSE 3000

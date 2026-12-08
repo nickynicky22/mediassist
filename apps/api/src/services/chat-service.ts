@@ -1,7 +1,4 @@
-import {
-  MEDICAL_DISCLAIMER_TEXT,
-  MEDICAL_DISCLAIMER_VERSION,
-} from "../config/documents";
+import { MEDICAL_DISCLAIMER_TEXT, MEDICAL_DISCLAIMER_VERSION } from "../config/documents";
 import { AppError } from "../errors";
 import { getConfig } from "../lib/app-config";
 import { audit } from "../lib/audit";
@@ -9,6 +6,7 @@ import { canSendMail } from "../lib/mailer";
 import { decryptText } from "../lib/crypto";
 import type { AiRequestMessage } from "../lib/ai-client";
 import { renderAnswer, simulatedAnswer, urgentAnswer } from "../lib/chat-simulator";
+import { answerFromCorpus } from "../lib/local-knowledge";
 import { withNamedLock } from "../lib/locks";
 import { decodeCursor, encodeCursor } from "../lib/pagination";
 import {
@@ -40,6 +38,7 @@ import {
   upsertFeedback,
   type MessageRow,
 } from "../repositories/chat";
+import { findApprovedSourcesByIds } from "../repositories/sources";
 import { findUserById } from "../repositories/users";
 import { buildAiPlan } from "./ai-answer";
 import { hasCurrentConsent } from "./consent-service";
@@ -81,7 +80,9 @@ function conversationTitle(message: string): string {
 function wasAiCalled(raw: unknown): boolean {
   const value = readMetadata(raw);
   return (
-    typeof value === "object" && value !== null && (value as { ai_called?: unknown }).ai_called === true
+    typeof value === "object" &&
+    value !== null &&
+    (value as { ai_called?: unknown }).ai_called === true
   );
 }
 
@@ -111,7 +112,19 @@ async function emergencyNumbers(): Promise<string[]> {
   return [...new Set(flattenNumbers(configured))];
 }
 
-async function sourcesByMessage(messageIds: string[]): Promise<Map<string, ReturnType<typeof serializeSources>>> {
+/** Ne conserve que les citations dont la source est approuvée en base (clé étrangère). */
+async function approvedCitations(
+  citations: Array<{ sourceId: string; label: string }>,
+): Promise<Array<{ sourceId: string; label: string }>> {
+  if (citations.length === 0) return [];
+  const rows = await findApprovedSourcesByIds(citations.map((citation) => citation.sourceId));
+  const approved = new Set(rows.map((row) => String(row.id)));
+  return citations.filter((citation) => approved.has(citation.sourceId));
+}
+
+async function sourcesByMessage(
+  messageIds: string[],
+): Promise<Map<string, ReturnType<typeof serializeSources>>> {
   const rows = await listSourcesForMessageIds(messageIds);
   const map = new Map<string, ReturnType<typeof serializeSources>>();
 
@@ -174,187 +187,196 @@ export async function sendMessage(
       1,
     ),
     async () => {
-    const conversationId = input.conversation_id ?? null;
+      const conversationId = input.conversation_id ?? null;
 
-    if (conversationId) {
-      const conversation = await findConversation(conversationId, userId);
-      if (!conversation) {
-        throw new AppError(404, "NOT_FOUND", "Conversation introuvable.");
+      if (conversationId) {
+        const conversation = await findConversation(conversationId, userId);
+        if (!conversation) {
+          throw new AppError(404, "NOT_FOUND", "Conversation introuvable.");
+        }
       }
-    }
 
-    const consented = await hasCurrentConsent(
-      userId,
-      "medical_disclaimer",
-      MEDICAL_DISCLAIMER_VERSION,
-    );
-    if (!consented) {
-      throw new AppError(
-        403,
-        "FORBIDDEN",
-        "L'avertissement médical doit être accepté avant de poser une question.",
+      const consented = await hasCurrentConsent(
+        userId,
+        "medical_disclaimer",
+        MEDICAL_DISCLAIMER_VERSION,
       );
-    }
-
-    let existingUserMessage: MessageRow | null = null;
-    if (conversationId) {
-      existingUserMessage = await findUserMessageByClientId(
-        conversationId,
-        input.client_message_id,
-      );
-
-      if (existingUserMessage?.request_id) {
-        const previousAssistant = await findAssistantByRequestId(
-          conversationId,
-          existingUserMessage.request_id,
+      if (!consented) {
+        throw new AppError(
+          403,
+          "FORBIDDEN",
+          "L'avertissement médical doit être accepté avant de poser une question.",
         );
-        if (previousAssistant) {
-          return buildResultFromRows(
-            userId,
+      }
+
+      let existingUserMessage: MessageRow | null = null;
+      if (conversationId) {
+        existingUserMessage = await findUserMessageByClientId(
+          conversationId,
+          input.client_message_id,
+        );
+
+        if (existingUserMessage?.request_id) {
+          const previousAssistant = await findAssistantByRequestId(
             conversationId,
-            existingUserMessage,
-            previousAssistant,
+            existingUserMessage.request_id,
+          );
+          if (previousAssistant) {
+            return buildResultFromRows(
+              userId,
+              conversationId,
+              existingUserMessage,
+              previousAssistant,
+            );
+          }
+        }
+      }
+
+      // L'usage est libre par défaut, même sans adresse confirmée : un compte
+      // créé doit pouvoir poser une question sans dépendre d'un email. Un
+      // administrateur peut réactiver l'exigence explicitement via app_config.
+      const requireVerified = await getConfig<boolean>("require_verified_email", false);
+      // Sans transport email, exiger la confirmation reviendrait à bloquer tous
+      // les comptes sans recours possible : le service reste utilisable avec le
+      // mot de passe, le consentement et le quota.
+      if (requireVerified && canSendMail()) {
+        const account = await findUserById(userId);
+        if (!account?.email_verified_at) {
+          throw new AppError(
+            403,
+            "EMAIL_NOT_VERIFIED",
+            "Confirmez votre adresse email pour poser une question. Un lien vous a été envoyé à l'inscription.",
           );
         }
       }
-    }
 
-    // L'usage est libre par défaut, même sans adresse confirmée : un compte
-    // créé doit pouvoir poser une question sans dépendre d'un email. Un
-    // administrateur peut réactiver l'exigence explicitement via app_config.
-    const requireVerified = await getConfig<boolean>("require_verified_email", false);
-    // Sans transport email, exiger la confirmation reviendrait à bloquer tous
-    // les comptes sans recours possible : le service reste utilisable avec le
-    // mot de passe, le consentement et le quota.
-    if (requireVerified && canSendMail()) {
-      const account = await findUserById(userId);
-      if (!account?.email_verified_at) {
+      const detection = detectUrgency(input.message);
+      const isUrgent = detection.urgency === "urgent" || detection.urgency === "emergency";
+      const quota = await getConfig<number>("daily_question_quota", 20);
+      const today = utcToday();
+      const usedBefore = await getUsageCount(userId, today);
+
+      if (!isUrgent && usedBefore >= quota) {
         throw new AppError(
-          403,
-          "EMAIL_NOT_VERIFIED",
-          "Confirmez votre adresse email pour poser une question. Un lien vous a été envoyé à l'inscription.",
+          429,
+          "QUOTA_EXCEEDED",
+          "Quota quotidien atteint. Réessayez après 00:00 UTC.",
+          secondsUntilUtcMidnight(),
         );
       }
-    }
 
-    const detection = detectUrgency(input.message);
-    const isUrgent = detection.urgency === "urgent" || detection.urgency === "emergency";
-    const quota = await getConfig<number>("daily_question_quota", 20);
-    const today = utcToday();
-    const usedBefore = await getUsageCount(userId, today);
-
-    if (!isUrgent && usedBefore >= quota) {
-      throw new AppError(
-        429,
-        "QUOTA_EXCEEDED",
-        "Quota quotidien atteint. Réessayez après 00:00 UTC.",
-        secondsUntilUtcMidnight(),
-      );
-    }
-
-    if (!isUrgent) {
-      const aiEnabled = await getConfig<boolean>("ai_enabled", true);
-      if (!aiEnabled) {
-        throw new AppError(
-          503,
-          "AI_UNAVAILABLE",
-          "Le service d'information est momentanément indisponible. Réessayez plus tard.",
-          30,
-        );
+      if (!isUrgent) {
+        const aiEnabled = await getConfig<boolean>("ai_enabled", true);
+        if (!aiEnabled) {
+          throw new AppError(
+            503,
+            "AI_UNAVAILABLE",
+            "Le service d'information est momentanément indisponible. Réessayez plus tard.",
+            30,
+          );
+        }
       }
-    }
 
-    const startedAt = Date.now();
-    const messageRequestId = existingUserMessage?.request_id ?? requestId;
-    const aiRequested = !isUrgent && (await getConfig<string>("ai_mode", "simulated")) === "real";
-    const plan = aiRequested
-      ? await buildAiPlan({
-          userId,
-          requestId: messageRequestId,
-          message: input.message,
-          history: await recentHistory(conversationId),
-          urgency: detection.urgency,
-          flags: detection.flags,
-        })
-      : null;
-    const answer = isUrgent
-      ? urgentAnswer(detection.urgency as "urgent" | "emergency")
-      : (plan?.answer ?? simulatedAnswer());
-    const model = plan?.model ?? (aiRequested ? "fallback" : "simulated");
-    const promptVersion =
-      plan?.promptVersion ?? (aiRequested ? "fallback-0.0.0" : "simulated-0.1.0");
-    const assistantStatus = plan?.status === "blocked" ? "blocked" : "ok";
-    const assistantMetadata = plan
-      ? { ...plan.answer, ai_status: plan.aiStatus, ai_called: plan.aiCalled }
-      : answer;
-
-    const outcome = await withTransaction(async (connection) => {
-      const targetConversationId =
-        conversationId ?? (await createConversation(connection, userId, conversationTitle(input.message)));
-
-      const userMessageId = existingUserMessage
-        ? String(existingUserMessage.id)
-        : await insertMessage(connection, {
-            conversationId: targetConversationId,
+      const startedAt = Date.now();
+      const messageRequestId = existingUserMessage?.request_id ?? requestId;
+      const aiRequested = !isUrgent && (await getConfig<string>("ai_mode", "simulated")) === "real";
+      const plan = aiRequested
+        ? await buildAiPlan({
+            userId,
             requestId: messageRequestId,
-            clientMessageId: input.client_message_id,
-            role: "user",
-            content: input.message,
+            message: input.message,
+            history: await recentHistory(conversationId),
             urgency: detection.urgency,
-          });
+            flags: detection.flags,
+          })
+        : null;
+      // Mode simulé : la réponse est construite sur le corpus approuvé dès qu'une
+      // fiche correspond, au lieu d'un texte figé identique à chaque question.
+      const localAnswer = !isUrgent && !aiRequested ? answerFromCorpus(input.message) : null;
+      const answer = isUrgent
+        ? urgentAnswer(detection.urgency as "urgent" | "emergency")
+        : (plan?.answer ?? localAnswer?.answer ?? simulatedAnswer());
+      const citations = plan?.citations ?? (await approvedCitations(localAnswer?.citations ?? []));
+      const model =
+        plan?.model ?? (aiRequested ? "fallback" : localAnswer ? "corpus-local" : "simulated");
+      const promptVersion =
+        plan?.promptVersion ??
+        (aiRequested ? "fallback-0.0.0" : localAnswer ? "corpus-1.0.0" : "simulated-0.1.0");
+      const assistantStatus = plan?.status === "blocked" ? "blocked" : "ok";
+      const assistantMetadata = plan
+        ? { ...plan.answer, ai_status: plan.aiStatus, ai_called: plan.aiCalled }
+        : answer;
 
-      const assistantMessageId = await insertMessage(connection, {
-        conversationId: targetConversationId,
-        requestId: messageRequestId,
-        clientMessageId: null,
-        role: "assistant",
-        content: renderAnswer(answer),
-        status: assistantStatus,
-        urgency: detection.urgency,
-        model,
-        promptVersion,
-        tokensIn: plan?.tokensIn ?? null,
-        tokensOut: plan?.tokensOut ?? null,
-        latencyMs: plan?.latencyMs ?? Date.now() - startedAt,
-        safetyFlags: [...new Set([...detection.flags, ...(plan?.flags ?? [])])],
-        metadata: assistantMetadata,
+      const outcome = await withTransaction(async (connection) => {
+        const targetConversationId =
+          conversationId ??
+          (await createConversation(connection, userId, conversationTitle(input.message)));
+
+        const userMessageId = existingUserMessage
+          ? String(existingUserMessage.id)
+          : await insertMessage(connection, {
+              conversationId: targetConversationId,
+              requestId: messageRequestId,
+              clientMessageId: input.client_message_id,
+              role: "user",
+              content: input.message,
+              urgency: detection.urgency,
+            });
+
+        const assistantMessageId = await insertMessage(connection, {
+          conversationId: targetConversationId,
+          requestId: messageRequestId,
+          clientMessageId: null,
+          role: "assistant",
+          content: renderAnswer(answer),
+          status: assistantStatus,
+          urgency: detection.urgency,
+          model,
+          promptVersion,
+          tokensIn: plan?.tokensIn ?? null,
+          tokensOut: plan?.tokensOut ?? null,
+          latencyMs: plan?.latencyMs ?? Date.now() - startedAt,
+          safetyFlags: [
+            ...new Set([...detection.flags, ...(plan?.flags ?? []), ...(localAnswer?.flags ?? [])]),
+          ],
+          metadata: assistantMetadata,
+        });
+
+        if (citations.length > 0) {
+          await insertMessageSources(connection, assistantMessageId, citations);
+        }
+
+        if (detection.urgency === "urgent" || detection.urgency === "emergency") {
+          await insertEmergencyEvent(connection, {
+            userId,
+            conversationId: targetConversationId,
+            messageId: assistantMessageId,
+            level: detection.urgency,
+            rulesTriggered: detection.flags,
+          });
+        } else {
+          await incrementUsage(connection, userId, today);
+        }
+
+        await touchConversation(connection, targetConversationId);
+
+        return {
+          conversationId: targetConversationId,
+          userMessageId,
+          assistantMessageId,
+        };
       });
 
-      if (plan && plan.citations.length > 0) {
-        await insertMessageSources(connection, assistantMessageId, plan.citations);
+      const [userMessage, assistantMessage] = await Promise.all([
+        findMessageInConversation(outcome.userMessageId, outcome.conversationId),
+        findMessageInConversation(outcome.assistantMessageId, outcome.conversationId),
+      ]);
+
+      if (!userMessage || !assistantMessage) {
+        throw new AppError(500, "INTERNAL_ERROR", "La réponse n'a pas pu être relue.");
       }
 
-      if (detection.urgency === "urgent" || detection.urgency === "emergency") {
-        await insertEmergencyEvent(connection, {
-          userId,
-          conversationId: targetConversationId,
-          messageId: assistantMessageId,
-          level: detection.urgency,
-          rulesTriggered: detection.flags,
-        });
-      } else {
-        await incrementUsage(connection, userId, today);
-      }
-
-      await touchConversation(connection, targetConversationId);
-
-      return {
-        conversationId: targetConversationId,
-        userMessageId,
-        assistantMessageId,
-      };
-    });
-
-    const [userMessage, assistantMessage] = await Promise.all([
-      findMessageInConversation(outcome.userMessageId, outcome.conversationId),
-      findMessageInConversation(outcome.assistantMessageId, outcome.conversationId),
-    ]);
-
-    if (!userMessage || !assistantMessage) {
-      throw new AppError(500, "INTERNAL_ERROR", "La réponse n'a pas pu être relue.");
-    }
-
-    return buildResultFromRows(userId, outcome.conversationId, userMessage, assistantMessage);
+      return buildResultFromRows(userId, outcome.conversationId, userMessage, assistantMessage);
     },
   );
 }
@@ -405,10 +427,16 @@ export async function getHistory(
     decoded = { updated_at: parsed.updated_at, id: parsed.id };
   }
 
-  const rows = await listConversations(userId, limit, decoded ? {
-    updatedAt: decoded.updated_at,
-    id: decoded.id,
-  } : null);
+  const rows = await listConversations(
+    userId,
+    limit,
+    decoded
+      ? {
+          updatedAt: decoded.updated_at,
+          id: decoded.id,
+        }
+      : null,
+  );
 
   const hasMore = rows.length > limit;
   const page = rows.slice(0, limit);

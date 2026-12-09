@@ -10,9 +10,12 @@ const server = app.listen(env.PORT, () => {
 });
 
 // Une requête lente ne doit pas immobiliser une connexion indéfiniment.
-server.headersTimeout = 10_000;
+// Le proxy de Render garde ses connexions inactives environ 60 s : si le
+// serveur ferme les siennes plus tôt (5 s avant), le proxy réutilise une
+// connexion déjà fermée et la requête échoue en 520 sans arriver jusqu'ici.
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
 server.requestTimeout = 30_000;
-server.keepAliveTimeout = 5_000;
 
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "shutdown_started");

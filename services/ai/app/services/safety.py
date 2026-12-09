@@ -14,7 +14,8 @@ CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
 # (« 5 g de sel par jour » est une recommandation, pas une posologie) : il ne
 # bloque que près d'un verbe de prise ou du mot posologie.
 DOSE_CUE_RE = re.compile(
-    r"\b\d+(?:[.,]\d+)?\s?g\b(?=[^.]{0,80}\b(?:prendre|prenez|avaler|administrer|dose|posologie|par prise)\b)",
+    r"\b\d+(?:[.,]\d+)?\s?g\b(?=[^.]{0,80}\b"
+    r"(?:prendre|prenez|avaler|administrer|dose|posologie|par prise)\b)",
     re.I,
 )
 

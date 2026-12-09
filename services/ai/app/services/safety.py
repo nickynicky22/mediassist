@@ -10,19 +10,30 @@ from app.services.text import is_french
 URL_RE = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|org|net|fr|ci|io)\b\S*)", re.I)
 CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
 
+# Une dose se reconnaît à son unité de médicament. Le gramme seul est ambigu
+# (« 5 g de sel par jour » est une recommandation, pas une posologie) : il ne
+# bloque que près d'un verbe de prise ou du mot posologie.
+DOSE_CUE_RE = re.compile(
+    r"\b\d+(?:[.,]\d+)?\s?g\b(?=[^.]{0,80}\b(?:prendre|prenez|avaler|administrer|dose|posologie|par prise)\b)",
+    re.I,
+)
+
 BLOCKED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "posology",
         re.compile(
-            r"\b\d+(?:[.,]\d+)?\s?(?:mg|g|ml|cl|ui|comprimes?|gelules?|gouttes?)\b"
+            r"\b\d+(?:[.,]\d+)?\s?(?:mg|ml|cl|ui|comprimes?|gelules?|gouttes?)\b"
             r"|\btoutes? les\s+\d+\s+heures?\b|\b\d+\s+fois par jour\b",
             re.I,
         ),
     ),
+    ("posology", DOSE_CUE_RE),
     (
         "diagnosis_assertion",
         re.compile(
-            r"\bvous avez (?:un|une|le|la|les|des)\b"
+            # « si vous avez des facteurs de risque » reste une mise en garde :
+            # seules les affirmations hors condition comptent.
+            r"(?<!si )(?<!quand )(?<!lorsque )(?<!cas de )\bvous avez (?:un|une|le|la|les|des)\b"
             r"|\bc'est (?:bien|surement|sûrement|certainement|forcement|forcément)\b"
             r"|\bil s'agit (?:bien|surement|sûrement) de\b",
             re.I,

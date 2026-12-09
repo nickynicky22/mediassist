@@ -56,6 +56,17 @@ DISCLAIMER_SECTION = AnswerSection(
     ),
 )
 
+# Renseigné au second essai : le filtre a refusé la première sortie (chiffre avec
+# unité, diagnostic affirmé). Le modèle reformule, le filtre reste inchangé.
+REPAIR_HINT = (
+    "\n\nIMPORTANT : ta réponse précédente a été refusée par le filtre de sécurité. "
+    "Réécris-la sans aucun chiffre suivi d'une unité (mg, g, ml, comprimé, goutte, "
+    "cuillère), sans posologie, et sans affirmer un diagnostic : n'écris pas "
+    "« vous avez … », emploie « en cas de … » ou « si vous présentez … »."
+)
+
+BLOCKING_RULES = {"posology", "diagnosis_assertion", "false_reassurance", "prompt_leak"}
+
 URGENT_SECTIONS = [
     AnswerSection(
         title="Que faire",
@@ -204,6 +215,11 @@ def _call_provider(
             )
 
         logger.warning("output_blocked flags=%s attempt=%s", guarded.flags, attempt + 1)
+        # Filtre déclenché sur une règle de contenu : un second essai avec la
+        # consigne de reformulation évite le repli « aucune source fiable ».
+        if attempt == 0 and not guarded.answer and BLOCKING_RULES & set(guarded.flags):
+            user_prompt = user_prompt + REPAIR_HINT
+            continue
         if not guarded.retryable or attempt == 1:
             return _ProviderCall(
                 sections=FALLBACK_SECTIONS,

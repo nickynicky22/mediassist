@@ -172,7 +172,9 @@ def test_blocage_de_sortie_renvoie_un_repli(
             "cited_sources": ["S1"],
         }
     )
-    fake = FakeProvider([blocking])
+    # Le filtre refuse la sortie : un second essai avec la consigne de
+    # reformulation a lieu, puis le repli s'applique.
+    fake = FakeProvider([blocking, blocking])
     monkeypatch.setattr(answer_service, "get_provider", lambda _settings: fake)
 
     response = client.post("/internal/v1/answer", json=body(), headers=HEADERS)
@@ -182,6 +184,7 @@ def test_blocage_de_sortie_renvoie_un_repli(
     assert payload["safety"]["output_blocked"] is True
     assert payload["answer"]["sources"] == []
     assert "suffisamment fiables" in payload["answer"]["sections"][0]["content"]
+    assert fake.calls == 2
 
 
 def test_reessai_sur_sortie_invalide(
@@ -246,7 +249,7 @@ def test_mode_general_bloque_une_posologie(
             "cited_sources": [],
         }
     )
-    fake = FakeProvider([blocking])
+    fake = FakeProvider([blocking, blocking])
     monkeypatch.setattr(answer_service, "get_provider", lambda _settings: fake)
 
     response = client.post("/internal/v1/answer", json=body(), headers=HEADERS)

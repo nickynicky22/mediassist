@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "MediAssist — chatbot d'information et d'orientation en santé",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },

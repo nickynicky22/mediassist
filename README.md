@@ -34,6 +34,27 @@ diagnostic, ne prescrit pas de médicament et ne remplace pas une consultation.
 - Les emails de vérification et de réinitialisation contiennent un jeton à usage unique,
   valable 24 h (vérification) ou 30 min (réinitialisation), dans le fragment de l'URL.
 
+## Limites / démo
+
+Ce dépôt est un **projet de démonstration**. Il montre une architecture complète :
+frontend, API, base de données, service IA et déploiement.
+
+- **Ce n'est pas un dispositif médical.** Aucune conformité réglementaire (marquage CE,
+  certification, agrément) n'a été demandée ni obtenue.
+- **Ne l'utilisez pas pour de vrais patients.** Il ne sert pas au diagnostic, au traitement
+  ni au suivi d'une personne réelle.
+- **Le corpus est partiel.** Les réponses viennent d'un petit nombre de fiches (OMS, OMS
+  Afrique, portail du Gouvernement ivoirien) et peuvent être incomplètes ou datées.
+- **Le modèle peut se tromper.** Les garde-fous réduisent le risque, mais ne le suppriment
+  pas. Une réponse sans source vérifiée est signalée dans l'interface.
+- **La démo publique est limitée.** Instance gratuite : elle peut s'endormir, et le quota de
+  questions est plafonné pour maîtriser le coût du fournisseur de modèle.
+- **Les données sont fictives.** N'inscrivez pas de données personnelles réelles, et ne
+  saisissez pas de dossier médical.
+
+En cas de doute sur votre santé, consultez un médecin ou un pharmacien. En cas d'urgence,
+appelez le 15 (SAMU) ou le 112.
+
 ## Stack
 
 | Composant  | Technologie      | Rôle                                                                  |

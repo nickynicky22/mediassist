@@ -1,10 +1,11 @@
 """Applique les variables d'environnement IA au service Render puis redeploie.
 
 Usage :
-    RENDER_API_KEY=... python scripts/render_apply_env.py
+    RENDER_API_KEY=... RENDER_SERVICE_ID=srv-... python scripts/render_apply_env.py
 
 Ne jamais afficher les valeurs : le script n'imprime que les noms.
 """
+
 from __future__ import annotations
 
 import json
@@ -16,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 API = "https://api.render.com/v1"
-SERVICE_ID = os.environ.get("RENDER_SERVICE_ID", "srv-dc7nf9bm8hqs73d0j3tg")
+SERVICE_ID = os.environ.get("RENDER_SERVICE_ID", "").strip()
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -79,7 +80,9 @@ def main() -> int:
         print("MANQUANTES :", missing)
         return 1
 
-    status, body = call("POST", f"/services/{SERVICE_ID}/deploys", {"clearCache": "do_not_clear"})
+    status, body = call(
+        "POST", f"/services/{SERVICE_ID}/deploys", {"clearCache": "do_not_clear"}
+    )
     if status not in (200, 201):
         print("POST deploys ->", status, body[:400])
         return 1

@@ -1,17 +1,19 @@
 """Verifie en production qu'une question de sante obtient une vraie reponse IA.
 
 Usage :
-    python scripts/render_check_prod.py [question]
+    MEDIASSIST_BASE_URL=https://<service>.onrender.com python scripts/render_check_prod.py [question]
 """
+
 from __future__ import annotations
 
 import json
+import os
 import random
 import sys
 import urllib.error
 import urllib.request
 
-BASE = "https://mediassist-qcur.onrender.com"
+BASE = os.environ.get("MEDIASSIST_BASE_URL", "").rstrip("/")
 
 
 def call(method: str, path: str, payload: dict | None = None, token: str | None = None):
@@ -30,8 +32,13 @@ def call(method: str, path: str, payload: dict | None = None, token: str | None 
 
 
 def main() -> int:
-    question = sys.argv[1] if len(sys.argv) > 1 else "C'est quoi le cancer de la prostate ?"
-    email = "verif.prod.%d@example.com" % random.randint(100000, 999999)
+    if not BASE:
+        print("MEDIASSIST_BASE_URL manquant (ex. https://<service>.onrender.com)")
+        return 2
+    question = (
+        sys.argv[1] if len(sys.argv) > 1 else "C'est quoi le cancer de la prostate ?"
+    )
+    email = f"verif.prod.{random.randint(100000, 999999)}@example.com"
 
     status, body = call(
         "POST",
@@ -43,8 +50,11 @@ def main() -> int:
         },
     )
     print("register", status, body.get("error") or "")
-    token = (body.get("access_token") or body.get("accessToken")
-             or (body.get("data") or {}).get("access_token"))
+    token = (
+        body.get("access_token")
+        or body.get("accessToken")
+        or (body.get("data") or {}).get("access_token")
+    )
     if not token:
         print("pas de jeton :", json.dumps(body)[:400])
         return 1
@@ -59,7 +69,7 @@ def main() -> int:
 
     payload = {
         "message": question,
-        "client_message_id": "verif-%d" % random.randint(1000000, 9999999),
+        "client_message_id": f"verif-{random.randint(1000000, 9999999)}",
     }
     status, body = call("POST", "/api/v1/chat/", payload, token)
     print("chat", status, body.get("error") if status != 200 else "")

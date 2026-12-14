@@ -23,9 +23,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping de santé
+        env:
+          # Secret du dépôt : URL publique du service, sans barre finale.
+          # Exemple : https://<service>.onrender.com
+          BASE_URL: ${{ secrets.MEDIASSIST_BASE_URL }}
         run: |
           set -euo pipefail
+          if [ -z "${BASE_URL}" ]; then
+            echo "Secret MEDIASSIST_BASE_URL manquant." >&2
+            exit 1
+          fi
           curl -fsS --max-time 90 --retry 2 --retry-delay 10 \
-            https://mediassist-qcur.onrender.com/api/v1/health
+            "${BASE_URL%/}/api/v1/health"
           echo
           echo "Service éveillé."

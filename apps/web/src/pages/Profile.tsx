@@ -203,6 +203,46 @@ export function Profile() {
 
   if (!user) return null;
 
+  if (user.demo) {
+    return (
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto w-full max-w-2xl px-5 py-7 sm:px-8 sm:py-10">
+          <h1 className="font-display text-heading leading-tight font-extrabold tracking-tight text-primary-deep">
+            Profil et données
+          </h1>
+          <section className="surface mt-6 p-5 sm:p-6">
+            <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
+              <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
+              Profil indisponible en mode démonstration
+            </h2>
+            <p className="mt-2 text-small leading-5 text-muted">
+              La modification du profil, la double authentification, l'export et la suppression du
+              compte sont désactivés. Cette session utilise un compte fictif qui sera supprimé
+              automatiquement.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link to="/app/chat">
+                <Button type="button" size="sm">
+                  Retour à l'assistant
+                </Button>
+              </Link>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  void logout().then(() => navigate("/login", { replace: true }));
+                }}
+              >
+                Quitter la démonstration
+              </Button>
+            </div>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-4xl px-5 py-7 sm:px-8 sm:py-10">

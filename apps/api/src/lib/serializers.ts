@@ -12,6 +12,7 @@ export interface UserLike {
   created_at: Date | string | null;
   email_verified_at?: Date | string | null;
   totp_enabled_at?: Date | string | null;
+  is_demo?: number | boolean | null;
 }
 
 export interface MessageLike {
@@ -59,6 +60,7 @@ export function serializeUser(user: UserLike): PublicUser {
     created_at: toIso(user.created_at),
     email_verified_at: toIso(user.email_verified_at ?? null),
     mfa_enabled: Boolean(user.totp_enabled_at),
+    demo: Boolean(user.is_demo),
   };
 }
 

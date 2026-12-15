@@ -21,9 +21,11 @@ const API_BASE =
 export const SESSION_EXPIRED_EVENT = "mediassist:session-expired";
 
 const CSRF_COOKIE = "mediassist_csrf";
+const DEMO_TOKEN_KEY = "mediassist_demo_token";
 
 let accessToken: string | null = null;
 let mfaChallenge: string | null = null;
+let demoSession = false;
 
 function isMfaChallenge(value: Session | MfaChallenge): value is MfaChallenge {
   return (value as MfaChallenge).mfa_required === true;
@@ -73,12 +75,41 @@ export function setAccessToken(token: string | null): void {
 
 export function storeSession(session: Session): void {
   accessToken = session.access_token;
+  demoSession = Boolean(session.user.demo);
+  try {
+    if (demoSession) {
+      sessionStorage.setItem(DEMO_TOKEN_KEY, session.access_token);
+    } else {
+      sessionStorage.removeItem(DEMO_TOKEN_KEY);
+    }
+  } catch {
+    // Stockage indisponible (navigation privée stricte) : le jeton reste en mémoire.
+  }
+}
+
+/** Restaure le jeton démo après un rechargement de l'onglet. */
+export function restoreDemoToken(): boolean {
+  try {
+    const token = sessionStorage.getItem(DEMO_TOKEN_KEY);
+    if (!token) return false;
+    accessToken = token;
+    demoSession = true;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function clearSession(): void {
   accessToken = null;
   mfaChallenge = null;
   csrfValue = null;
+  demoSession = false;
+  try {
+    sessionStorage.removeItem(DEMO_TOKEN_KEY);
+  } catch {
+    // Rien à nettoyer si le stockage est indisponible.
+  }
 }
 
 interface ErrorPayload {
@@ -190,6 +221,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     return await rawRequest<T>(path, init);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      // Pas de refresh en démo : session expirée ou révoquée → retour à la connexion.
+      if (demoSession || error.code === "DEMO_EXPIRED") {
+        clearSession();
+        window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+        throw error;
+      }
       if (error.code === "TOKEN_EXPIRED" || error.code === "AUTH_REQUIRED") {
         const refreshed = await refreshTokens();
         if (refreshed) return rawRequest<T>(path, init);
@@ -270,9 +307,18 @@ export const api = {
     return request<User>("/auth/me");
   },
   refresh: refreshTokens,
+  async startDemo() {
+    const session = await rawRequest<Session>("/demo/session", { method: "POST" });
+    storeSession(session);
+    return session.user;
+  },
   async logout() {
     try {
-      await cookieAction<void>("/auth/logout");
+      if (demoSession) {
+        await rawRequest<void>("/demo/end", { method: "POST" });
+      } else {
+        await cookieAction<void>("/auth/logout");
+      }
     } catch {
       // La déconnexion locale reste valable même si le réseau échoue.
     } finally {

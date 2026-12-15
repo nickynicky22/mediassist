@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { hashIp } from "../lib/auth";
-import { getAuth, requireAdmin, requireAuth } from "../middleware/auth";
+import { getAuth, requireAdmin, requireAuth, requireNotDemo } from "../middleware/auth";
 import { authenticatedRateLimit, rateLimit } from "../middleware/rate-limit";
 import {
   adminAiConfigSchema,
@@ -25,7 +25,7 @@ import {
 
 export const adminRouter = Router();
 
-adminRouter.use(requireAuth, requireAdmin, authenticatedRateLimit);
+adminRouter.use(requireAuth, requireNotDemo, requireAdmin, authenticatedRateLimit);
 
 /** Une récupération de compte est rare : cinq essais par quart d'heure suffisent. */
 const mfaResetLimit = rateLimit({

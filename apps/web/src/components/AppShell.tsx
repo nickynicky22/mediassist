@@ -193,6 +193,37 @@ function Sidebar() {
   );
 }
 
+function DemoBanner() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  if (!user?.demo) return null;
+
+  async function leave() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-primary-soft bg-primary-mist px-4 py-2 text-small text-primary-deep">
+      <span className="rounded-full bg-primary px-2 py-0.5 text-caption font-bold tracking-wide text-white">
+        MODE DÉMONSTRATION
+      </span>
+      <p className="min-w-0 flex-1 leading-5">
+        Vous utilisez actuellement une version de démonstration. Les modifications effectuées ne
+        concernent que les données de démonstration.
+      </p>
+      <button
+        type="button"
+        onClick={() => void leave()}
+        className="font-semibold underline underline-offset-4 hover:no-underline"
+      >
+        Quitter la démonstration
+      </button>
+    </div>
+  );
+}
+
 function UnverifiedBanner() {
   const { user } = useAuth();
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -337,6 +368,7 @@ function ShellBody() {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
+        <DemoBanner />
         <UnverifiedBanner />
         <main id="main-content" className="min-h-0 flex-1 overflow-hidden">
           <PageFrame>

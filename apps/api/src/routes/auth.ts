@@ -8,7 +8,7 @@ import {
   setRefreshCookie,
 } from "../lib/cookies";
 import { canSendMail } from "../lib/mailer";
-import { getAuth, requireAuth } from "../middleware/auth";
+import { getAuth, requireAuth, requireNotDemo } from "../middleware/auth";
 import { ensureCsrfToken, issueCsrfToken, requireCsrf } from "../middleware/csrf";
 import { rateLimit } from "../middleware/rate-limit";
 import {
@@ -191,18 +191,18 @@ authRouter.post("/mfa/verify", mfaLimit, async (req, res) => {
   sendSession(res, session);
 });
 
-authRouter.post("/mfa/setup", requireAuth, async (_req, res) => {
+authRouter.post("/mfa/setup", requireAuth, requireNotDemo, async (_req, res) => {
   const auth = getAuth(res);
   res.status(200).json(await startMfaSetup(auth.userId));
 });
 
-authRouter.post("/mfa/enable", requireAuth, async (req, res) => {
+authRouter.post("/mfa/enable", requireAuth, requireNotDemo, async (req, res) => {
   const auth = getAuth(res);
   const body = mfaCodeSchema.parse(req.body);
   res.status(200).json(await enableMfa(auth.userId, body.code));
 });
 
-authRouter.post("/mfa/disable", requireAuth, async (req, res) => {
+authRouter.post("/mfa/disable", requireAuth, requireNotDemo, async (req, res) => {
   const auth = getAuth(res);
   const body = mfaCodeSchema.parse(req.body);
   await disableMfa(auth.userId, body.code);
@@ -222,7 +222,7 @@ authRouter.post("/refresh", requireCsrf, async (req, res) => {
   sendSession(res, session);
 });
 
-authRouter.post("/logout", requireAuth, requireCsrf, async (_req, res) => {
+authRouter.post("/logout", requireAuth, requireNotDemo, requireCsrf, async (_req, res) => {
   const auth = getAuth(res);
   const token = parseCookies(_req.headers.cookie)[REFRESH_COOKIE];
 

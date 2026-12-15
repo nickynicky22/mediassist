@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { AtSign, CheckCircle2, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { AtSign, CheckCircle2, Eye, EyeOff, LockKeyhole, Sparkles } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { Button } from "../components/ui/Button";
 import { TextField } from "../components/ui/Field";
@@ -15,7 +15,7 @@ import {
 } from "../lib/validation";
 
 export function Login() {
-  const { login, verifyMfa } = useAuth();
+  const { login, startDemo, verifyMfa } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -29,6 +29,7 @@ export function Login() {
   const [loading, setLoading] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
+  const [demoLoading, setDemoLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -59,6 +60,19 @@ export function Login() {
       setError(errorMessage(caught));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function onDemo() {
+    setError(null);
+    setDemoLoading(true);
+    try {
+      await startDemo();
+      navigate(from && from.startsWith("/app") ? from : "/app/chat", { replace: true });
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setDemoLoading(false);
     }
   }
 
@@ -214,6 +228,25 @@ export function Login() {
             Se connecter
           </Button>
         </form>
+      )}
+
+      {!mfaRequired && (
+        <div className="mt-5 border-t border-line pt-5">
+          <Button
+            type="button"
+            variant="secondary"
+            size="lg"
+            loading={demoLoading}
+            onClick={() => void onDemo()}
+            className="w-full"
+          >
+            <Sparkles aria-hidden="true" className="size-4" />
+            Essayer la démo
+          </Button>
+          <p className="mt-2 text-center text-caption leading-5 text-muted">
+            Sans compte · données fictives · session de 30 minutes
+          </p>
+        </div>
       )}
 
       <p className="mt-5 text-center text-caption leading-5 text-muted">

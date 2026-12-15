@@ -1,6 +1,7 @@
 import type { RequestHandler, Response } from "express";
 import { AppError } from "../errors";
 import { verifyAccessToken } from "../lib/auth";
+import { findDemoSessionById } from "../repositories/demo";
 import { findUserById } from "../repositories/users";
 import type { AuthContext } from "../types";
 
@@ -17,7 +18,41 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
     }
 
     const user = await findUserById(payload.sub);
-    if (!user || user.status === "deleted") {
+
+    // Jeton de démonstration : la session en base est la seule preuve acceptée.
+    // Elle doit exister, ne pas être révoquée ni expirée, et appartenir au compte démo.
+    if (payload.demo) {
+      const session = payload.demoSessionId
+        ? await findDemoSessionById(payload.demoSessionId)
+        : null;
+      const valid =
+        Boolean(session) &&
+        !session?.revoked_at &&
+        new Date(session!.expires_at).getTime() > Date.now() &&
+        String(session?.user_id) === payload.sub &&
+        Boolean(user) &&
+        user?.status === "active" &&
+        Number(user?.is_demo) === 1;
+
+      if (!valid) {
+        throw new AppError(
+          401,
+          "DEMO_EXPIRED",
+          "La session de démonstration a expiré. Relancez la démonstration.",
+        );
+      }
+
+      _res.locals.auth = {
+        userId: payload.sub,
+        role: "patient",
+        demo: true,
+        demoSessionId: payload.demoSessionId,
+      } satisfies AuthContext;
+      next();
+      return;
+    }
+
+    if (!user || user.status === "deleted" || Number(user.is_demo) === 1) {
       throw new AppError(401, "AUTH_REQUIRED", "Authentification requise.");
     }
     if (user.status === "suspended") {
@@ -30,7 +65,12 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
       throw new AppError(401, "TOKEN_EXPIRED", "Session expirée. Reconnectez-vous.");
     }
 
-    _res.locals.auth = { userId: String(user.id), role: user.role } satisfies AuthContext;
+    _res.locals.auth = {
+      userId: String(user.id),
+      role: user.role,
+      demo: false,
+      demoSessionId: null,
+    } satisfies AuthContext;
     next();
   })().catch(next);
 };
@@ -43,10 +83,40 @@ export function getAuth(res: Response): AuthContext {
   return auth;
 }
 
+/** Bloque côté serveur les actions interdites au mode démonstration. */
+export const requireNotDemo: RequestHandler = (_req, res, next) => {
+  const auth = res.locals.auth as AuthContext | undefined;
+  if (!auth) {
+    next(new AppError(401, "AUTH_REQUIRED", "Authentification requise."));
+    return;
+  }
+  if (auth.demo) {
+    next(
+      new AppError(
+        403,
+        "DEMO_FORBIDDEN",
+        "Cette action est indisponible en mode démonstration.",
+      ),
+    );
+    return;
+  }
+  next();
+};
+
 export const requireAdmin: RequestHandler = (_req, res, next) => {
   const auth = res.locals.auth as AuthContext | undefined;
   if (!auth) {
     next(new AppError(401, "AUTH_REQUIRED", "Authentification requise."));
+    return;
+  }
+  if (auth.demo) {
+    next(
+      new AppError(
+        403,
+        "DEMO_FORBIDDEN",
+        "Cette action est indisponible en mode démonstration.",
+      ),
+    );
     return;
   }
   if (auth.role !== "admin") {

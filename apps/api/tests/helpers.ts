@@ -10,6 +10,7 @@ import type { DocumentType, UserRole } from "../src/types";
 export const TEST_PASSWORD = "Test-password-2026";
 
 const TABLES = [
+  "demo_sessions",
   "mfa_recovery_codes",
   "rate_limits",
   "message_sources",

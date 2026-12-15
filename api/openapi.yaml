@@ -29,6 +29,8 @@ tags:
     description: Données personnelles, export et suppression du compte
   - name: Administration
     description: Gestion des comptes, quotas et configuration (hors MVP)
+  - name: Démonstration
+    description: Session de démonstration éphémère et isolée, sans compte
 
 security:
   - bearerAuth: []
@@ -592,6 +594,40 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
 
+  /demo/session:
+    post:
+      tags: [Démonstration]
+      summary: Démarrer une session de démonstration
+      description: |
+        Crée un compte jetable isolé avec des conversations fictives et renvoie
+        un jeton d'accès limité à 30 minutes. Aucun compte réel n'est créé et
+        aucune donnée réelle n'est lue ni modifiée.
+      security: []
+      responses:
+        "201":
+          description: Session de démonstration créée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /demo/end:
+    post:
+      tags: [Démonstration]
+      summary: Quitter la démonstration
+      description: Révoque la session de démonstration et supprime le compte jetable et ses données.
+      responses:
+        "204":
+          description: Session de démonstration fermée
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Session non démonstration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
   /profile:
     get:
       tags: [Profil]
@@ -970,6 +1006,7 @@ components:
         created_at: { type: string, format: date-time }
         email_verified_at: { type: [string, "null"], format: date-time }
         mfa_enabled: { type: boolean }
+        demo: { type: boolean }
 
     AdminUser:
       allOf:

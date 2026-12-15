@@ -1,8 +1,9 @@
 -- =============================================================================
 -- MediAssist — schéma MySQL 8
--- 16 tables : comptes, sessions, consentements, conversations, messages,
---             sources, quotas, événements d'urgence, audit, configuration,
---             limites de débit partagées, codes de secours 2FA.
+-- 17 tables : comptes, sessions (dont sessions de démonstration),
+--             consentements, conversations, messages, sources, quotas,
+--             événements d'urgence, audit, configuration, limites de débit
+--             partagées, codes de secours 2FA.
 --
 -- À exécuter sur une base vide. Les dates sont en UTC.
 -- =============================================================================
@@ -33,6 +34,8 @@ CREATE TABLE users (
   -- Incrémenté à chaque déconnexion, changement de mot de passe ou de statut :
   -- les jetons d'accès déjà émis deviennent immédiatement invalides.
   token_version     INT UNSIGNED NOT NULL DEFAULT 0,
+  -- Compte jetable créé par le mode démonstration (voir demo_sessions).
+  is_demo           TINYINT(1) NOT NULL DEFAULT 0,
   -- Double authentification TOTP : secret chiffré, date d'activation.
   totp_secret       VARCHAR(255) NULL,
   totp_enabled_at   DATETIME NULL,
@@ -75,6 +78,22 @@ CREATE TABLE refresh_tokens (
   UNIQUE KEY uq_refresh_hash (token_hash),
   KEY idx_refresh_user (user_id, expires_at),
   CONSTRAINT fk_refresh_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- -----------------------------------------------------------------------------
+-- 2 quater. demo_sessions — sessions de démonstration éphémères
+-- -----------------------------------------------------------------------------
+CREATE TABLE demo_sessions (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  expires_at  DATETIME NOT NULL,
+  revoked_at  DATETIME NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_demo_user (user_id, expires_at),
+  KEY idx_demo_expiry (expires_at),
+  CONSTRAINT fk_demo_user FOREIGN KEY (user_id)
     REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -348,4 +367,4 @@ INSERT INTO app_config (config_key, config_value, description) VALUES
 -- SELECT COUNT(*) AS tables_creees
 -- FROM information_schema.tables
 -- WHERE table_schema = 'mediassist';
--- Attendu : 16
+-- Attendu : 17

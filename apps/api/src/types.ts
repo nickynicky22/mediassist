@@ -17,9 +17,12 @@ export interface PublicUser {
   created_at: string | null;
   email_verified_at: string | null;
   mfa_enabled: boolean;
+  demo: boolean;
 }
 
 export interface AuthContext {
   userId: string;
   role: UserRole;
+  demo: boolean;
+  demoSessionId: string | null;
 }

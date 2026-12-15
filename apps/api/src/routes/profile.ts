@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getAuth, requireAuth } from "../middleware/auth";
+import { getAuth, requireAuth, requireNotDemo } from "../middleware/auth";
 import { authenticatedRateLimit } from "../middleware/rate-limit";
 import { deleteAccountSchema, profileUpdateSchema } from "../schemas";
 import {
@@ -18,13 +18,13 @@ profileRouter.get("/", async (_req, res) => {
   res.status(200).json(await getProfile(auth.userId));
 });
 
-profileRouter.put("/", async (req, res) => {
+profileRouter.put("/", requireNotDemo, async (req, res) => {
   const auth = getAuth(res);
   const body = profileUpdateSchema.parse(req.body);
   res.status(200).json(await updateProfile(auth.userId, body));
 });
 
-profileRouter.get("/export", async (_req, res) => {
+profileRouter.get("/export", requireNotDemo, async (_req, res) => {
   const auth = getAuth(res);
   const data = await exportProfile(auth.userId);
 
@@ -32,7 +32,7 @@ profileRouter.get("/export", async (_req, res) => {
   res.status(200).json(data);
 });
 
-profileRouter.delete("/", async (req, res) => {
+profileRouter.delete("/", requireNotDemo, async (req, res) => {
   const auth = getAuth(res);
   const body = deleteAccountSchema.parse(req.body);
   await deleteAccount(auth.userId, body.password, body.confirmation);

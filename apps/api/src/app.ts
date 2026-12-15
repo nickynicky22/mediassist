@@ -13,6 +13,7 @@ import { adminRouter } from "./routes/admin";
 import { authRouter } from "./routes/auth";
 import { chatRouter } from "./routes/chat";
 import { consentsRouter } from "./routes/consents";
+import { demoRouter } from "./routes/demo";
 import { healthRouter } from "./routes/health";
 import { metricsRouter } from "./routes/metrics";
 import { profileRouter } from "./routes/profile";
@@ -133,6 +134,7 @@ export function createApp(): Express {
   app.use("/api/v1/consents", consentsRouter);
   app.use("/api/v1/chat", chatRouter);
   app.use("/api/v1/profile", profileRouter);
+  app.use("/api/v1/demo", demoRouter);
   app.use("/api/v1/admin", adminRouter);
 
   if (hasWebBuild && webDist && webIndex) {

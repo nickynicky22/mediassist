@@ -13,6 +13,7 @@ export interface UserRow extends RowDataPacket {
   failed_attempts: number;
   locked_until: Date | null;
   token_version: number;
+  is_demo?: number | boolean;
   totp_secret: string | null;
   totp_enabled_at: Date | null;
   last_login_at: Date | null;
@@ -167,7 +168,7 @@ export async function listUsers(limit: number): Promise<AdminUserRow[]> {
   return query<AdminUserRow[]>(
     `SELECT id, username, email, role, status, created_at, last_login_at, locked_until
      FROM users
-     WHERE status <> 'deleted'
+     WHERE status <> 'deleted' AND is_demo = 0
      ORDER BY id ASC
      LIMIT ?`,
     [limit],
@@ -409,7 +410,7 @@ export async function listUnverifiedUsers(limit: number, before?: Date): Promise
 
 export async function findUnverifiedUserByEmail(email: string): Promise<UserRow | null> {
   const rows = await query<UserRow[]>(
-    "SELECT * FROM users WHERE email = ? AND email_verified_at IS NULL AND status = 'active' LIMIT 1",
+    "SELECT * FROM users WHERE email = ? AND email_verified_at IS NULL AND status = 'active' AND is_demo = 0 LIMIT 1",
     [email],
   );
   return rows[0] ?? null;

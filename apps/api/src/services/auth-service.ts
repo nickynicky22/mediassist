@@ -248,6 +248,12 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<Login
     throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
   }
 
+  // Les comptes jetables de démonstration ne se connectent jamais par mot de passe.
+  if (Number(user.is_demo) === 1) {
+    await verifyPassword(input.password, await dummyHash());
+    throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
+  }
+
   if (user.status === "suspended") {
     throw new AppError(403, "FORBIDDEN", "Ce compte est suspendu.");
   }
@@ -378,7 +384,7 @@ export async function logout(userId: string, token: string): Promise<void> {
 
 export async function forgotPassword(email: string): Promise<void> {
   const user = await findUserByEmail(email);
-  if (!user || user.status !== "active") return;
+  if (!user || user.status !== "active" || Number(user.is_demo) === 1) return;
 
   const token = randomBytes(32).toString("base64url");
   await withTransaction(async (connection) => {

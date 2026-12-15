@@ -9,6 +9,7 @@ export interface User {
   created_at: string | null;
   email_verified_at: string | null;
   mfa_enabled: boolean;
+  demo: boolean;
 }
 
 export interface MfaChallenge {

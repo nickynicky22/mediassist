@@ -16,18 +16,33 @@ export interface AccessTokenUser {
   id: string;
   role: UserRole;
   tokenVersion: number;
+  demo?: boolean;
+  demoSessionId?: string;
+  ttlSeconds?: number;
 }
 
 export interface VerifiedAccessToken {
   sub: string;
   role: UserRole;
   tokenVersion: number;
+  demo: boolean;
+  demoSessionId: string | null;
 }
 
 export function signAccessToken(user: AccessTokenUser): string {
-  return jwt.sign({ role: user.role, typ: "access", sv: user.tokenVersion }, env.JWT_SECRET, {
+  const claims: Record<string, unknown> = {
+    role: user.role,
+    typ: "access",
+    sv: user.tokenVersion,
+  };
+  if (user.demo) {
+    claims.demo = true;
+    claims.dsid = user.demoSessionId;
+  }
+
+  return jwt.sign(claims, env.JWT_SECRET, {
     subject: String(user.id),
-    expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+    expiresIn: user.ttlSeconds ?? ACCESS_TOKEN_TTL_SECONDS,
     issuer: JWT_ISSUER,
     audience: JWT_AUDIENCE,
   });
@@ -46,7 +61,17 @@ export function verifyAccessToken(token: string): VerifiedAccessToken | null {
     if (payload.role !== "patient" && payload.role !== "admin") return null;
     if (typeof payload.sv !== "number") return null;
 
-    return { sub: payload.sub, role: payload.role, tokenVersion: payload.sv };
+    if (payload.demo !== undefined && payload.demo !== true && payload.demo !== false) return null;
+    const demo = payload.demo === true;
+    let demoSessionId: string | null = null;
+    if (demo) {
+      if (typeof payload.dsid !== "string" || payload.dsid.length === 0) return null;
+      demoSessionId = payload.dsid;
+    } else if (payload.dsid !== undefined) {
+      return null;
+    }
+
+    return { sub: payload.sub, role: payload.role, tokenVersion: payload.sv, demo, demoSessionId };
   } catch {
     return null;
   }

@@ -217,18 +217,20 @@ function DemoBanner() {
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2 text-small ${bannerClass}`}
+      className={`flex flex-col gap-2 border-b px-4 py-2.5 text-small sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1 sm:py-2 ${bannerClass}`}
     >
-      <span
-        className={`rounded-full px-2 py-0.5 text-caption font-bold tracking-wide ${badgeClass}`}
-      >
-        {badge}
-      </span>
-      <p className="min-w-0 flex-1 leading-5">{message}</p>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span
+          className={`rounded-full px-2 py-0.5 text-caption font-bold tracking-wide ${badgeClass}`}
+        >
+          {badge}
+        </span>
+        <p className="min-w-0 flex-1 leading-5">{message}</p>
+      </div>
       <button
         type="button"
         onClick={() => void leave()}
-        className="font-semibold underline underline-offset-4 hover:no-underline"
+        className="self-start font-semibold underline underline-offset-4 hover:no-underline sm:self-auto"
       >
         Quitter la démonstration
       </button>

@@ -4,6 +4,24 @@
   "private": true,
   "description": "MediAssist — chatbot d'information et d'orientation en santé",
   "license": "MIT",
+  "homepage": "https://mediassist-qcur.onrender.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nickynicky22/mediassist.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nickynicky22/mediassist/issues"
+  },
+  "keywords": [
+    "sante",
+    "chatbot",
+    "rag",
+    "react",
+    "express",
+    "fastapi",
+    "mysql",
+    "openapi"
+  ],
   "engines": {
     "node": ">=22"
   },

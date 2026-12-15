@@ -23,7 +23,7 @@ Tant que les étapes 1, 3, 4 et 6 ne sont pas faites, la phase 3 ne démarre pas
 |---|---|
 | Initialiser le dépôt (Express, MySQL, lint, CI) | `main` protégée, CI verte |
 | Appliquer `db/schema.sql` + migrations | Base locale opérationnelle |
-| Auth : inscription par invitation, login, refresh, logout | Tests Jest + Supertest verts |
+| Auth : inscription par invitation, login, refresh, logout | Tests Vitest + Supertest verts |
 | Middleware : auth, validation, erreurs, `request_id` | Enveloppe d'erreur unique |
 | `POST /chat` **simulé** (réponse fixe, pas d'IA) | Le mobile peut travailler |
 

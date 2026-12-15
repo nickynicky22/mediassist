@@ -30,7 +30,7 @@ apps/api/
 │   ├── routes/          routes HTTP et validation Zod
 │   └── app.ts           assemblage Express
 ├── scripts/             migrations, seed, base de test
-└── tests/               48 tests Jest + Supertest
+└── tests/               Tests Vitest + Supertest
 ```
 
 La règle de dépendance est simple : une route valide et appelle un service ; un service applique

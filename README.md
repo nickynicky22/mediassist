@@ -85,14 +85,14 @@ appelez le 15 (SAMU) ou le 112.
 
 ## Stack
 
-| Composant   | Technologie                 | Rôle                                                                  |
-| ----------- | --------------------------- | --------------------------------------------------------------------- |
-| Frontend    | React 19, Vite, Tailwind    | Interface web responsive, navigation, chat, modes démo                |
-| Backend     | Node.js, Express, Zod       | Point d'entrée unique : comptes, permissions, quotas, conversations   |
-| Base        | MySQL 8                     | Comptes, conversations, messages, sources, quotas, sessions démo      |
-| Service IA  | Python, FastAPI             | Recherche documentaire, prompt, appel fournisseur, contrôle de sortie |
-| Tests       | Jest, Supertest, Playwright | Tests API, intégration MySQL, parcours navigateur desktop et mobile   |
-| Déploiement | Render, Docker              | Un conteneur : front, API, service IA privé et migrations             |
+| Composant   | Technologie                   | Rôle                                                                  |
+| ----------- | ----------------------------- | --------------------------------------------------------------------- |
+| Frontend    | React 19, Vite, Tailwind      | Interface web responsive, navigation, chat, modes démo                |
+| Backend     | Node.js, Express, Zod         | Point d'entrée unique : comptes, permissions, quotas, conversations   |
+| Base        | MySQL 8                       | Comptes, conversations, messages, sources, quotas, sessions démo      |
+| Service IA  | Python, FastAPI               | Recherche documentaire, prompt, appel fournisseur, contrôle de sortie |
+| Tests       | Vitest, Supertest, Playwright | Tests API, intégration MySQL, parcours navigateur desktop et mobile   |
+| Déploiement | Render, Docker                | Un conteneur : front, API, service IA privé et migrations             |
 
 ## Architecture
 
@@ -183,7 +183,7 @@ boîte locale ignorée par git.
 ## Tests
 
 ```bash
-npm test # API : Jest + Supertest
+npm test # API : Vitest + Supertest
 npm run typecheck # API : TypeScript
 npm run test -w @mediassist/web # frontend : Vitest
 npm run typecheck -w @mediassist/web # frontend : TypeScript
@@ -217,7 +217,7 @@ Vérification après déploiement : `curl -fsS https://mediassist-qcur.onrender.
 
 ```
 apps/web/ # React, Vite, Tailwind, tests Vitest et Playwright
-apps/api/ # Express, TypeScript, migrations, scripts, tests Jest
+apps/api/ # Express, TypeScript, migrations, scripts, tests Vitest
 services/ai/ # FastAPI, retrieval, garde-fous, tests pytest
 db/ # schéma SQL et migrations
 api/openapi.yaml # contrat OpenAPI 3.1

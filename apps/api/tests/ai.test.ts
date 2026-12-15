@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import request from "supertest";
+import { vi } from "vitest";
 import { createApp } from "../src/app";
 import { closeDatabase, execute, query } from "../src/lib/db";
 import { resetRateLimits } from "../src/middleware/rate-limit";
@@ -17,7 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  vi.restoreAllMocks();
 });
 
 afterAll(async () => {
@@ -55,7 +56,7 @@ function successPayload(sourceId: string) {
 }
 
 function mockFetch(payload: unknown) {
-  return jest.spyOn(globalThis, "fetch").mockResolvedValue({
+  return vi.spyOn(globalThis, "fetch").mockResolvedValue({
     ok: true,
     json: async () => payload,
   } as unknown as Response);
@@ -131,7 +132,7 @@ describe("mode IA réel", () => {
 
   it("bascule sur le repli local si le service IA est injoignable", async () => {
     const session = await registerWithConsent(app);
-    jest.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ECONNREFUSED"));
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ECONNREFUSED"));
 
     const response = await sendChat(session.access_token);
 

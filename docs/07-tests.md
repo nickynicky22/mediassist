@@ -16,8 +16,8 @@
 
 | Composant | Outil | Ce qui est testé |
 |---|---|---|
-| API Express | Jest + Supertest | Routes, statuts, validation, quotas |
-| Règles d'urgence | Jest | 10 positifs, 5 négations, priorité des niveaux |
+| API Express | Vitest + Supertest | Routes, statuts, validation, quotas |
+| Règles d'urgence | Vitest | 10 positifs, 5 négations, priorité des niveaux |
 | Mobile | Jest + React Native Testing Library | Rendu, états, accessibilité |
 | Parcours mobile | **Detox** ou **Maestro** | Connexion, envoi, historique, suppression |
 | Service Python | pytest | Retrieval, prompt, parsing, contrôle de sortie |

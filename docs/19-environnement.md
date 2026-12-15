@@ -126,12 +126,12 @@ Les fichiers `.env` réels sont ignorés par Git ; seuls les `*.example` sont ve
 | `npm run build` | Compilation TypeScript |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Jest + Supertest |
+| `npm test` | Vitest + Supertest |
 | `npm run format` | Prettier |
 | `npm run db:up` / `db:down` | MySQL local |
 | `npm run db:migrate` | Schéma initial + migrations |
 | `npm run db:seed` | Comptes et données de démonstration |
-| `npm run db:test:setup` | Base `mediassist_test` pour Jest |
+| `npm run db:test:setup` | Base `mediassist_test` pour Vitest |
 | `npm run db:purge` | Purge des jetons et logs expirés |
 
 ## 7. Environnements

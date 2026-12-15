@@ -160,7 +160,7 @@ Vérifications :
 ```bash
 cd apps/api
 npx tsc --noEmit
-npx jest tests/local-knowledge.test.ts --runInBand
+npm test -w @mediassist/api -- tests/local-knowledge.test.ts
 ```
 
 Les tests couvrent la sélection de fiche, le repli hors corpus et le garde-fou : une section

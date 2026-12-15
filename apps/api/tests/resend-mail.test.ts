@@ -1,4 +1,5 @@
 import request from "supertest";
+import { vi } from "vitest";
 
 describe("POST /auth/resend-verification avec un transport configuré", () => {
   it("signale qu'aucun email n'est parti au lieu d'annoncer un envoi", async () => {
@@ -7,7 +8,7 @@ describe("POST /auth/resend-verification avec un transport configuré", () => {
     // restant identique pour ne pas révéler quels comptes existent.
     process.env.MAIL_API_KEY = "re_test_key";
 
-    jest.resetModules();
+    vi.resetModules();
     const { createApp } = await import("../src/app");
 
     const response = await request(createApp())

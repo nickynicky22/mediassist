@@ -185,7 +185,7 @@ Les métriques sont agrégées. Aucun tableau de bord ne doit afficher le conten
 | Contrôle de sortie | JSON strict, longueur, URL, posologie, diagnostic, promesse, fuite de prompt, langue, citations |
 | Repli | `insufficient_sources`, `blocked`, `provider_unavailable`, `internal_error` ; jamais de texte brut |
 | Express | `ai_mode = simulated` par défaut, `real` branche le service ; source vérifiée en base |
-| Tests | 29 tests pytest (service) et 4 tests Jest du mode réel |
+| Tests | 29 tests pytest (service) et 4 tests Vitest du mode réel |
 
 **Ce qui reste à fournir, et qui n'est pas du code :**
 

@@ -36,6 +36,10 @@ CREATE TABLE users (
   token_version     INT UNSIGNED NOT NULL DEFAULT 0,
   -- Compte jetable créé par le mode démonstration (voir demo_sessions).
   is_demo           TINYINT(1) NOT NULL DEFAULT 0,
+  -- Mode de démonstration : libre (free) ou compte préconfiguré (quick).
+  demo_mode         ENUM('free','quick') NULL DEFAULT NULL,
+  -- Compte modèle de démonstration : jamais connecté, copié à chaque accès rapide.
+  is_demo_template  TINYINT(1) NOT NULL DEFAULT 0,
   -- Double authentification TOTP : secret chiffré, date d'activation.
   totp_secret       VARCHAR(255) NULL,
   totp_enabled_at   DATETIME NULL,
@@ -87,6 +91,7 @@ CREATE TABLE refresh_tokens (
 CREATE TABLE demo_sessions (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id     BIGINT UNSIGNED NOT NULL,
+  mode        ENUM('free','quick') NOT NULL DEFAULT 'free',
   expires_at  DATETIME NOT NULL,
   revoked_at  DATETIME NULL,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

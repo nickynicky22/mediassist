@@ -15,6 +15,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<boolean>;
   startDemo: () => Promise<void>;
+  startQuickDemo: () => Promise<void>;
   verifyMfa: (code: string) => Promise<void>;
   register: (input: {
     username: string;
@@ -89,6 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await api.startDemo());
   }, []);
 
+  const startQuickDemo = useCallback(async () => {
+    setUser(await api.startQuickDemo());
+  }, []);
+
   const verifyMfa = useCallback(async (code: string) => {
     setUser(await api.verifyMfa(code));
   }, []);
@@ -113,8 +118,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, startDemo, verifyMfa, register, logout, refreshUser, setUser }),
-    [user, loading, login, startDemo, verifyMfa, register, logout, refreshUser],
+    () => ({
+      user,
+      loading,
+      login,
+      startDemo,
+      startQuickDemo,
+      verifyMfa,
+      register,
+      logout,
+      refreshUser,
+      setUser,
+    }),
+    [user, loading, login, startDemo, startQuickDemo, verifyMfa, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

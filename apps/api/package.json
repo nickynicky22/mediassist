@@ -8,6 +8,7 @@
     "dev": "tsx watch src/server.ts",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:demo": "tsx scripts/seed-demo.ts",
     "db:test:setup": "tsx scripts/setup-test-db.ts",
     "db:purge": "tsx scripts/purge.ts",
     "db:verify-email": "tsx scripts/verify-email.ts",

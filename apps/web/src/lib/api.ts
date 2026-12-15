@@ -312,6 +312,11 @@ export const api = {
     storeSession(session);
     return session.user;
   },
+  async startQuickDemo() {
+    const session = await rawRequest<Session>("/demo/quick", { method: "POST" });
+    storeSession(session);
+    return session.user;
+  },
   async logout() {
     try {
       if (demoSession) {

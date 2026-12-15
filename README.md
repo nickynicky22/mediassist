@@ -73,6 +73,7 @@ npm ci
 npm run db:up                 # MySQL local (docker compose)
 npm run db:migrate             # schéma et migrations
 npm run db:seed                # comptes et corpus de démonstration
+npm run db:seed:demo           # compte modèle de démo (accès rapide)
 npm run dev                    # API sur http://127.0.0.1:3000
 npm run dev:web                # frontend sur http://127.0.0.1:5173
 ```

@@ -1,4 +1,4 @@
-import type { PublicUser, UrgencyLevel, UserRole, UserStatus } from "../types";
+import type { DemoMode, PublicUser, UrgencyLevel, UserRole, UserStatus } from "../types";
 import { decryptText, isEncrypted } from "./crypto";
 import { toIso } from "./time";
 import type { AnswerSection } from "./chat-simulator";
@@ -13,6 +13,7 @@ export interface UserLike {
   email_verified_at?: Date | string | null;
   totp_enabled_at?: Date | string | null;
   is_demo?: number | boolean | null;
+  demo_mode?: string | null;
 }
 
 export interface MessageLike {
@@ -51,6 +52,13 @@ export interface SerializedMessage {
 }
 
 export function serializeUser(user: UserLike): PublicUser {
+  const demo = Boolean(user.is_demo);
+  const demoMode: DemoMode | null = demo
+    ? user.demo_mode === "quick"
+      ? "quick"
+      : "free"
+    : null;
+
   return {
     id: String(user.id),
     username: user.username,
@@ -60,7 +68,8 @@ export function serializeUser(user: UserLike): PublicUser {
     created_at: toIso(user.created_at),
     email_verified_at: toIso(user.email_verified_at ?? null),
     mfa_enabled: Boolean(user.totp_enabled_at),
-    demo: Boolean(user.is_demo),
+    demo,
+    demo_mode: demoMode,
   };
 }
 

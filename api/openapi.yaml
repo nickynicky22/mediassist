@@ -30,7 +30,7 @@ tags:
   - name: Administration
     description: Gestion des comptes, quotas et configuration (hors MVP)
   - name: Démonstration
-    description: Session de démonstration éphémère et isolée, sans compte
+    description: Sessions de démonstration éphémères et isolées (accès rapide ou exploration libre)
 
 security:
   - bearerAuth: []
@@ -597,7 +597,7 @@ paths:
   /demo/session:
     post:
       tags: [Démonstration]
-      summary: Démarrer une session de démonstration
+      summary: Démarrer une session de démo libre (mode sans compte)
       description: |
         Crée un compte jetable isolé avec des conversations fictives et renvoie
         un jeton d'accès limité à 30 minutes. Aucun compte réel n'est créé et
@@ -605,7 +605,26 @@ paths:
       security: []
       responses:
         "201":
-          description: Session de démonstration créée
+          description: Session de démo libre créée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthSession" }
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /demo/quick:
+    post:
+      tags: [Démonstration]
+      summary: Démarrer une session avec le compte de démonstration préconfiguré
+      description: |
+        Crée une copie jetable et isolée du compte modèle de démonstration
+        (données fictives, aucun mot de passe transmis) et renvoie un jeton
+        d'accès limité à 30 minutes. Le compte modèle et les comptes réels ne
+        sont jamais modifiés.
+      security: []
+      responses:
+        "201":
+          description: Session « compte démo » créée
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthSession" }
@@ -1007,6 +1026,9 @@ components:
         email_verified_at: { type: [string, "null"], format: date-time }
         mfa_enabled: { type: boolean }
         demo: { type: boolean }
+        demo_mode:
+          type: [string, "null"]
+          enum: [free, quick, null]
 
     AdminUser:
       allOf:

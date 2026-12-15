@@ -14,6 +14,8 @@ export interface UserRow extends RowDataPacket {
   locked_until: Date | null;
   token_version: number;
   is_demo?: number | boolean;
+  demo_mode?: string | null;
+  is_demo_template?: number | boolean;
   totp_secret: string | null;
   totp_enabled_at: Date | null;
   last_login_at: Date | null;

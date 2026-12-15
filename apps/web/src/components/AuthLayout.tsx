@@ -8,11 +8,13 @@ export function AuthLayout({
   subtitle,
   children,
   footer,
+  contentWidthClass = "max-w-[420px]",
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footer?: ReactNode;
+  contentWidthClass?: string;
 }) {
   return (
     <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[1.05fr_0.95fr]">
@@ -74,14 +76,18 @@ export function AuthLayout({
           </Link>
         </div>
 
-        <div className="page-enter mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">
+        <div
+          className={`page-enter mx-auto flex w-full ${contentWidthClass} flex-1 flex-col justify-center py-10`}
+        >
           <h1 className="text-display text-primary-deep">{title}</h1>
           <p className="mt-2 text-body leading-6 text-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-6">{footer}</div>}
         </div>
 
-        <p className="mx-auto w-full max-w-[420px] text-center text-caption leading-5 text-muted">
+        <p
+          className={`mx-auto w-full ${contentWidthClass} text-center text-caption leading-5 text-muted`}
+        >
           En cas d'urgence vitale, contactez immédiatement les secours de votre pays.
         </p>
       </main>

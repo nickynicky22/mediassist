@@ -199,20 +199,32 @@ function DemoBanner() {
 
   if (!user?.demo) return null;
 
+  const quick = user.demo_mode === "quick";
+  const badge = quick ? "COMPTE DÉMO" : "MODE DÉMO LIBRE";
+  const message = quick
+    ? "Vous utilisez un compte de démonstration. Les données affichées sont fictives."
+    : "Vous explorez cette application sans compte. Vos modifications sont temporaires.";
+  const bannerClass = quick
+    ? "border-warn/30 bg-warn-soft text-warn"
+    : "border-primary-soft bg-primary-mist text-primary-deep";
+  const badgeClass = quick ? "bg-warn text-white" : "bg-primary text-white";
+
   async function leave() {
+    // Quitter l'espace protégé d'abord : sinon la garde de route renvoie vers /login.
+    navigate("/", { replace: true });
     await logout();
-    navigate("/login", { replace: true });
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-primary-soft bg-primary-mist px-4 py-2 text-small text-primary-deep">
-      <span className="rounded-full bg-primary px-2 py-0.5 text-caption font-bold tracking-wide text-white">
-        MODE DÉMONSTRATION
+    <div
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2 text-small ${bannerClass}`}
+    >
+      <span
+        className={`rounded-full px-2 py-0.5 text-caption font-bold tracking-wide ${badgeClass}`}
+      >
+        {badge}
       </span>
-      <p className="min-w-0 flex-1 leading-5">
-        Vous utilisez actuellement une version de démonstration. Les modifications effectuées ne
-        concernent que les données de démonstration.
-      </p>
+      <p className="min-w-0 flex-1 leading-5">{message}</p>
       <button
         type="button"
         onClick={() => void leave()}

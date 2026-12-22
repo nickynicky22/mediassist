@@ -594,24 +594,6 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
 
-  /demo/session:
-    post:
-      tags: [Démonstration]
-      summary: Démarrer une session de démo libre (mode sans compte)
-      description: |
-        Crée un compte jetable isolé avec des conversations fictives et renvoie
-        un jeton d'accès limité à 30 minutes. Aucun compte réel n'est créé et
-        aucune donnée réelle n'est lue ni modifiée.
-      security: []
-      responses:
-        "201":
-          description: Session de démo libre créée
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/AuthSession" }
-        "429":
-          $ref: "#/components/responses/TooManyRequests"
-
   /demo/quick:
     post:
       tags: [Démonstration]
@@ -1026,9 +1008,6 @@ components:
         email_verified_at: { type: [string, "null"], format: date-time }
         mfa_enabled: { type: boolean }
         demo: { type: boolean }
-        demo_mode:
-          type: [string, "null"]
-          enum: [free, quick, null]
 
     AdminUser:
       allOf:

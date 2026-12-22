@@ -3,7 +3,7 @@ import { AppError } from "../errors";
 import { verifyAccessToken } from "../lib/auth";
 import { findDemoSessionById } from "../repositories/demo";
 import { findUserById } from "../repositories/users";
-import type { AuthContext, DemoMode } from "../types";
+import type { AuthContext } from "../types";
 
 export const requireAuth: RequestHandler = (req, _res, next) => {
   void (async () => {
@@ -21,13 +21,11 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 
     // Jeton de démonstration : la session en base est la seule preuve acceptée.
     // Elle doit exister, ne pas être révoquée ni expirée, appartenir au compte
-    // démo et conserver le même mode (libre ou compte démo) que le jeton.
+    // démo et ne jamais utiliser le compte modèle.
     if (payload.demo) {
       const session = payload.demoSessionId
         ? await findDemoSessionById(payload.demoSessionId)
         : null;
-      const sessionMode: DemoMode = session?.mode === "quick" ? "quick" : "free";
-      const userMode: DemoMode = user?.demo_mode === "quick" ? "quick" : "free";
       const valid =
         Boolean(session) &&
         !session?.revoked_at &&
@@ -36,9 +34,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
         Boolean(user) &&
         user?.status === "active" &&
         Number(user?.is_demo) === 1 &&
-        Number(user?.is_demo_template ?? 0) === 0 &&
-        sessionMode === payload.demoMode &&
-        userMode === payload.demoMode;
+        Number(user?.is_demo_template ?? 0) === 0;
 
       if (!valid) {
         throw new AppError(
@@ -52,7 +48,6 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
         userId: payload.sub,
         role: "patient",
         demo: true,
-        demoMode: payload.demoMode,
         demoSessionId: payload.demoSessionId,
       } satisfies AuthContext;
       next();
@@ -76,7 +71,6 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
       userId: String(user.id),
       role: user.role,
       demo: false,
-      demoMode: null,
       demoSessionId: null,
     } satisfies AuthContext;
     next();
@@ -91,7 +85,7 @@ export function getAuth(res: Response): AuthContext {
   return auth;
 }
 
-/** Bloque côté serveur les actions interdites aux deux modes de démonstration. */
+/** Bloque côté serveur les actions interdites en mode démonstration. */
 export const requireNotDemo: RequestHandler = (_req, res, next) => {
   const auth = res.locals.auth as AuthContext | undefined;
   if (!auth) {

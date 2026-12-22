@@ -307,11 +307,6 @@ export const api = {
     return request<User>("/auth/me");
   },
   refresh: refreshTokens,
-  async startDemo() {
-    const session = await rawRequest<Session>("/demo/session", { method: "POST" });
-    storeSession(session);
-    return session.user;
-  },
   async startQuickDemo() {
     const session = await rawRequest<Session>("/demo/quick", { method: "POST" });
     storeSession(session);

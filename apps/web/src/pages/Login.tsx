@@ -9,7 +9,6 @@ import {
   LockKeyhole,
   ShieldCheck,
   Sparkles,
-  UserRound,
 } from "lucide-react";
 import { AuthLayout } from "../components/AuthLayout";
 import { Button } from "../components/ui/Button";
@@ -25,7 +24,7 @@ import {
 } from "../lib/validation";
 
 export function Login() {
-  const { login, startDemo, startQuickDemo, verifyMfa } = useAuth();
+  const { login, startQuickDemo, verifyMfa } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -41,7 +40,6 @@ export function Login() {
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
   const [quickLoading, setQuickLoading] = useState(false);
-  const [freeLoading, setFreeLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
 
@@ -89,19 +87,6 @@ export function Login() {
       setDemoError(errorMessage(caught));
     } finally {
       setQuickLoading(false);
-    }
-  }
-
-  async function onFreeDemo() {
-    setDemoError(null);
-    setFreeLoading(true);
-    try {
-      await startDemo();
-      navigate(nextPath(), { replace: true });
-    } catch (caught) {
-      setDemoError(errorMessage(caught));
-    } finally {
-      setFreeLoading(false);
     }
   }
 
@@ -194,8 +179,7 @@ export function Login() {
               Découvrez notre application
             </h2>
             <p className="mt-1 text-small leading-5 text-muted">
-              Trois façons d'entrer : votre compte, un compte de démonstration préconfiguré, ou une
-              exploration libre sans compte.
+              Deux façons d'entrer : votre compte, ou le compte de démonstration préconfiguré.
             </p>
           </div>
 
@@ -210,19 +194,10 @@ export function Login() {
             )}
 
             <div className="rounded-lg border border-primary/30 bg-primary-mist p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-caption font-bold tracking-wide text-white uppercase">
-                  <Sparkles aria-hidden="true" className="size-3" />
-                  Option B
-                </span>
-                <span className="text-caption font-semibold text-primary-deep">Accès rapide</span>
-              </div>
-              <h3 className="mt-2 font-display text-base font-bold text-ink">
-                Accès rapide à la démo
-              </h3>
+              <h3 className="font-display text-base font-bold text-ink">Accès rapide à la démo</h3>
               <p className="mt-1 text-small leading-5 text-muted">
                 Pour découvrir l'application en quelques secondes avec un compte de démonstration
-                préconfiguré. Aucun email, aucun mot de passe.
+                préconfiguré (Camille Démo). Aucun email, aucun mot de passe.
               </p>
               <Button
                 type="button"
@@ -236,37 +211,11 @@ export function Login() {
               </Button>
             </div>
 
-            <div className="rounded-lg border border-line bg-canvas p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-caption font-bold tracking-wide text-muted uppercase">
-                  <UserRound aria-hidden="true" className="size-3" />
-                  Option C
-                </span>
-                <span className="text-caption font-semibold text-muted">Sans compte</span>
-              </div>
-              <h3 className="mt-2 font-display text-base font-bold text-ink">Mode démo libre</h3>
-              <p className="mt-1 text-small leading-5 text-muted">
-                Pour tester sans aucun compte. Les données sont fictives et vos modifications
-                restent temporaires.
-              </p>
-              <Button
-                type="button"
-                variant="secondary"
-                size="lg"
-                loading={freeLoading}
-                onClick={() => void onFreeDemo()}
-                className="mt-3 w-full"
-              >
-                <UserRound aria-hidden="true" className="size-4" />
-                Tester sans compte
-              </Button>
-            </div>
-
             <div className="flex items-center gap-3 pt-1 text-caption font-semibold tracking-[0.12em] text-muted uppercase">
               <span aria-hidden="true" className="h-px flex-1 bg-line" />
               <span className="inline-flex items-center gap-1.5">
                 <KeyRound aria-hidden="true" className="size-3.5" />
-                Option A · Connexion classique
+                Connexion classique
               </span>
               <span aria-hidden="true" className="h-px flex-1 bg-line" />
             </div>

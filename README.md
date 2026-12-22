@@ -16,21 +16,19 @@ diagnostic, ne prescrit pas de médicament et ne remplace pas une consultation.
 
 ## Tester la démo
 
-Deux modes permettent de découvrir l'application sans créer de compte :
-
-| Mode             | Accès                                                      | Badge             | Données                                                      |
-| ---------------- | ---------------------------------------------------------- | ----------------- | ------------------------------------------------------------ |
-| **Accès rapide** | Bouton « Accès rapide à la démo » sur la page de connexion | `COMPTE DÉMO`     | Compte préconfiguré fictif (Camille Démo), copié par session |
-| **Démo libre**   | Bouton « Tester sans compte » sur la page de connexion     | `MODE DÉMO LIBRE` | Session anonyme temporaire, mêmes données fictives           |
+Un seul bouton, « Accès rapide à la démo », sur la page de connexion permet de découvrir
+l'application sans créer de compte. Il ouvre le compte préconfiguré fictif **Camille Démo**
+(badge `COMPTE DÉMO`), avec ses deux conversations de démonstration et les consentements déjà
+acceptés.
 
 Chaque session est isolée et expire après 30 minutes. Le bouton « Quitter la démonstration »
 supprime immédiatement les données de la session. Aucune donnée réelle n'est lue ni modifiée.
 
-| Connexion                                                                | Démo — accès rapide                                                               |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| ![Page de connexion avec les trois options](docs/captures/connexion.png) | ![Espace de démonstration avec le badge COMPTE DÉMO](docs/captures/demo-chat.png) |
-| **Connexion mobile**                                                     | **Démo mobile**                                                                   |
-| ![Connexion sur mobile](docs/captures/connexion-mobile.png)              | ![Démo sur mobile](docs/captures/demo-mobile.png)                                 |
+| Connexion                                                                                       | Démo — accès rapide                                                               |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| ![Page de connexion avec l'accès rapide et la connexion classique](docs/captures/connexion.png) | ![Espace de démonstration avec le badge COMPTE DÉMO](docs/captures/demo-chat.png) |
+| **Connexion mobile**                                                                            | **Démo mobile**                                                                   |
+| ![Connexion sur mobile](docs/captures/connexion-mobile.png)                                     | ![Démo sur mobile](docs/captures/demo-mobile.png)                                 |
 
 ## Fonctionnalités
 
@@ -42,8 +40,8 @@ supprime immédiatement les données de la session. Aucune donnée réelle n'est
 - **Historique** : conversations, suppression, export des données du compte.
 - **Exploration** : parcours du corpus approuvé et de ses sources.
 - **Administration** : suivi des comptes, suspension, réactivation, invitation.
-- **Démonstration** : accès rapide sans identifiants et exploration libre sans compte, avec
-  sessions isolées, quotas dédiés et blocages serveur.
+- **Démonstration** : un seul bouton d'accès rapide sans identifiants, sur une copie isolée du
+  compte préconfiguré, avec quotas dédiés et blocages serveur.
 - **Quotas** : nombre de questions quotidien identique pour tous.
 - **Accessibilité** : navigation clavier, contrastes vérifiés, libellés explicites.
 
@@ -112,15 +110,14 @@ Service IA FastAPI (services/ai)
 La base est la source de vérité pour les comptes, les consentements, les quotas et les
 sources. Le service IA ne reçoit aucune donnée identifiante.
 
-### Modes de démonstration
+### Démonstration
 
 - Un compte modèle (`demo.rapide@demo.invalid`, `is_demo_template=1`) porte les données
   fictives. Il n'est jamais connecté directement.
-- Chaque accès rapide crée une copie jetable isolée du modèle et une session de 30 minutes
-  (`demo_sessions.mode='quick'`).
-- La démo libre crée un compte invité jetable (`demo_sessions.mode='free'`).
-- Le jeton JWT porte le mode (`dmode`) et l'identifiant de session (`dsid`). Chaque requête
-  vérifie en base la session, le mode, l'expiration et l'absence de compte modèle.
+- Le bouton « Accès rapide à la démo » (`POST /api/v1/demo/quick`) crée une copie jetable
+  isolée du modèle et une session de 30 minutes.
+- Le jeton JWT porte l'identifiant de session (`dsid`). Chaque requête vérifie en base la
+  session, l'expiration, l'appartenance du compte et l'absence de compte modèle.
 - Le script `npm run db:seed:demo` recrée le compte modèle à volonté. Le premier accès rapide
   le crée automatiquement s'il manque.
 - Les sessions abandonnées sont purgées après 24 h. Les données réelles ne sont jamais

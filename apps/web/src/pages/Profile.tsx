@@ -217,10 +217,8 @@ export function Profile() {
             </h2>
             <p className="mt-2 text-small leading-5 text-muted">
               La modification du profil, la double authentification, l'export et la suppression du
-              compte sont désactivés.{" "}
-              {user.demo_mode === "quick"
-                ? "Ce compte de démonstration et ses données fictives sont réinitialisés automatiquement."
-                : "Cette session utilise un compte fictif qui sera supprimé automatiquement."}
+              compte sont désactivés. Ce compte de démonstration et ses données fictives sont
+              réinitialisés automatiquement.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/app/chat">

@@ -1,7 +1,5 @@
 export type UserRole = "patient" | "admin";
 
-export type DemoMode = "free" | "quick";
-
 export interface User {
   id: string;
   username: string;
@@ -12,7 +10,6 @@ export interface User {
   email_verified_at: string | null;
   mfa_enabled: boolean;
   demo: boolean;
-  demo_mode: DemoMode | null;
 }
 
 export interface MfaChallenge {

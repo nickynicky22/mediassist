@@ -5,7 +5,7 @@ import { signAccessToken } from "../lib/auth";
 import { renderAnswer, type AssistantAnswer } from "../lib/chat-simulator";
 import { isDuplicateKey, withTransaction } from "../lib/db";
 import { serializeUser } from "../lib/serializers";
-import type { DemoMode, PublicUser } from "../types";
+import type { PublicUser } from "../types";
 import { createConversation, insertMessage, touchConversation } from "../repositories/chat";
 import {
   createDemoSession,
@@ -112,7 +112,7 @@ async function seedConversation(
   await touchConversation(connection, conversationId);
 }
 
-/** Consentements déjà acceptés + conversations fictives, communs aux deux modes. */
+/** Consentements déjà acceptés + conversations fictives du compte de démonstration. */
 async function seedDemoData(connection: PoolConnection, userId: string): Promise<void> {
   for (const type of DOCUMENT_TYPES) {
     await insertDemoConsent(connection, userId, type, DOCUMENTS[type].version);
@@ -125,17 +125,16 @@ async function seedDemoData(connection: PoolConnection, userId: string): Promise
 
 async function createDemoUserSession(
   connection: PoolConnection,
-  input: { username: string; email: string; mode: DemoMode },
+  input: { username: string; email: string },
 ): Promise<{ user: NonNullable<Awaited<ReturnType<typeof findUserById>>>; sessionId: string }> {
   const userId = await insertDemoUser(connection, {
     username: input.username,
     email: input.email,
-    mode: input.mode,
   });
   await seedDemoData(connection, userId);
 
   const expiresAt = new Date(Date.now() + DEMO_SESSION_TTL_SECONDS * 1000);
-  const sessionId = await createDemoSession(connection, userId, expiresAt, input.mode);
+  const sessionId = await createDemoSession(connection, userId, expiresAt);
   const user = await findUserById(userId, connection);
   if (!user) {
     throw new Error("Le compte de démonstration n'a pas pu être créé.");
@@ -147,14 +146,12 @@ async function createDemoUserSession(
 function buildDemoSession(
   user: NonNullable<Awaited<ReturnType<typeof findUserById>>>,
   sessionId: string,
-  mode: DemoMode,
 ): DemoSession {
   const accessToken = signAccessToken({
     id: String(user.id),
     role: "patient",
     tokenVersion: Number(user.token_version ?? 0),
     demo: true,
-    demoMode: mode,
     demoSessionId: sessionId,
     ttlSeconds: DEMO_SESSION_TTL_SECONDS,
   });
@@ -167,27 +164,9 @@ function buildDemoSession(
 }
 
 /**
- * Mode démo libre : un compte jetable et une session isolée par visiteur,
- * avec deux conversations fictives et les consentements déjà acceptés.
- */
-export async function startDemoSession(): Promise<DemoSession> {
-  await purgeOldDemoUsers();
-
-  const result = await withTransaction((connection) =>
-    createDemoUserSession(connection, {
-      username: "Invité démo",
-      email: `demo+${randomUUID()}@demo.invalid`,
-      mode: "free",
-    }),
-  );
-
-  return buildDemoSession(result.user, result.sessionId, "free");
-}
-
-/**
- * (Re)crée le compte modèle de démonstration rapide. Ce compte dédié n'est
- * jamais connecté directement : chaque accès rapide en copie les données dans
- * un compte jetable isolé. Rejouable sans risque (idempotent).
+ * (Re)crée le compte modèle de démonstration. Ce compte dédié n'est jamais
+ * connecté directement : chaque accès rapide en copie les données dans un
+ * compte jetable isolé. Rejouable sans risque (idempotent).
  */
 export async function resetQuickDemoTemplate(): Promise<string> {
   await deleteDemoTemplate(QUICK_DEMO_EMAIL);
@@ -196,7 +175,6 @@ export async function resetQuickDemoTemplate(): Promise<string> {
     const userId = await insertDemoUser(connection, {
       username: QUICK_DEMO_USERNAME,
       email: QUICK_DEMO_EMAIL,
-      mode: "quick",
       isTemplate: true,
     });
     await seedDemoData(connection, userId);
@@ -227,8 +205,8 @@ async function ensureQuickDemoTemplate(): Promise<{ username: string }> {
 }
 
 /**
- * Mode accès rapide : authentifie le visiteur sur une copie isolée du compte
- * de démonstration préconfiguré, sans mot de passe ni donnée personnelle.
+ * Accès rapide : authentifie le visiteur sur une copie isolée du compte de
+ * démonstration préconfiguré, sans mot de passe ni donnée personnelle.
  */
 export async function startQuickDemoSession(): Promise<DemoSession> {
   await purgeOldDemoUsers();
@@ -238,11 +216,10 @@ export async function startQuickDemoSession(): Promise<DemoSession> {
     createDemoUserSession(connection, {
       username: template.username,
       email: `demo+quick+${randomUUID()}@demo.invalid`,
-      mode: "quick",
     }),
   );
 
-  return buildDemoSession(result.user, result.sessionId, "quick");
+  return buildDemoSession(result.user, result.sessionId);
 }
 
 /** Révoque la session et supprime immédiatement le compte jetable et ses données. */

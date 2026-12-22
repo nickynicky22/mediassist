@@ -2,35 +2,19 @@ import { Router } from "express";
 import { AppError } from "../errors";
 import { getAuth, requireAuth } from "../middleware/auth";
 import { authenticatedRateLimit, rateLimit } from "../middleware/rate-limit";
-import {
-  endDemoSession,
-  startDemoSession,
-  startQuickDemoSession,
-} from "../services/demo-service";
+import { endDemoSession, startQuickDemoSession } from "../services/demo-service";
 
 export const demoRouter = Router();
 
-/** Chaque démarrage crée un compte jetable : dix essais par heure et par IP et par mode. */
-const demoFreeLimit = rateLimit({
+/** Chaque démarrage crée un compte jetable : dix essais par heure et par IP. */
+const demoStartLimit = rateLimit({
   limit: 10,
   windowMs: 60 * 60 * 1000,
-  key: (req) => `demo:free:ip:${req.ip ?? "unknown"}`,
+  key: (req) => `demo:ip:${req.ip ?? "unknown"}`,
   message: "Trop de démarrages de démonstration. Réessayez plus tard.",
 });
 
-const demoQuickLimit = rateLimit({
-  limit: 10,
-  windowMs: 60 * 60 * 1000,
-  key: (req) => `demo:quick:ip:${req.ip ?? "unknown"}`,
-  message: "Trop de démarrages de démonstration. Réessayez plus tard.",
-});
-
-demoRouter.post("/session", demoFreeLimit, async (_req, res) => {
-  const session = await startDemoSession();
-  res.status(201).json(session);
-});
-
-demoRouter.post("/quick", demoQuickLimit, async (_req, res) => {
+demoRouter.post("/quick", demoStartLimit, async (_req, res) => {
   const session = await startQuickDemoSession();
   res.status(201).json(session);
 });

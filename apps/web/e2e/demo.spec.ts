@@ -2,19 +2,20 @@ import { expect, test } from "@playwright/test";
 
 const QUICK_MESSAGE =
   "Vous utilisez un compte de démonstration. Les données affichées sont fictives.";
-const FREE_MESSAGE =
-  "Vous explorez cette application sans compte. Vos modifications sont temporaires.";
 const SEEDED_CONVERSATION = "Fièvre chez l'adulte : quand consulter ?";
 
 test.describe("Mode démonstration", () => {
-  test("la page de connexion présente trois options et l'accès rapide se fait en un clic", async ({
+  test("la page de connexion propose un seul bouton de démo et l'accès rapide se fait en un clic", async ({
     page,
   }) => {
     await page.goto("/login");
     await expect(page.getByRole("heading", { name: "Découvrez notre application" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Se connecter" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Accès rapide à la démo" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Tester sans compte" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Accès rapide à la démo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Accès rapide à la démo" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Tester sans compte" })).toHaveCount(0);
+    await expect(page.getByText("Mode démo libre", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Sans compte", { exact: true })).toHaveCount(0);
 
     // Aucun email ni mot de passe n'est demandé.
     await page.getByRole("button", { name: "Accès rapide à la démo" }).click();
@@ -70,51 +71,6 @@ test.describe("Mode démonstration", () => {
 
     await page.goto("/login");
     await expect(page.getByRole("button", { name: "Accès rapide à la démo" })).toBeVisible();
-  });
-
-  test("le mode démo libre fonctionne sans compte avec un badge distinct et la suppression", async ({
-    page,
-  }) => {
-    await page.goto("/login");
-    await page.getByRole("button", { name: "Tester sans compte" }).click();
-
-    await expect(page).toHaveURL(/\/app\/chat/);
-    await expect(page.getByText("MODE DÉMO LIBRE", { exact: true })).toBeVisible();
-    await expect(page.getByText(FREE_MESSAGE)).toBeVisible();
-    await expect(page.getByText("COMPTE DÉMO", { exact: true })).toHaveCount(0);
-    await expect(page.locator("#chat-composer")).toBeVisible();
-
-    // Chat et historique.
-    await page.locator("#chat-composer").fill("Comment prévenir l'hypertension ?");
-    await page.getByRole("button", { name: "Envoyer la question" }).click();
-    await expect(page).toHaveURL(/\/app\/chat\/\d+/);
-    await expect(page.getByText("Comment prévenir l'hypertension ?").first()).toBeVisible();
-    await expect(page.getByText("Information générale").first()).toBeVisible();
-
-    await page.getByRole("link", { name: "Historique" }).first().click();
-    await expect(page).toHaveURL(/\/app\/history/);
-    await expect(page.getByText("Comment prévenir l'hypertension ?").last()).toBeVisible();
-
-    // Suppression d'une conversation fictive.
-    await page
-      .getByRole("button", {
-        name: "Supprimer la conversation « Comment prévenir l'hypertension ? »",
-      })
-      .click();
-    await page.getByRole("button", { name: "Supprimer", exact: true }).click();
-    await expect(page.getByText("Comment prévenir l'hypertension ?")).toHaveCount(0);
-    await expect(page.getByText(SEEDED_CONVERSATION).last()).toBeVisible();
-
-    // Profil bloqué et sortie vers l'accueil.
-    await page.getByRole("link", { name: "Profil" }).first().click();
-    await expect(
-      page.getByRole("heading", { name: "Profil indisponible en mode démonstration" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: "Quitter la démonstration" }).first().click();
-    await expect(page).toHaveURL(/\/$/);
-    await expect
-      .poll(() => page.evaluate(() => sessionStorage.getItem("mediassist_demo_token")))
-      .toBeNull();
   });
 
   test("une session démo expirée renvoie à la connexion", async ({ page }) => {

@@ -14,7 +14,6 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<boolean>;
-  startDemo: () => Promise<void>;
   startQuickDemo: () => Promise<void>;
   verifyMfa: (code: string) => Promise<void>;
   register: (input: {
@@ -86,10 +85,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return mfaRequired;
   }, []);
 
-  const startDemo = useCallback(async () => {
-    setUser(await api.startDemo());
-  }, []);
-
   const startQuickDemo = useCallback(async () => {
     setUser(await api.startQuickDemo());
   }, []);
@@ -122,7 +117,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       login,
-      startDemo,
       startQuickDemo,
       verifyMfa,
       register,
@@ -130,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshUser,
       setUser,
     }),
-    [user, loading, login, startDemo, startQuickDemo, verifyMfa, register, logout, refreshUser],
+    [user, loading, login, startQuickDemo, verifyMfa, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

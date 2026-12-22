@@ -6,13 +6,13 @@ import {
 } from "../src/services/demo-service";
 
 /**
- * Crée ou réinitialise le compte modèle de démonstration rapide.
+ * Crée ou réinitialise le compte modèle de démonstration.
  * Les comptes réels ne sont jamais touchés. Rejouable à volonté.
  */
 async function main(): Promise<void> {
   try {
     const userId = await resetQuickDemoTemplate();
-    console.log("✓ Compte démo rapide prêt (modèle isolé + données fictives).");
+    console.log("✓ Compte de démonstration prêt (modèle isolé + données fictives).");
     console.log(`  Email technique : ${QUICK_DEMO_EMAIL} (id ${userId})`);
     console.log("  Aucun mot de passe : la connexion passe uniquement par l'API démo.");
   } finally {

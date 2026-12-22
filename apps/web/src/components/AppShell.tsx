@@ -199,15 +199,10 @@ function DemoBanner() {
 
   if (!user?.demo) return null;
 
-  const quick = user.demo_mode === "quick";
-  const badge = quick ? "COMPTE DÉMO" : "MODE DÉMO LIBRE";
-  const message = quick
-    ? "Vous utilisez un compte de démonstration. Les données affichées sont fictives."
-    : "Vous explorez cette application sans compte. Vos modifications sont temporaires.";
-  const bannerClass = quick
-    ? "border-warn/30 bg-warn-soft text-warn"
-    : "border-primary-soft bg-primary-mist text-primary-deep";
-  const badgeClass = quick ? "bg-warn text-white" : "bg-primary text-white";
+  const badge = "COMPTE DÉMO";
+  const message = "Vous utilisez un compte de démonstration. Les données affichées sont fictives.";
+  const bannerClass = "border-warn/30 bg-warn-soft text-warn";
+  const badgeClass = "bg-warn text-white";
 
   async function leave() {
     // Quitter l'espace protégé d'abord : sinon la garde de route renvoie vers /login.

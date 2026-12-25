@@ -245,16 +245,7 @@ function UnverifiedBanner() {
     setState("sending");
     setError(null);
     try {
-      const result = await api.resendVerification(user.email);
-      if (!result.email_sent) {
-        // L'API dit qu'aucun message n'est parti : ne pas afficher
-        // « Lien envoyé », sinon l'utilisateur attend un email qui n'existe pas.
-        setState("error");
-        setError(
-          "L'email n'a pas pu être envoyé : l'envoi est mal configuré sur le serveur (clé d'API ou expéditeur refusé). Prévenez l'administrateur du service.",
-        );
-        return;
-      }
+      await api.resendVerification(user.email);
       setState("sent");
     } catch (caught) {
       // Sans transport configuré, l'API répond 503 : on l'annonce au lieu de

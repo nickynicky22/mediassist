@@ -395,7 +395,7 @@ export async function getConversation(
   let beforeId: string | null = null;
   if (beforeCursor) {
     const decoded = decodeCursor(beforeCursor);
-    if (!decoded?.id) {
+    if (!decoded?.id || !/^\d{1,20}$/.test(decoded.id)) {
       throw new AppError(422, "VALIDATION_ERROR", "Curseur invalide.");
     }
     beforeId = decoded.id;
@@ -421,7 +421,14 @@ export async function getHistory(
 
   if (cursor) {
     const parsed = decodeCursor(cursor);
-    if (!parsed?.updated_at || !parsed.id) {
+    const updatedAt = parsed?.updated_at ? new Date(parsed.updated_at) : null;
+    if (
+      !parsed?.updated_at ||
+      !parsed.id ||
+      !/^\d{1,20}$/.test(parsed.id) ||
+      !updatedAt ||
+      Number.isNaN(updatedAt.getTime())
+    ) {
       throw new AppError(422, "VALIDATION_ERROR", "Curseur invalide.");
     }
     decoded = { updated_at: parsed.updated_at, id: parsed.id };

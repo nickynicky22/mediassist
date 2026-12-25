@@ -89,6 +89,14 @@ const forgotLimit = rateLimit({
   message: "Trop de demandes. Réessayez plus tard.",
 });
 
+/** Sans limite par IP, un script envoie des emails à des adresses différentes en boucle. */
+const forgotIpLimit = rateLimit({
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  key: (req) => `forgot:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de demandes. Réessayez plus tard.",
+});
+
 /**
  * L'inscription et la réinitialisation calculent un hash bcrypt (coût 12) avant
  * toute vérification : sans limite, un attaquant peut saturer le CPU sans compte.
@@ -121,6 +129,13 @@ const resendVerificationLimit = rateLimit({
   message: "Trop de demandes d'envoi. Réessayez plus tard.",
 });
 
+const resendVerificationIpLimit = rateLimit({
+  limit: 10,
+  windowMs: 60 * 60 * 1000,
+  key: (req) => `resend-verification:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de demandes d'envoi. Réessayez plus tard.",
+});
+
 /**
  * Sans transport configuré, aucun renvoi ne peut aboutir : répondre `202`
  * laisserait croire qu'un email est parti. Le défaut est global au serveur (il
@@ -146,6 +161,15 @@ const mfaLimit = rateLimit({
   limit: 10,
   windowMs: 15 * 60 * 1000,
   key: (req) => `mfa:ip:${req.ip ?? "unknown"}`,
+  message: "Trop de tentatives de vérification. Réessayez plus tard.",
+});
+
+/** Activation, désactivation et génération de secret : bornées par compte. */
+const mfaAccountLimit = rateLimit({
+  limit: 10,
+  windowMs: 15 * 60 * 1000,
+  key: (_req, res) =>
+    `mfa:account:${(res.locals.auth as { userId?: string } | undefined)?.userId ?? "anonymous"}`,
   message: "Trop de tentatives de vérification. Réessayez plus tard.",
 });
 
@@ -191,18 +215,18 @@ authRouter.post("/mfa/verify", mfaLimit, async (req, res) => {
   sendSession(res, session);
 });
 
-authRouter.post("/mfa/setup", requireAuth, requireNotDemo, async (_req, res) => {
+authRouter.post("/mfa/setup", requireAuth, requireNotDemo, mfaAccountLimit, async (_req, res) => {
   const auth = getAuth(res);
   res.status(200).json(await startMfaSetup(auth.userId));
 });
 
-authRouter.post("/mfa/enable", requireAuth, requireNotDemo, async (req, res) => {
+authRouter.post("/mfa/enable", requireAuth, requireNotDemo, mfaAccountLimit, async (req, res) => {
   const auth = getAuth(res);
   const body = mfaCodeSchema.parse(req.body);
   res.status(200).json(await enableMfa(auth.userId, body.code));
 });
 
-authRouter.post("/mfa/disable", requireAuth, requireNotDemo, async (req, res) => {
+authRouter.post("/mfa/disable", requireAuth, requireNotDemo, mfaAccountLimit, async (req, res) => {
   const auth = getAuth(res);
   const body = mfaCodeSchema.parse(req.body);
   await disableMfa(auth.userId, body.code);
@@ -242,18 +266,19 @@ authRouter.post("/verify-email", verifyEmailLimit, async (req, res) => {
 
 authRouter.post(
   "/resend-verification",
+  resendVerificationIpLimit,
   requireMailTransport,
   resendVerificationLimit,
   async (req, res) => {
     const body = forgotPasswordSchema.parse(req.body);
-    const emailSent = await resendVerification(body.email);
-    // La réponse reste identique pour une adresse inconnue (pas d'énumération),
-    // mais le frontend sait si le message est réellement parti.
-    res.status(202).json({ status: "accepted", email_sent: emailSent });
+    await resendVerification(body.email);
+    // Réponse volontairement identique que l'adresse existe ou non :
+    // aucun champ ne révèle l'existence d'un compte non vérifié.
+    res.status(202).json({ status: "accepted" });
   },
 );
 
-authRouter.post("/forgot-password", forgotLimit, async (req, res) => {
+authRouter.post("/forgot-password", forgotIpLimit, forgotLimit, async (req, res) => {
   const body = forgotPasswordSchema.parse(req.body);
   await forgotPassword(body.email);
   res.status(202).json({ status: "accepted" });

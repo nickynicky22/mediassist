@@ -13,7 +13,7 @@ import {
 import { audit } from "../lib/audit";
 import { isDuplicateKey, withTransaction } from "../lib/db";
 import { logger } from "../lib/logger";
-import { isDisposableEmail } from "../lib/email-policy";
+import { isDisposableEmail, isReservedEmail } from "../lib/email-policy";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/mailer";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { serializeUser } from "../lib/serializers";
@@ -120,6 +120,14 @@ export async function register(
   input: RegisterInput,
   meta: RequestMeta,
 ): Promise<RegisterResult> {
+  if (isReservedEmail(input.email)) {
+    throw new AppError(
+      422,
+      "VALIDATION_ERROR",
+      "Cette adresse email est réservée à la démonstration.",
+    );
+  }
+
   if (isDisposableEmail(input.email)) {
     throw new AppError(
       422,
@@ -229,35 +237,23 @@ export async function verifyEmail(token: string): Promise<void> {
 }
 
 /**
- * Renvoie un lien de vérification. La réponse est identique que l'adresse existe
- * ou non : elle ne doit pas révéler quels emails sont inscrits.
+ * Renvoie un lien de vérification si besoin. Le résultat d'envoi sert au script
+ * de rattrapage interne, jamais à la réponse HTTP : l'exposer révélerait si
+ * l'adresse correspond à un compte non vérifié (énumération).
  */
 export async function resendVerification(email: string): Promise<boolean> {
   const user = await findUnverifiedUserByEmail(email);
   if (!user) return false;
-  // Le résultat permet à l'API de dire si un email est réellement parti, au
-  // lieu d'annoncer un envoi que le fournisseur a refusé.
   return issueEmailVerification(user);
 }
 
 export async function login(input: LoginInput, meta: RequestMeta): Promise<LoginResult> {
   const user = await findUserByEmail(input.email);
 
-  if (!user) {
+  // Adresse inconnue, compte supprimé ou compte jetable de démonstration :
+  // réponse et coût bcrypt identiques, pour ne révéler aucune existence.
+  if (!user || user.status === "deleted" || Number(user.is_demo) === 1) {
     await verifyPassword(input.password, await dummyHash());
-    throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
-  }
-
-  // Les comptes jetables de démonstration ne se connectent jamais par mot de passe.
-  if (Number(user.is_demo) === 1) {
-    await verifyPassword(input.password, await dummyHash());
-    throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
-  }
-
-  if (user.status === "suspended") {
-    throw new AppError(403, "FORBIDDEN", "Ce compte est suspendu.");
-  }
-  if (user.status === "deleted") {
     throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
   }
 
@@ -270,11 +266,17 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<Login
     );
   }
 
+  // Le mot de passe est vérifié avant de révéler qu'un compte est suspendu :
+  // un tiers ne peut pas énumérer les comptes suspendus sans le mot de passe.
   const valid = await verifyPassword(input.password, user.password_hash);
   if (!valid) {
     // Le cinquième échec verrouille le compte ; la tentative suivante renverra 429.
     await markLoginFailure(String(user.id));
     throw new AppError(401, "INVALID_CREDENTIALS", "Email ou mot de passe incorrect.");
+  }
+
+  if (user.status === "suspended") {
+    throw new AppError(403, "FORBIDDEN", "Ce compte est suspendu.");
   }
 
   // 2FA active : le mot de passe seul ne crée aucune session.

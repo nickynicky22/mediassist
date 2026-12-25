@@ -25,6 +25,10 @@ function withQueryTimeout<T>(operation: Promise<T>): Promise<T> {
   });
 }
 
+function isLoopbackHost(host: string): boolean {
+  return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+}
+
 function buildPool(uri: string): Pool {
   const url = new URL(uri);
   const database = url.pathname.replace(/^\//, "");
@@ -49,6 +53,13 @@ function buildPool(uri: string): Pool {
     charset: "utf8mb4",
     // Base distante (TiDB Cloud, etc.) : TLS obligatoire, vérifié avec les CA système.
     ...(env.DATABASE_SSL ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } } : {}),
+    // MySQL 8.4 authentifie en caching_sha2_password : sans TLS, mysql2 refuse
+    // de récupérer la clé RSA publique du serveur. On ne l'autorise que sur la
+    // boucle locale (développement et tests) ; une base distante sans TLS reste
+    // refusée plutôt que d'accepter une clé substituée par un attaquant réseau.
+    ...(!env.DATABASE_SSL && isLoopbackHost(url.hostname)
+      ? { allowPublicKeyRetrieval: true }
+      : {}),
   });
 }
 

@@ -11,3 +11,5 @@ def test_health_returns_ok() -> None:
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     assert response.json()["service"] == "mediassist-ai"
+    # Aucun détail d'environnement ou de configuration n'est divulgué.
+    assert set(response.json().keys()) == {"status", "service"}

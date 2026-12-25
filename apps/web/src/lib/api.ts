@@ -335,10 +335,7 @@ export const api = {
     return request<{ status: string }>("/auth/verify-email", jsonBody({ token }));
   },
   resendVerification(email: string) {
-    return request<{ status: string; email_sent: boolean }>(
-      "/auth/resend-verification",
-      jsonBody({ email }),
-    );
+    return request<{ status: string }>("/auth/resend-verification", jsonBody({ email }));
   },
   consents() {
     return request<Consent[]>("/consents");

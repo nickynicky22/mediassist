@@ -44,14 +44,21 @@ class Settings(BaseSettings):
         return bool(self.ai_provider != "disabled" and self.ai_provider_api_key and self.ai_model)
 
 
-settings = Settings()
+def validate_runtime_settings(value: Settings) -> None:
+    """Refuse un jeton par défaut ou trop court hors développement local.
 
-# Un jeton d'exemple est public : en production, le service refuse de démarrer
-# plutôt que d'accepter un appel signé avec une valeur connue.
-if settings.app_env == "production" and (
-    settings.internal_service_token == "change-me-internal-token"
-    or len(settings.internal_service_token) < 16
-):
-    raise RuntimeError(
-        "INTERNAL_SERVICE_TOKEN doit être un secret aléatoire d'au moins 16 caractères."
-    )
+    Le staging reçoit de vraies données comme la production : il applique donc
+    la même règle de refus au démarrage.
+    """
+    if value.app_env in {"production", "staging"} and (
+        value.internal_service_token == "change-me-internal-token"
+        or "change-me" in value.internal_service_token
+        or len(value.internal_service_token) < 16
+    ):
+        raise RuntimeError(
+            "INTERNAL_SERVICE_TOKEN doit être un secret aléatoire d'au moins 16 caractères."
+        )
+
+
+settings = Settings()
+validate_runtime_settings(settings)

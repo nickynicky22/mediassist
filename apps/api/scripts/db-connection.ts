@@ -50,8 +50,13 @@ export function requireDatabaseUrl(name = "DATABASE_URL"): string {
   return value;
 }
 
+function isLoopbackHost(host: string): boolean {
+  return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+}
+
 export async function connect(rawUrl: string, multipleStatements = false): Promise<Connection> {
   const config = parseDatabaseUrl(rawUrl);
+  const useSsl = process.env.DATABASE_SSL === "true";
   return mysql.createConnection({
     ...config,
     multipleStatements,
@@ -60,8 +65,9 @@ export async function connect(rawUrl: string, multipleStatements = false): Promi
     bigNumberStrings: true,
     charset: "utf8mb4",
     // Base distante (TiDB Cloud…) : TLS obligatoire, vérifié avec les CA système.
-    ...(process.env.DATABASE_SSL === "true"
-      ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } }
-      : {}),
+    ...(useSsl ? { ssl: { minVersion: "TLSv1.2" as const, rejectUnauthorized: true } } : {}),
+    // MySQL 8.4 (caching_sha2_password) sans TLS : autorisé sur la boucle locale
+    // uniquement (développement, migrations et tests).
+    ...(!useSsl && isLoopbackHost(config.host) ? { allowPublicKeyRetrieval: true } : {}),
   });
 }

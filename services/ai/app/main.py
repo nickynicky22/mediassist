@@ -4,9 +4,9 @@ from app.config import settings
 from app.routes.answer import router as answer_router
 from app.routes.health import router as health_router
 
-# En production, la documentation interactive et le schéma OpenAPI sont fermés :
-# aucun détail d'implémentation ne doit être servi, même sur le réseau interne.
-_public_docs = settings.app_env != "production"
+# En production et en staging, la documentation interactive et le schéma
+# OpenAPI sont fermés : aucun détail d'implémentation ne doit être servi.
+_public_docs = settings.app_env not in {"production", "staging"}
 
 app = FastAPI(
     title="MediAssist AI",

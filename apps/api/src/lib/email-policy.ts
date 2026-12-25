@@ -33,3 +33,16 @@ export function isDisposableEmail(email: string): boolean {
   const domain = email.split("@").pop()?.trim().toLowerCase();
   return domain ? DISPOSABLE_DOMAINS.has(domain) : false;
 }
+
+/**
+ * Domaine technique réservé aux comptes de démonstration jetables. Une
+ * inscription ordinaire sur `demo.rapide@demo.invalid` empêcherait la création
+ * du compte modèle et casserait l'accès rapide pour tous les visiteurs.
+ */
+const DEMO_RESERVED_DOMAIN = "demo.invalid";
+
+export function isReservedEmail(email: string): boolean {
+  const domain = email.split("@").pop()?.trim().toLowerCase();
+  if (!domain) return false;
+  return domain === DEMO_RESERVED_DOMAIN || domain.endsWith(`.${DEMO_RESERVED_DOMAIN}`);
+}
